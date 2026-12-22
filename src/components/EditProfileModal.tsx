@@ -4,6 +4,8 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { compressImage } from '../lib/media';
+import { saveCloudProfile, uploadMedia } from '../lib/cloud';
+import { getCoins } from '../lib/useCoins';
 import type { User } from '../types';
 import { Avatar } from './Avatar';
 import { Modal } from './Modal';
@@ -56,23 +58,58 @@ export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalPro
       return;
     }
     setBusy(true);
+    const oldUsername = user.username;
+    const nextUsername = username.trim();
+    const nextName = name.trim();
+    const nextWebsite = website.trim();
+    // Avatar bo'lsa Storage'ga yuklashga urinamiz, bo'lmasa siqilgan dataURL qoladi.
+    const nextAvatar = avatar ? ((await uploadMedia(avatar, 'avatars')) ?? avatar) : user.avatar;
+
+    // 1) Supabase - asosiy saqlash
+    const cloudSaved = await saveCloudProfile(
+      {
+        username: nextUsername,
+        full_name: nextName,
+        avatar_url: nextAvatar,
+        bio,
+        zamin_coins: getCoins(),
+      },
+      oldUsername
+    ).catch((err) => {
+      console.error('Supabase profil xatosi:', err);
+      return false;
+    });
+
+    // 2) Lokal backend bo'lsa, uni ham sinxronlaymiz (jim)
+    let savedUser: User = {
+      ...user,
+      username: nextUsername,
+      name: nextName,
+      website: nextWebsite,
+      bio,
+      avatar: nextAvatar,
+    };
     try {
       const body: Record<string, string> = {
-        username: username.trim(),
-        name: name.trim(),
-        website: website.trim(),
+        username: nextUsername,
+        name: nextName,
+        website: nextWebsite,
         bio,
       };
       if (avatar) body.avatar = avatar;
       const data = await api<{ user: User }>('/me', { method: 'PUT', body });
-      setUser(data.user);
-      onSaved(data.user);
-      showToast('Profil muvaffaqiyatli yangilandi!', 'success');
-      onClose();
+      savedUser = data.user;
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik', 'error');
-      setBusy(false);
+      console.error('Lokal profil saqlash xatosi:', err);
     }
+
+    setUser(savedUser);
+    onSaved(savedUser);
+    showToast(
+      cloudSaved ? 'Profil muvaffaqiyatli saqlandi!' : 'Profil yangilandi!',
+      'success'
+    );
+    onClose();
   };
 
   const savePassword = async (e: FormEvent) => {

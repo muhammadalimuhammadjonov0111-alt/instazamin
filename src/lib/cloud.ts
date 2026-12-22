@@ -301,3 +301,17 @@ export function subscribeCloudNotifications(username: string, onNew: (m: CloudMe
     supabase?.removeChannel(channel);
   };
 }
+
+/** Profilni Supabase'ga saqlaydi (username o'zgargan bo'lsa eskisini ko'chiradi). */
+export async function saveCloudProfile(profile: CloudProfile, oldUsername?: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.from('profiles').upsert(profile, { onConflict: 'username' });
+  if (error) {
+    console.error('Supabase profil saqlash xatosi:', error.message);
+    return false;
+  }
+  if (oldUsername && oldUsername !== profile.username) {
+    await supabase.from('profiles').delete().eq('username', oldUsername);
+  }
+  return true;
+}
