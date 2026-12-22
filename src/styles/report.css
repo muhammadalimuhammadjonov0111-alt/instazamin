@@ -1,0 +1,28 @@
+/* ============ shikoyat oynasi ============ */
+.report-modal { max-width: 400px; }
+.report-head { display: flex; align-items: center; gap: 12px; }
+.report-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 77, 109, 0.12);
+  color: var(--danger);
+  flex-shrink: 0;
+}
+.report-icon svg { width: 20px; height: 20px; }
+.report-head h3 { font-size: 17px; }
+.report-reasons { display: flex; flex-direction: column; gap: 7px; }
+.report-reason {
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 13.5px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.report-reason:hover { border-color: var(--muted); }
+.report-reason.active { border-color: var(--danger); background: rgba(255, 77, 109, 0.08); font-weight: 600; }

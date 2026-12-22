@@ -1,0 +1,263 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { Camera, Eye, EyeOff, Lock, Save, Upload, UserRound, X } from 'lucide-react';
+import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { compressImage } from '../lib/media';
+import type { User } from '../types';
+import { Avatar } from './Avatar';
+import { Modal } from './Modal';
+import '../styles/edit-profile.css';
+
+interface EditProfileModalProps {
+  user: User;
+  onClose: () => void;
+  onSaved: (user: User) => void;
+}
+
+type Tab = 'profile' | 'password';
+
+/** Profil ma'lumotlari va parolni tahrirlash oynasi. */
+export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalProps) {
+  const { setUser } = useAuth();
+  const { showToast } = useToast();
+  const [tab, setTab] = useState<Tab>('profile');
+
+  const [username, setUsername] = useState(user.username);
+  const [name, setName] = useState(user.name ?? '');
+  const [website, setWebsite] = useState(user.website ?? '');
+  const [bio, setBio] = useState(user.bio ?? '');
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [nextPassword, setNextPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [pwError, setPwError] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+
+  const preview = avatar ?? user.avatar;
+
+  const pickAvatar = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const data = await compressImage(file, 400, 0.9);
+      setAvatar(data);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Rasm yuklanmadi');
+    }
+  };
+
+  const save = async () => {
+    if (username.trim().length < 3) {
+      showToast("Username kamida 3 belgi bo'lsin", 'error');
+      return;
+    }
+    setBusy(true);
+    try {
+      const body: Record<string, string> = {
+        username: username.trim(),
+        name: name.trim(),
+        website: website.trim(),
+        bio,
+      };
+      if (avatar) body.avatar = avatar;
+      const data = await api<{ user: User }>('/me', { method: 'PUT', body });
+      setUser(data.user);
+      onSaved(data.user);
+      showToast('Profil muvaffaqiyatli yangilandi!', 'success');
+      onClose();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Xatolik', 'error');
+      setBusy(false);
+    }
+  };
+
+  const savePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setPwError('');
+    if (!currentPassword || !nextPassword || !confirmPassword) {
+      setPwError("Barcha maydonlarni to'ldiring");
+      return;
+    }
+    if (nextPassword.length < 6) {
+      setPwError("Yangi parol kamida 6 belgi bo'lsin");
+      return;
+    }
+    if (nextPassword !== confirmPassword) {
+      setPwError('Yangi parollar mos kelmadi');
+      return;
+    }
+    setPwBusy(true);
+    try {
+      await api('/me/password', {
+        method: 'PUT',
+        body: { current: currentPassword, next: nextPassword },
+      });
+      setCurrentPassword('');
+      setNextPassword('');
+      setConfirmPassword('');
+      showToast('Parol muvaffaqiyatli yangilandi!', 'success');
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'Xatolik');
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
+  return (
+    <Modal onClose={onClose} className="edit-profile-modal">
+      <header className="ep-head">
+        <h3>Profilni tahrirlash</h3>
+        <button type="button" className="ep-close" onClick={onClose} aria-label="Yopish">
+          <X />
+        </button>
+      </header>
+
+      <div className="ep-tabs">
+        <button
+          type="button"
+          className={`ep-tab${tab === 'profile' ? ' active' : ''}`}
+          onClick={() => setTab('profile')}
+        >
+          <UserRound /> Profil
+        </button>
+        <button
+          type="button"
+          className={`ep-tab${tab === 'password' ? ' active' : ''}`}
+          onClick={() => setTab('password')}
+        >
+          <Lock /> Parol
+        </button>
+      </div>
+
+      {tab === 'profile' ? (
+        <>
+          <div className="ep-body">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                pickAvatar(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+
+            <div className="ep-avatar-row">
+              <div className="ep-avatar">
+                <Avatar user={{ username: username || user.username, avatar: preview }} size="xl" />
+                <button
+                  type="button"
+                  className="ep-camera"
+                  onClick={() => fileRef.current?.click()}
+                  aria-label="Rasmni o'zgartirish"
+                >
+                  <Camera />
+                </button>
+              </div>
+              <div className="ep-avatar-info">
+                <b>{username || user.username}</b>
+                <span className="muted small">Kvadrat rasm avatar sifatida eng yaxshi ko&apos;rinadi.</span>
+                <button type="button" className="ep-upload" onClick={() => fileRef.current?.click()}>
+                  <Upload /> Rasmni o&apos;zgartirish
+                </button>
+              </div>
+            </div>
+
+            <label className="ep-field">
+              <span>Username</span>
+              <input value={username} onChange={(e) => setUsername(e.target.value)} maxLength={20} />
+            </label>
+            <label className="ep-field">
+              <span>To&apos;liq ism</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+            </label>
+            <label className="ep-field">
+              <span>Veb-sayt</span>
+              <input
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="https://..."
+                maxLength={120}
+              />
+            </label>
+            <label className="ep-field">
+              <span>Bio (O&apos;zingiz haqingizda)</span>
+              <textarea value={bio} onChange={(e) => setBio(e.target.value)} maxLength={200} rows={3} />
+            </label>
+          </div>
+
+          <footer className="ep-foot">
+            <button type="button" className="btn-outline" onClick={onClose}>
+              Bekor qilish
+            </button>
+            <button type="button" className="btn-primary" disabled={busy} onClick={save}>
+              <Save /> {busy ? 'Saqlanmoqda...' : 'Saqlash'}
+            </button>
+          </footer>
+        </>
+      ) : (
+        <form className="ep-pw-form" onSubmit={savePassword}>
+          <div className="ep-body">
+            <label className="ep-field">
+              <span>Joriy parol</span>
+              <div className="ep-pw-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  autoComplete="current-password"
+                />
+              </div>
+            </label>
+            <label className="ep-field">
+              <span>Yangi parol</span>
+              <div className="ep-pw-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={nextPassword}
+                  onChange={(e) => setNextPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className="ep-eye"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </label>
+            <label className="ep-field">
+              <span>Parolni tasdiqlash</span>
+              <div className="ep-pw-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+            </label>
+            {pwError && <p className="ep-error">{pwError}</p>}
+            <p className="muted small">Parol kamida 6 belgidan iborat bo&apos;lsin.</p>
+          </div>
+
+          <footer className="ep-foot">
+            <button type="button" className="btn-outline" onClick={onClose}>
+              Bekor qilish
+            </button>
+            <button type="submit" className="btn-primary" disabled={pwBusy}>
+              <Lock /> {pwBusy ? 'Yangilanmoqda...' : 'Parolni yangilash'}
+            </button>
+          </footer>
+        </form>
+      )}
+    </Modal>
+  );
+}

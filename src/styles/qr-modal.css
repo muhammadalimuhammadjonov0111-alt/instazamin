@@ -1,0 +1,62 @@
+/* ============ QR-kod oynasi ============ */
+.qr-modal { max-width: 380px; align-items: stretch; }
+.qr-head { display: flex; align-items: center; gap: 11px; }
+.qr-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.16), rgba(13, 148, 136, 0.1));
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+.qr-icon svg { width: 19px; height: 19px; }
+.qr-head-text { flex: 1; min-width: 0; }
+.qr-head-text h3 { font-size: 16px; }
+.qr-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qr-close:hover { background: var(--card-2); color: var(--text); }
+.qr-close svg { width: 18px; height: 18px; }
+
+.qr-frame {
+  align-self: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #2dd4bf, #a855f7 60%, #e1306c);
+  animation: fx-pop 0.4s var(--spring) both;
+}
+.qr-frame img {
+  display: block;
+  border-radius: 8px;
+  background: #fff;
+  width: 260px;
+  height: 260px;
+  max-width: 100%;
+}
+
+.qr-url {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qr-copy {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qr-copy svg { width: 15px; height: 15px; }

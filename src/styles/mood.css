@@ -1,0 +1,82 @@
+/* ============ kayfiyat / status ============ */
+.mood-picker { position: relative; display: inline-flex; }
+
+.mood-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.2s var(--spring);
+}
+.mood-current:hover { color: var(--text); border-color: var(--accent); transform: translateY(-1px); }
+.mood-current svg { width: 15px; height: 15px; }
+.mood-current.has { color: var(--text); }
+
+.mood-backdrop { position: fixed; inset: 0; z-index: 40; }
+.mood-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 41;
+  min-width: 214px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 6px;
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.65);
+  animation: mood-in 0.22s var(--spring);
+}
+@keyframes mood-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.mood-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.15s;
+}
+.mood-option svg { width: 16px; height: 16px; }
+.mood-option:hover { background: var(--card-2); }
+.mood-option.active { background: rgba(225, 48, 108, 0.12); color: var(--accent); }
+.mood-option.clear { color: var(--muted); }
+
+.mood-badge-btn { background: none; border: none; padding: 0; display: inline-flex; }
+.mood-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--text);
+  animation: fx-pop 0.3s var(--spring);
+  white-space: nowrap;
+}
+.mood-badge svg { width: 12px; height: 12px; }
+.mood-badge.empty { color: var(--muted); }
+.mood-code { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); }
+.mood-travel { color: #f5b301; border-color: rgba(245, 179, 1, 0.35); background: rgba(245, 179, 1, 0.1); }
+.mood-music { color: #a855f7; border-color: rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.1); }
+.mood-tea { color: #34d399; border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.1); }
+
+.home-mood { display: flex; justify-content: flex-start; margin-bottom: 12px; }

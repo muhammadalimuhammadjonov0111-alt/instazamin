@@ -1,0 +1,103 @@
+/* ============ kunlik sovg'a ============ */
+.daily-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 270;
+  background: rgba(5, 3, 10, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade-in 0.25s ease;
+}
+.daily-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  text-align: center;
+  padding: 26px 22px 22px;
+  border-radius: 24px;
+  background:
+    radial-gradient(380px 200px at 50% 0%, rgba(225, 48, 108, 0.16), transparent 70%),
+    var(--card);
+  border: 1px solid rgba(225, 48, 108, 0.35);
+  box-shadow: 0 30px 90px -30px rgba(225, 48, 108, 0.45);
+  animation: modal-bloom 0.62s var(--spring) both;
+  scrollbar-width: none;
+}
+.daily-modal::-webkit-scrollbar { display: none; }
+.daily-gift {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient);
+  color: #fff;
+  box-shadow: 0 0 36px rgba(225, 48, 108, 0.55);
+  animation: fx-float 3s ease-in-out infinite;
+}
+.daily-gift svg { width: 30px; height: 30px; }
+.daily-modal h2 {
+  font-size: 23px;
+  letter-spacing: -0.4px;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.daily-streak { font-size: 13px; color: var(--muted); margin: 4px 0 16px; }
+.daily-streak b { color: var(--text); }
+
+.daily-week {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.daily-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 11px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--muted);
+  transition: all 0.2s var(--spring);
+}
+.daily-day span { font-size: 9px; font-weight: 800; opacity: 0.7; }
+.daily-day svg { width: 13px; height: 13px; color: #ffd75e; }
+.daily-day b { font-size: 10.5px; color: var(--text); }
+.daily-day.done { border-color: rgba(52, 211, 153, 0.4); }
+.daily-day.active {
+  border-color: var(--accent);
+  background: rgba(225, 48, 108, 0.12);
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px -10px rgba(225, 48, 108, 0.6);
+}
+.daily-day.active b { color: var(--accent); }
+
+.daily-sum {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffd75e;
+  margin-bottom: 14px;
+  animation: fx-pop 0.4s var(--spring);
+}
+.daily-sum svg { width: 16px; height: 16px; }
+.daily-modal .btn-primary { display: block; width: 100%; margin-bottom: 10px; }
+
+@media (max-width: 420px) {
+  .daily-week { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,0 +1,184 @@
+/* ============ explore / qidiruv ============ */
+.search-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--muted);
+  text-align: left;
+  transition: border-color 0.15s, color 0.15s;
+}
+.search-trigger:hover { border-color: var(--accent); color: var(--text); }
+.search-trigger span { flex: 1; }
+.search-trigger kbd {
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+}
+.search-trigger svg { flex-shrink: 0; }
+
+.recent-searches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  color: var(--text);
+}
+.chip:hover { border-color: var(--accent); }
+.clear-history { color: var(--muted); }
+
+.search-results { overflow: hidden; margin-bottom: 16px; }
+
+/* ---- chapdan chiqadigan qidiruv paneli ---- */
+.search-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s;
+}
+.search-drawer-overlay.open { opacity: 1; visibility: visible; }
+
+.search-drawer {
+  width: min(400px, 92vw);
+  height: 100%;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 30px 0 80px -30px rgba(0, 0, 0, 0.6);
+}
+.search-drawer-overlay.open .search-drawer { transform: translateX(0); }
+
+.search-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 18px 12px;
+}
+.search-drawer-head h3 { font-size: 20px; }
+.search-drawer-head button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  display: flex;
+  padding: 6px;
+  border-radius: 8px;
+}
+.search-drawer-head button:hover { background: var(--card-2); color: var(--text); }
+
+.search-drawer-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--muted);
+}
+.search-drawer-field input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0;
+  min-width: 0;
+  color: var(--text);
+}
+.search-drawer-field input:focus { box-shadow: none; }
+.search-drawer-field button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  display: flex;
+  padding: 2px;
+}
+
+.search-drawer-body { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+.search-drawer-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.search-drawer-sub button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 0;
+}
+.search-drawer-sub button:hover { text-decoration: underline; }
+
+.recent-item { display: flex; align-items: center; padding: 0 8px 0 0; }
+.recent-item:hover { background: var(--card-2); }
+.recent-item-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--text);
+  font-size: 14px;
+}
+.recent-item-main svg { color: var(--muted); flex-shrink: 0; }
+.recent-item-x {
+  background: none;
+  border: none;
+  color: var(--muted);
+  display: flex;
+  padding: 6px;
+  border-radius: 6px;
+}
+.recent-item-x:hover { color: var(--text); background: var(--border); }
+
+.search-drawer-results .user-row,
+.search-drawer-body > .user-row { padding: 8px 18px; border-bottom: none; }
+.search-drawer-results .user-row:hover,
+.search-drawer-body > .user-row:hover { background: var(--card-2); }
+.search-drawer-results .user-row .btn-outline { margin-left: auto; }
+
+/* bulutdagi foydalanuvchilar */
+.cloud-search { padding: 4px 0 8px; }
+.cloud-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 18px;
+  border: none;
+  background: none;
+  text-align: left;
+  color: var(--text);
+  transition: background 0.15s;
+}
+.cloud-search-row:hover { background: var(--card-2); }
+.cloud-search-row > svg { width: 15px; height: 15px; color: #38bdf8; margin-left: auto; }
+.csr-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.csr-info b { font-size: 13px; }
+.csr-info small { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

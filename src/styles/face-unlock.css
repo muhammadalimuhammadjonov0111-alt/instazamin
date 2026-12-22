@@ -1,0 +1,214 @@
+/* ============ Face ID uslubidagi yuklanish ekrani ============ */
+.face-unlock {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 24px;
+  overflow: hidden;
+  color: #e7ecef;
+  background:
+    radial-gradient(600px 400px at 50% 42%, rgba(52, 211, 153, 0.09), transparent 70%),
+    radial-gradient(800px 500px at 50% 100%, rgba(131, 58, 180, 0.09), transparent 70%),
+    #05070a;
+}
+.face-unlock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+.face-unlock.leaving { animation: face-out 0.5s ease forwards; }
+@keyframes face-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* ---- yuqori matn ---- */
+.face-top { text-align: center; position: relative; z-index: 1; }
+.face-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  transition: color 0.3s, background 0.3s, border-color 0.3s;
+}
+.face-brand svg { width: 13px; height: 13px; }
+.face-top h2 {
+  font-size: clamp(16px, 2.2vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  transition: color 0.3s;
+}
+.face-sub { margin-top: 7px; font-size: 12.5px; color: #7c8791; }
+.face-unlock.error .face-brand {
+  color: #ff5c7a;
+  background: rgba(255, 77, 109, 0.08);
+  border-color: rgba(255, 77, 109, 0.3);
+}
+.face-unlock.error .face-top h2 { color: #ff8fa3; }
+.face-unlock.success .face-top h2 { color: #6ee7b7; }
+
+/* ---- skaner doirasi ---- */
+.face-scanner {
+  position: relative;
+  width: min(280px, 72vw);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.face-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.face-tick {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease, filter 0.35s ease;
+}
+.face-unlock.scanning .face-tick {
+  animation: tick-scan 1.6s linear infinite;
+  animation-delay: calc(var(--i) * 44ms);
+}
+@keyframes tick-scan {
+  0%, 10% { stroke: #34d399; filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.85)); }
+  28%, 100% { stroke: rgba(255, 255, 255, 0.14); filter: none; }
+}
+.face-unlock.success .face-tick {
+  animation: none;
+  stroke: #34d399;
+  filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.7));
+  transition-delay: calc(var(--i) * 9ms);
+}
+.face-unlock.error .face-tick {
+  animation: none;
+  stroke: #ef4444;
+  filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.65));
+  transition-delay: calc(var(--i) * 6ms);
+}
+
+.face-core {
+  position: relative;
+  z-index: 2;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.1), transparent 70%);
+}
+.face-icon {
+  width: 64px;
+  height: 64px;
+  color: #34d399;
+  stroke-width: 1.2;
+  animation: face-breathe 2.4s ease-in-out infinite;
+}
+@keyframes face-breathe {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.face-mark { width: 70px; height: 70px; overflow: visible; }
+.face-mark path {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+}
+.face-unlock.success .face-mark path {
+  stroke: #34d399;
+  filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.6));
+  animation: draw-mark 0.55s ease 0.08s forwards;
+}
+.face-unlock.error .face-mark path {
+  stroke: #ef4444;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.6));
+  animation: draw-mark 0.5s ease 0.05s forwards;
+}
+@keyframes draw-mark {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ---- lazer nuri ---- */
+.face-laser {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #34d399, transparent);
+  box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.45);
+  animation: laser-move 1.6s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes laser-move {
+  0%, 100% { top: 16%; opacity: 0.35; }
+  50% { top: 82%; opacity: 1; }
+}
+
+/* ---- qayta urinish ---- */
+.face-retry {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 77, 109, 0.45);
+  background: rgba(255, 77, 109, 0.12);
+  color: #ff8fa3;
+  font-weight: 700;
+  font-size: 13.5px;
+  transition: background 0.2s, transform 0.15s;
+}
+.face-retry svg { width: 15px; height: 15px; }
+.face-retry:hover { background: rgba(255, 77, 109, 0.22); }
+.face-retry:active { transform: scale(0.95); }
+
+/* ---- tarmoq holati ---- */
+.face-network {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #7c8791;
+  position: relative;
+  z-index: 1;
+}
+.net-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+.net-dot.bad { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14); }
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}

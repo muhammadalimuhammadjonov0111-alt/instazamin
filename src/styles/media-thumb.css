@@ -1,0 +1,15 @@
+/* ============ grid ichidagi media (rasm yoki video) ============ */
+.media-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.media-thumb-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--card-2);
+}
+.thumb video.media-thumb { transition: opacity 0.15s; }
+.thumb:hover video.media-thumb { opacity: 0.8; }

@@ -1,0 +1,349 @@
+/* ============ auth: telefon maketi ============ */
+.phone-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 520px;
+  padding: 40px 0;
+}
+
+.phone-aura {
+  position: absolute;
+  inset: 8% 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(225, 48, 108, 0.28), transparent 70%),
+    radial-gradient(closest-side at 70% 70%, rgba(131, 58, 180, 0.3), transparent 70%),
+    radial-gradient(closest-side at 30% 80%, rgba(240, 148, 51, 0.22), transparent 70%);
+  filter: blur(50px);
+  z-index: 0;
+}
+
+.phone {
+  position: relative;
+  z-index: 1;
+  width: 296px;
+  height: 596px;
+  border-radius: 48px;
+  padding: 9px;
+  background: linear-gradient(160deg, #43434f 0%, #101016 38%, #23232c 100%);
+  box-shadow:
+    0 50px 90px -30px rgba(0, 0, 0, 0.75),
+    0 18px 36px -18px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.4);
+  transform: rotate(-3deg);
+  animation: phone-float 7s ease-in-out infinite;
+}
+
+.phone-island {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 23px;
+  border-radius: 13px;
+  background: #000;
+  z-index: 4;
+}
+
+.phone-screen {
+  position: relative;
+  height: 100%;
+  border-radius: 40px;
+  overflow: hidden;
+  background: #0b0b10;
+  display: flex;
+  flex-direction: column;
+  color: #f2f2f7;
+}
+
+/* ---- mini yuqori panel ---- */
+.mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 16px 10px;
+}
+.mini-logo {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: 'Segoe Script', 'Brush Script MT', cursive;
+}
+.mini-top-icon {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+
+/* ---- mini stories ---- */
+.mini-stories {
+  display: flex;
+  gap: 11px;
+  padding: 4px 14px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mini-story {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 44px;
+}
+.mini-story-ring {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(from 210deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #f09433);
+  display: block;
+}
+.mini-story-ring.own {
+  background: #2a2a36;
+}
+.mini-story-ring img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #0b0b10;
+}
+.mini-story-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #0b0b10;
+  background: linear-gradient(135deg, #2a2a36, #1a1a22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9a9aa8;
+}
+.mini-story-icon svg { width: 15px; height: 15px; }
+.mini-story-name {
+  font-size: 9px;
+  color: #9a9aa8;
+  max-width: 44px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- mini post ---- */
+.mini-post { flex: 1; }
+.mini-post-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+.mini-post-head img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.mini-post-user {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  flex: 1;
+}
+.mini-post-user b { font-size: 11.5px; }
+.mini-post-user span { font-size: 9px; color: #9a9aa8; }
+.mini-dots { color: #9a9aa8; font-size: 10px; letter-spacing: 1px; }
+
+.mini-photo {
+  position: relative;
+  aspect-ratio: 1.12;
+  overflow: hidden;
+  background: #1a1a22;
+}
+.mini-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini-big-heart {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 64px;
+  height: 64px;
+  color: #fff;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.45));
+  opacity: 0;
+  animation: mini-heart-pop 5s ease-in-out infinite;
+}
+.mini-float-heart {
+  position: absolute;
+  bottom: 22%;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+.mini-float-heart.h1 { color: #ff4d6d; }
+.mini-float-heart.h2 { color: #f09433; }
+.mini-float-heart.h3 { color: #e1306c; }
+.mini-float-heart.h1 { left: 24%; animation: mini-heart-up 4.5s ease-in 0.4s infinite; }
+.mini-float-heart.h2 { left: 52%; animation: mini-heart-up 4.5s ease-in 1.8s infinite; }
+.mini-float-heart.h3 { left: 72%; animation: mini-heart-up 4.5s ease-in 3s infinite; }
+
+.mini-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 9px 14px 4px;
+}
+.mini-actions svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #f2f2f7;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mini-actions svg:first-child { stroke: #ff4d6d; fill: rgba(255, 77, 109, 0.2); }
+.mini-save { margin-left: auto; }
+.mini-likes {
+  padding: 2px 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mini-caption {
+  padding: 1px 14px 8px;
+  font-size: 10.5px;
+  color: #d7d7e0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mini-caption b { color: #f2f2f7; margin-right: 4px; }
+
+/* ---- mini pastki navigatsiya ---- */
+.mini-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 16px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(11, 11, 16, 0.9);
+}
+.mini-nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #9a9aa8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mini-nav svg.active { stroke: #f2f2f7; }
+.mini-me img {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #f2f2f7;
+}
+
+/* ---- suzib yuruvchi kartochkalar ---- */
+.float-card {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+  animation: float-card 6s ease-in-out infinite;
+  max-width: 190px;
+}
+.float-card div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+.float-card b { font-size: 12px; }
+.float-card span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.float-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.float-badge svg { width: 17px; height: 17px; }
+.badge-heart { background: linear-gradient(135deg, #ff4d6d, #dc2743); }
+.badge-dm { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+.badge-follow { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+.float-like { top: 17%; right: -34px; animation-delay: 0.8s; }
+.float-dm { bottom: 24%; left: -42px; animation-delay: 2s; }
+.float-follow { bottom: 8%; right: -12px; animation-delay: 3.4s; }
+
+/* ---- animatsiyalar ---- */
+@keyframes phone-float {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(-2deg) translateY(-14px); }
+}
+@keyframes float-card {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-11px); }
+}
+@keyframes mini-heart-pop {
+  0%, 58% { opacity: 0; transform: scale(0.4); }
+  66% { opacity: 1; transform: scale(1.18); }
+  76% { transform: scale(1); }
+  90%, 100% { opacity: 0; transform: scale(0.92); }
+}
+@keyframes mini-heart-up {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-110px) scale(1.25); }
+}
+
+@media (max-width: 1280px) {
+  .phone { width: 268px; height: 540px; }
+  .float-like { right: -10px; }
+  .float-dm { left: -16px; }
+}
+
+/* Past ekranlarda (masalan 900px balandlik) hammasi sig'ishi uchun */
+@media (max-height: 940px) and (min-width: 1101px) {
+  .phone-stage { padding: 8px 0; }
+  .phone { width: 262px; height: 528px; }
+  .auth-visual { padding: 28px 32px; }
+  .auth-visual-caption h2 { font-size: 27px; }
+  .auth-visual-caption p { font-size: 13.5px; }
+  .auth-chip { margin-bottom: 10px; }
+  .float-like { top: 12%; }
+  .float-dm { bottom: 20%; }
+}
+
+@media (max-width: 1100px) {
+  .phone-stage { max-width: 420px; }
+  .float-card { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone, .float-card, .mini-big-heart, .mini-float-heart { animation: none; }
+  .mini-big-heart { opacity: 1; }
+}

@@ -1,0 +1,15 @@
+/* ============ scroll progress chizig'i ============ */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 400;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #38bdf8);
+  box-shadow: 0 0 12px rgba(225, 48, 108, 0.6);
+  transition: transform 0.08s linear;
+}

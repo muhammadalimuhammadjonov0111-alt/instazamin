@@ -1,0 +1,78 @@
+/* ============ foydalanuvchini boshqarish oynasi ============ */
+.manage-modal { max-width: 520px; }
+.manage-head { display: flex; align-items: center; gap: 12px; }
+.manage-head h3 { font-size: 17px; }
+.manage-head span { font-size: 12px; }
+
+.manage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+.manage-section h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.manage-section h4 svg { width: 15px; height: 15px; color: var(--accent); }
+.manage-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.manage-fields label,
+.manage-bio { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.manage-fields input,
+.manage-bio textarea { font-size: 13px; }
+.manage-save {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+.manage-save svg { width: 13px; height: 13px; }
+
+.boost-quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.boost-quick button {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.boost-quick button:hover { border-color: var(--accent); color: var(--text); }
+.boost-apply { display: flex; gap: 8px; }
+.boost-apply input { flex: 1; font-size: 13px; }
+.boost-apply .btn-primary { padding: 8px 16px; font-size: 12.5px; }
+
+.role-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.role-opt {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.role-opt.active {
+  color: #fff;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  border-color: transparent;
+}
+
+.password-row { display: flex; gap: 8px; }
+.password-row input { flex: 1; font-size: 13px; }
+.password-row .btn-outline { flex-shrink: 0; padding: 8px 14px; font-size: 12.5px; }
+
+.shadow-zone.on { border-color: rgba(255, 77, 109, 0.45); background: rgba(255, 77, 109, 0.05); }
+.shadow-btn { align-self: flex-start; font-size: 12.5px; }
+.shadow-btn.on { color: #ff4d6d; border-color: rgba(255, 77, 109, 0.5); }

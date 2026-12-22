@@ -1,0 +1,254 @@
+/* ============ stories: halqalar, ko'ruvchi ============ */
+.stories-panel { padding: 8px 8px 0; margin-bottom: 22px; }
+.stories-panel .stories-bar { margin-bottom: 0; padding-bottom: 10px; }
+
+.stories-bar {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 6px 2px 16px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.stories-bar::-webkit-scrollbar { display: none; }
+
+.story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  flex-shrink: 0;
+  width: 72px;
+}
+.story-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--border);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.story-item:hover .story-ring { transform: scale(1.08); }
+.story-ring.unseen { background: transparent; }
+.story-ring.unseen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888, #f09433);
+  animation: ring-spin 5s linear infinite;
+}
+.story-ring > * { position: relative; z-index: 1; }
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+.story-ring.seen { background: var(--border); }
+.story-ring .avatar { width: 56px; height: 56px; border: 2px solid var(--bg); }
+.story-ring.add-ring {
+  background: var(--card-2);
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+.story-ring.add-ring svg { width: 24px; height: 24px; }
+.story-name {
+  font-size: 12px;
+  color: var(--text);
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- to'liq ekranli ko'ruvchi --- */
+.story-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(7px);
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+.story-shell {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.6);
+}
+.story-progress { display: flex; gap: 4px; padding: 10px 10px 0; }
+.story-progress span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+  display: block;
+}
+.story-progress span i { display: block; height: 100%; width: 0; background: #fff; }
+.story-progress span.done i { width: 100%; }
+
+.story-head { display: flex; align-items: center; gap: 9px; padding: 10px 14px; color: #fff; }
+.story-head b { font-size: 14px; }
+.story-head .muted { color: rgba(255, 255, 255, 0.6); font-size: 12px; }
+.story-close { margin-left: auto; background: none; border: none; color: #fff; font-size: 18px; display: flex; }
+.story-close svg { width: 20px; height: 20px; }
+
+.story-body { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.story-body img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.story-text {
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  width: 86%;
+  word-wrap: break-word;
+}
+.story-nav { position: absolute; top: 0; bottom: 0; width: 32%; background: transparent; border: none; }
+.story-nav.prev { left: 0; }
+.story-nav.next { right: 0; }
+
+.story-foot { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 18px; }
+
+.story-reactions { display: flex; gap: 10px; justify-content: center; }
+.story-reactions button {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s;
+}
+.story-reactions button svg { width: 20px; height: 20px; }
+.story-reactions button:nth-child(1) svg { color: #fb923c; }
+.story-reactions button:nth-child(2) svg { color: #ff4d6d; }
+.story-reactions button:nth-child(3) svg { color: #facc15; }
+.story-reactions button:nth-child(4) svg { color: #38bdf8; }
+.story-reactions button:active { transform: scale(1.25); }
+
+.story-reply-row { display: flex; gap: 10px; align-items: center; }
+.story-reply-form { flex: 1; }
+.story-foot input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: #fff;
+}
+.story-foot input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.story-like { background: none; border: none; display: flex; align-items: center; }
+.story-like svg { width: 26px; height: 26px; color: #ff4d6d; }
+
+/* uchib chiqadigan emoji reaksiyalar */
+.story-floats { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.story-float {
+  position: absolute;
+  bottom: 130px;
+  animation: story-float 1.05s ease-out forwards;
+}
+.story-float svg { width: 34px; height: 34px; }
+.story-float.flame svg { color: #fb923c; }
+.story-float.heart svg { color: #ff4d6d; }
+.story-float.laugh svg { color: #facc15; }
+.story-float.clap svg { color: #38bdf8; }
+@keyframes story-float {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-260px) scale(1.25); }
+}
+
+/* ---- magnitli kattalashish ---- */
+.stories-bar { position: relative; }
+.stories-bar.magnetic .story-item {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.stories-bar.magnetic:hover .story-item { transition-duration: 0.18s; }
+.stories-bar.magnetic .story-item:not(:hover) { transition-duration: 0.32s; }
+
+/* story ochilishi/yopilishi */
+.story-shell {
+  transform-origin: var(--origin-x, 50%) var(--origin-y, 50%);
+  animation: modal-bloom 620ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.story-overlay.closing .story-shell { animation: modal-shrink 320ms cubic-bezier(0.4, 0, 0.6, 0.5) both; }
+.story-overlay.closing { animation: overlay-out 0.3s ease forwards; }
+
+.story-body video { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* ---- jonli efir halqasi ---- */
+.live-ring {
+  background: linear-gradient(45deg, #ff2d6f, #ff7a18, #ff2d6f);
+  background-size: 200% 200%;
+  animation: live-gradient 3s ease infinite, live-throb 1.8s ease-in-out infinite;
+}
+@keyframes live-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes live-throb {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 45, 111, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 45, 111, 0); }
+}
+.live-badge {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ff2d6f;
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  z-index: 2;
+  white-space: nowrap;
+}
+.live-badge i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  animation: live-blink 1s steps(2) infinite;
+}
+
+/* ---- audio xona halqasi ---- */
+.audio-ring {
+  background: linear-gradient(135deg, #7c3aed, #38bdf8);
+  color: #fff;
+  animation: audio-throb 2.2s ease-in-out infinite;
+}
+.audio-ring svg { width: 26px; height: 26px; }
+@keyframes audio-throb {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(124, 58, 237, 0); }
+}

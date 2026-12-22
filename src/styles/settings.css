@@ -1,0 +1,147 @@
+/* ============ sozlamalar ============ */
+.settings-card {
+  padding: 20px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-card h3 { font-size: 16px; }
+.theme-toggle { display: flex; gap: 8px; }
+.theme-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-weight: 600;
+}
+.theme-btn.active { border-color: var(--accent); color: var(--accent); }
+.settings-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.archive-row { display: flex; align-items: center; gap: 12px; }
+.archive-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+.archive-caption {
+  flex: 1;
+  font-size: 13.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.archive-row .btn-outline { padding: 6px 12px; font-size: 13px; }
+
+/* mavzu tugmalari ikonkalari */
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.theme-btn svg { width: 16px; height: 16px; }
+
+/* ---- adminga murojaat ---- */
+.ticket-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.ticket-send { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 13px; }
+.ticket-send svg { width: 14px; height: 14px; }
+.ticket-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.ticket-item { border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; background: var(--bg-soft); }
+.ticket-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ticket-main b { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+.ticket-main b svg { width: 13px; height: 13px; color: var(--accent); }
+.ticket-status { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; padding: 2px 7px; border-radius: 999px; }
+.ticket-status.open { background: rgba(245, 179, 1, .14); color: #f5b301; }
+.ticket-status.answered { background: rgba(52, 211, 153, .12); color: #34d399; }
+.ticket-item p { margin-top: 3px; }
+.ticket-reply { margin-top: 7px; font-size: 12.5px; border-left: 2px solid var(--accent); padding-left: 9px; line-height: 1.45; }
+.ticket-reply b { color: var(--accent); }
+
+.theme-toggle-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.theme-toggle-4 .theme-btn { justify-content: flex-start; padding: 9px 12px; font-size: 12.5px; }
+.theme-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+/* promo-kod */
+.promo-form { display: flex; gap: 8px; margin-top: 10px; }
+.promo-form input { flex: 1; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.promo-form .btn-primary { padding: 10px 16px; font-size: 13px; flex-shrink: 0; }
+.promo-msg { margin-top: 8px; font-size: 12.5px; font-weight: 700; }
+.promo-msg.ok { color: #34d399; }
+.promo-msg.bad { color: var(--danger); }
+.millioner-card { border-color: rgba(245, 179, 1, 0.45); background: linear-gradient(135deg, rgba(245,179,1,.07), transparent), var(--card); }
+.millioner-card .wish-btn { margin-top: 10px; }
+
+/* qiziqishlar */
+.settings-interests { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.settings-interest { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(225, 48, 108, 0.1); border: 1px solid rgba(225, 48, 108, 0.3); color: var(--accent); }
+.settings-interest svg { width: 12px; height: 12px; }
+
+/* ZaminCoin va Mukofotlar */
+.settings-card .million-goal { margin-bottom: 10px; }
+.millioner-card .wish-btn { margin-top: 4px; }
+
+/* sozlama qatorlari */
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.settings-row:last-of-type { border-bottom: none; }
+.settings-row-info { min-width: 0; }
+.settings-row-info b { font-size: 13px; }
+.settings-row-info p { margin-top: 1px; }
+.settings-card .wallet-row { padding: 4px 0 0; }
+
+/* ---- til tanlash ---- */
+.lang-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+.lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.18s var(--spring);
+}
+.lang-btn:hover { border-color: var(--muted); transform: translateY(-1px); }
+.lang-btn.active {
+  border-color: var(--accent);
+  background: rgba(225, 48, 108, 0.1);
+  color: var(--accent);
+  box-shadow: 0 0 18px -8px rgba(225, 48, 108, 0.6);
+}
+.lang-short { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; background: var(--card-2); border-radius: 6px; padding: 2px 6px; }
+.lang-btn.active .lang-short { background: var(--gradient); color: #fff; }
+.lang-check { width: 14px; height: 14px; margin-left: auto; }
+
+/* ---- mini switch ---- */
+.mini-switch {
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  padding: 2px;
+  display: flex;
+  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
+}
+.mini-switch i { width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 0.22s var(--spring), background 0.2s; }
+.mini-switch.on { background: rgba(225, 48, 108, 0.22); border-color: rgba(225, 48, 108, 0.5); }
+.mini-switch.on i { transform: translateX(18px); background: var(--accent); }
+
+/* ---- PIN ---- */
+.pin-setup { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.pin-set-row { display: flex; gap: 8px; align-items: center; }
+.pin-set-row input { letter-spacing: 8px; text-align: center; font-weight: 800; font-size: 16px; max-width: 150px; }
+.pin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-outline.danger { color: #ff5c7a; border-color: rgba(255, 77, 109, 0.35); }
+.btn-outline.danger:hover { background: rgba(255, 77, 109, 0.1); }
+
+/* ---- bloklanganlar ---- */
+.blocked-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.blocked-row:last-child { border-bottom: none; }
+.blocked-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.blocked-info b { font-size: 13px; }
+.blocked-row .btn-outline { padding: 5px 11px; font-size: 11.5px; flex-shrink: 0; }
+
+/* ---- xotira ---- */
+.storage-meter { height: 9px; border-radius: 999px; background: var(--card-2); overflow: hidden; margin: 10px 0 8px; border: 1px solid var(--border); }
+.storage-meter i { display: block; height: 100%; border-radius: inherit; background: var(--gradient); transition: width 0.5s var(--spring); }
+.settings-card .btn-outline { display: inline-flex; align-items: center; gap: 6px; }
+.settings-card .btn-outline svg { width: 14px; height: 14px; }

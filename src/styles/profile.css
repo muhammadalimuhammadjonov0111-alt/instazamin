@@ -1,0 +1,293 @@
+/* ============ profil ============ */
+.profile { padding: 24px; margin-bottom: 24px; }
+.profile-top { display: flex; gap: 28px; align-items: flex-start; }
+.profile-info { flex: 1; min-width: 0; }
+.profile-name-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.profile-name-row h2 { font-size: 22px; font-weight: 600; }
+
+.stats { display: flex; gap: 22px; margin-bottom: 12px; font-size: 14.5px; color: var(--muted); flex-wrap: wrap; }
+.stats b { color: var(--text); }
+.stat-btn { background: none; border: none; font-size: inherit; color: var(--muted); padding: 0; }
+.stat-btn:hover { color: var(--text); }
+
+.profile-name { font-weight: 600; font-size: 14px; }
+.bio { font-size: 14px; white-space: pre-wrap; }
+.website { color: #4d8df6; font-size: 13.5px; }
+
+.profile-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px -24px -24px;
+  border-top: 1px solid var(--border);
+}
+
+/* Highlights (aktualnoye) */
+.highlights-row {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 18px 0 6px;
+  scrollbar-width: none;
+}
+.highlights-row::-webkit-scrollbar { display: none; }
+.highlight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  flex-shrink: 0;
+}
+.highlight-ring {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  padding: 3px;
+  border: 1px solid var(--border);
+  display: flex;
+}
+.highlight-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.highlight-title {
+  font-size: 12px;
+  color: var(--text);
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.highlight:hover .highlight-ring { border-color: var(--muted); }
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  border-top: 2px solid transparent;
+  margin-top: -1px;
+}
+.tab-btn.active { color: var(--text); border-top-color: var(--text); }
+
+/* modal ichidagi ro'yxatlar */
+.connections-list { max-height: 50vh; overflow-y: auto; }
+.edit-avatar-row { display: flex; align-items: center; gap: 16px; }
+.edit-avatar-row .btn-outline { cursor: pointer; }
+
+@media (max-width: 860px) {
+  .profile-top { gap: 16px; align-items: center; }
+  .avatar-xl { width: 78px; height: 78px; }
+  .avatar-xl.avatar-letter { font-size: 30px; }
+  .profile { padding: 16px; }
+  .profile-tabs { margin: 16px -16px -16px; }
+  .profile-name-row h2 { font-size: 18px; }
+  .stats { gap: 14px; font-size: 13px; }
+}
+
+.premium-badge { color: #f5b301; filter: drop-shadow(0 0 6px rgba(245, 179, 1, 0.45)); }
+
+.profile-share { display: inline-flex; align-items: center; gap: 5px; }
+.profile-share svg { width: 15px; height: 15px; }
+
+/* ============ mobil profil (Instagram uslubi, <=768px) ============ */
+@media (max-width: 768px) {
+  .profile { padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+
+  /* Tahrirlash + Ulashish bitta qatorda, teng kenglikda */
+  .profile-name-row { gap: 8px; align-items: center; }
+  .profile-name-row h2 { width: 100%; font-size: 19px; margin-bottom: 2px; }
+  .profile-name-row > .btn-outline,
+  .profile-name-row > .btn-primary,
+  .profile-name-row > .profile-share {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  /* Statistika: 3 ta teng ustun, raqam tepada */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .stats .stat {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 11px;
+    line-height: 1.2;
+    background: var(--card-2);
+    border-radius: 10px;
+    padding: 9px 4px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .stats .stat b { font-size: 16px; color: var(--text); line-height: 1.1; }
+  .stats .stat-btn { width: 100%; }
+
+  /* Highlights gorizontal qator */
+  .highlights-row { gap: 14px; padding: 12px 0 8px; }
+  .highlight-ring { width: 58px; height: 58px; }
+  .highlight-title { max-width: 62px; font-size: 11px; }
+
+  /* Galereya: 3 ustun, 2px */
+  .grid { gap: 2px; }
+  .profile-tabs { margin: 14px -14px -14px; }
+}
+
+/* silliq sirpanuvchi tab indikatori */
+.profile-tabs { position: relative; }
+.tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gradient);
+  border-radius: 2px;
+  transition: transform 0.42s var(--spring), width 0.3s ease;
+  z-index: 1;
+}
+.tab-btn::after { display: none; }
+.tab-btn.active { border-top-color: transparent; }
+
+.profile-wish { margin-bottom: 12px; }
+
+/* ============ desktop keng profil ============ */
+.profile-page { max-width: 935px; width: 100%; margin: 0 auto; }
+.profile-page .grid { gap: 4px; }
+
+/* tugmalar qatori */
+.profile-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-actions > * { flex-shrink: 0; }
+
+/* galereya ustki qatlami */
+.thumb { position: relative; }
+.thumb-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+.thumb-overlay span { display: inline-flex; align-items: center; gap: 5px; }
+.thumb-overlay svg { width: 16px; height: 16px; }
+.thumb:hover .thumb-overlay,
+.thumb:focus-visible .thumb-overlay,
+.thumb:active .thumb-overlay { opacity: 1; }
+
+/* ============ mobil profil tuzatishlari ============ */
+@media (max-width: 768px) {
+  .profile-page { max-width: 100%; }
+  .profile-actions { width: 100%; }
+  .profile-actions > * { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; }
+
+  .stats .stat { min-width: 0; padding: 9px 6px; }
+  .stats .stat b { font-size: 16px; line-height: 1.1; }
+  .stats .stat-label {
+    font-size: 11px;
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* bio va matnlar to'liq ko'rinadi - kesilmaydi */
+.profile { height: auto; overflow: visible; }
+.profile-info { overflow: visible; }
+.profile-name,
+.bio,
+.website {
+  display: block;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+.bio { line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+
+/* statistika raqamlari yopishmasin */
+.stats .stat { display: inline-flex; align-items: baseline; gap: 5px; }
+@media (max-width: 768px) {
+  .stats .stat { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+}
+
+/* yuqori qism vertikal markazda */
+.profile-top { align-items: center; }
+
+/* ============ yangi profil tartibi ============ */
+.profile-top { display: flex; gap: 28px; align-items: center; }
+.profile-avatar { flex-shrink: 0; }
+.profile-head { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.profile-username { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 22px; font-weight: 600; }
+.profile-head .stats { margin: 0; }
+.profile-bio-block { margin-top: 14px; display: flex; flex-direction: column; gap: 2px; }
+.profile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.profile-actions > * { width: 100%; justify-content: center; }
+.profile-actions .btn-outline,
+.profile-actions .btn-primary { display: inline-flex; align-items: center; gap: 5px; padding: 9px 12px; }
+
+@media (max-width: 768px) {
+  .profile-top { gap: 14px; align-items: center; }
+  .profile-avatar .avatar-xl { width: 76px; height: 76px; }
+  .profile-avatar .avatar-xl.avatar-letter { font-size: 28px; }
+  .profile-username { font-size: 17px; }
+  .profile-head { gap: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+  .stats .stat {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .stats .stat b { font-size: 15px; }
+  .stats .stat-label { font-size: 10px; }
+  .profile-bio-block { margin-top: 10px; }
+  .profile-actions { gap: 8px; }
+}
+
+/* birinchi muallif nishoni */
+.pioneer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #241a00;
+  background: linear-gradient(135deg, #ffd75e, #f5b301 55%, #ff9a3c);
+  box-shadow: 0 0 16px -4px rgba(245, 179, 1, 0.8);
+  animation: pioneer-glow 2.6s ease-in-out infinite;
+  margin-bottom: 4px;
+}
+.pioneer-badge svg { width: 11px; height: 11px; }
+@keyframes pioneer-glow {
+  0%, 100% { box-shadow: 0 0 16px -4px rgba(245, 179, 1, 0.8); }
+  50% { box-shadow: 0 0 24px -2px rgba(245, 179, 1, 1); }
+}

@@ -1,0 +1,181 @@
+/* ============ kunlik vazifalar ============ */
+.quest-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: slide-up 0.4s ease both;
+}
+.quest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.quest-head b { font-size: 13px; }
+.quest-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+  background: var(--card-2);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.quest-timer svg { width: 10px; height: 10px; }
+.quest-reset { font-size: 9.5px; color: var(--muted); margin: -2px 2px 6px; }
+
+.quest-list { display: flex; flex-direction: column; gap: 6px; }
+.quest-item {
+  display: flex;
+  gap: 9px;
+  padding: 9px;
+  border-radius: 11px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, background 0.2s;
+}
+.quest-item.done { border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.05); }
+.quest-item.claimed { opacity: 0.82; }
+.quest-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-2);
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: all 0.25s;
+}
+.quest-icon svg { width: 15px; height: 15px; }
+.quest-item.done .quest-icon { background: rgba(52, 211, 153, 0.14); color: #34d399; }
+
+.quest-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.quest-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+}
+.quest-bar { height: 5px; border-radius: 5px; background: var(--card-2); overflow: hidden; }
+.quest-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--gradient);
+  transition: width 0.5s var(--spring);
+}
+.quest-item.done .quest-bar i { background: #34d399; }
+
+.quest-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quest-progress { font-size: 10px; font-weight: 800; color: var(--muted); }
+.quest-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #f5b301;
+}
+.quest-reward svg { width: 10px; height: 10px; }
+.quest-claim {
+  margin-left: auto;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #10240f;
+  background: linear-gradient(135deg, #34d399, #ffd75e);
+  box-shadow: 0 0 14px -2px rgba(52, 211, 153, 0.6);
+  animation: quest-pop 0.35s var(--spring);
+  transition: transform 0.15s var(--spring);
+}
+.quest-claim:hover { transform: scale(1.06); }
+.quest-claim:active { transform: scale(0.94); }
+@keyframes quest-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.quest-claimed {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #34d399;
+}
+.quest-claimed svg { width: 11px; height: 11px; }
+
+/* ---- super sandiq ---- */
+.quest-chest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--card-2);
+  transition: border-color 0.2s, background 0.2s;
+}
+.quest-chest.unlocked {
+  border-style: solid;
+  border-color: rgba(245, 179, 1, 0.5);
+  background: linear-gradient(135deg, rgba(245, 179, 1, 0.12), rgba(225, 48, 108, 0.06));
+  animation: chest-glow 2.4s ease-in-out infinite;
+}
+@keyframes chest-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0); }
+  50% { box-shadow: 0 0 22px -6px rgba(245, 179, 1, 0.6); }
+}
+.chest-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5b301;
+  flex-shrink: 0;
+  transition: transform 0.3s var(--spring);
+}
+.chest-icon svg { width: 17px; height: 17px; }
+.quest-chest.unlocked .chest-icon { animation: chest-wiggle 1.6s ease-in-out infinite; }
+@keyframes chest-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-6deg) scale(1.05); }
+  75% { transform: rotate(6deg) scale(1.05); }
+}
+.quest-chest.opened .chest-icon { color: #34d399; }
+.chest-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.chest-info b { font-size: 11.5px; }
+.chest-info span { font-size: 10px; color: var(--muted); line-height: 1.3; }
+.chest-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #241a00;
+  background: linear-gradient(135deg, #ffd75e, #f5b301);
+  box-shadow: 0 0 16px -4px rgba(245, 179, 1, 0.7);
+  flex-shrink: 0;
+}
+.chest-btn:active { transform: scale(0.94); }
+.chest-done { color: #34d399; display: flex; flex-shrink: 0; }
+.chest-done svg { width: 16px; height: 16px; }

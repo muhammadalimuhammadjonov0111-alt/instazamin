@@ -1,0 +1,101 @@
+/* ============ izohlar ============ */
+.comments-section { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.comments-list { display: flex; flex-direction: column; gap: 7px; }
+
+.comment { display: flex; align-items: flex-start; gap: 7px; font-size: 13.5px; }
+.comment.reply { margin-left: 24px; }
+.comment-text { flex: 1; min-width: 0; }
+.comment-text b { margin-right: 6px; }
+.comment-text .time { display: inline; margin-left: 6px; }
+.comment-like { background: none; border: none; color: var(--muted); font-size: 13px; }
+.comment-like.liked { color: var(--danger); }
+.comment-reply,
+.comment-del { background: none; border: none; color: var(--muted); font-size: 12px; }
+.comment-reply:hover,
+.comment-del:hover { color: var(--text); }
+.reply-wrap { display: contents; }
+
+.comment-form { display: flex; gap: 8px; border-top: 1px solid var(--border); padding: 10px 0 0; }
+.comment-form input { border: none; background: transparent; padding: 4px 0; border-radius: 0; }
+.comment-form input:focus { border-color: transparent; }
+.comment-form button { background: none; border: none; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+/* lucide ikonkalari */
+.comment-like { display: inline-flex; align-items: center; gap: 2px; }
+.comment-like svg { width: 12px; height: 12px; }
+.comment-del { display: inline-flex; }
+.comment-del svg { width: 12px; height: 12px; }
+
+/* ---- ovozli izoh ---- */
+.comment-audio { display: block; height: 30px; max-width: 220px; margin-top: 5px; }
+.voice-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+.voice-preview audio { height: 32px; flex: 1; max-width: 260px; }
+.voice-preview button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: var(--card-2);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.voice-preview button svg { width: 13px; height: 13px; }
+
+.comment-form .mic-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.15s, border-color 0.15s;
+}
+.comment-form .mic-btn:hover { color: var(--accent); border-color: var(--accent); }
+.comment-form .mic-btn svg { width: 15px; height: 15px; }
+.comment-form button[type='submit'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+}
+.comment-form button[type='submit'] svg { width: 15px; height: 15px; }
+
+.rec-row { display: flex; align-items: center; gap: 8px; flex: 1; }
+.rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4d6d; animation: rec-blink 1s steps(2) infinite; flex-shrink: 0; }
+@keyframes rec-blink { 50% { opacity: 0.2; } }
+.rec-wave { display: flex; align-items: center; gap: 2px; height: 22px; flex: 1; overflow: hidden; }
+.rec-wave i {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--gradient);
+  animation: rec-wave 0.7s ease-in-out infinite alternate;
+}
+@keyframes rec-wave {
+  from { height: 4px; opacity: 0.5; }
+  to { height: 20px; opacity: 1; }
+}
+.rec-time { font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rec-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rec-btn svg { width: 13px; height: 13px; }
+.rec-btn.stop { background: rgba(255, 77, 109, 0.15); color: #ff4d6d; }
+.rec-btn.cancel { background: var(--card-2); color: var(--muted); }

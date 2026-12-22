@@ -1,0 +1,95 @@
+/* ============ chat stikerlari ============ */
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.sticker-md { width: 84px; height: 84px; border-radius: 24px; }
+.sticker-md svg { width: 42px; height: 42px; }
+.sticker-sm { width: 46px; height: 46px; border-radius: 14px; }
+.sticker-sm svg { width: 24px; height: 24px; }
+.sticker-lg { width: 108px; height: 108px; border-radius: 30px; }
+.sticker-lg svg { width: 56px; height: 56px; }
+
+.st-bounce { animation-name: st-bounce; }
+.st-flicker { animation-name: st-flicker; }
+.st-wobble { animation-name: st-wobble; }
+.st-spin-slow { animation-name: st-spin-slow; animation-duration: 7s; animation-timing-function: linear; }
+.st-launch { animation-name: st-launch; }
+.st-pulse { animation-name: st-pulse; }
+.st-float { animation-name: st-float; }
+
+@keyframes st-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6px) scale(1.06); }
+  55% { transform: translateY(0) scale(0.97); }
+  70% { transform: translateY(-2px) scale(1.02); }
+}
+@keyframes st-flicker {
+  0%, 100% { transform: rotate(0) scale(1); filter: brightness(1); }
+  25% { transform: rotate(-4deg) scale(1.04); filter: brightness(1.15); }
+  50% { transform: rotate(3deg) scale(0.98); filter: brightness(0.95); }
+  75% { transform: rotate(-2deg) scale(1.05); filter: brightness(1.12); }
+}
+@keyframes st-wobble {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-7deg); }
+  50% { transform: rotate(6deg); }
+  75% { transform: rotate(-3deg); }
+}
+@keyframes st-spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes st-launch {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  40% { transform: translate(3px, -6px) rotate(6deg); }
+  70% { transform: translate(-2px, 2px) rotate(-3deg); }
+}
+@keyframes st-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes st-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* ---- stiker paneli ---- */
+.sticker-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  animation: fx-pop 0.2s ease;
+}
+.sticker-picker button {
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  border-radius: 14px;
+  transition: transform 0.15s ease;
+}
+.sticker-picker button:hover { transform: scale(1.12) rotate(-3deg); }
+
+/* chat pufakchasi faqat stiker bo'lsa - fon yo'q */
+.msg.sticker-only {
+  background: none;
+  padding: 0;
+  box-shadow: none;
+}
+.msg.sticker-only .sticker { box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.6); }
+
+@media (max-width: 480px) {
+  .sticker-picker { grid-template-columns: repeat(5, 1fr); }
+}

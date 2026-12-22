@@ -1,0 +1,86 @@
+/* ============ mobil yuqori header ============ */
+.mobile-header { display: none; }
+
+@media (max-width: 860px) {
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-logo { font-size: 22px; }
+  .mobile-actions { display: flex; align-items: center; gap: 2px; }
+  .mh-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    background: none;
+    border: none;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .mh-btn svg { width: 21px; height: 21px; }
+  .mh-btn:hover,
+  .mh-btn.active { background: var(--card-2); }
+  .mh-btn:active { transform: scale(0.92); }
+  .mh-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #ff4d6d;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--bg);
+  }
+}
+
+@media (max-width: 860px) {
+  .mh-btn .heartbeat-dot { left: auto; right: 5px; top: 5px; }
+}
+
+/* header bir qatorda qoladi */
+.mobile-header { flex-wrap: nowrap; gap: 8px; }
+.mobile-logo { white-space: nowrap; flex-shrink: 0; }
+.mobile-actions { flex-shrink: 0; }
+
+@media (max-width: 430px) {
+  .mobile-logo { font-size: 19px; }
+  .mh-btn { width: 32px; height: 32px; }
+  .mh-btn svg { width: 19px; height: 19px; }
+  .starfield-toggle { width: 30px; height: 30px; }
+  .starfield-toggle svg { width: 14px; height: 14px; }
+  .coin-chip.compact { padding: 4px 7px; font-size: 10.5px; }
+}
+
+/* ixcham va toza header */
+@media (max-width: 860px) {
+  .mobile-header {
+    height: 54px;
+    padding: 0 16px;
+    flex-wrap: nowrap;
+  }
+  .mobile-logo { font-size: 21px; }
+  .mobile-actions { gap: 18px; }
+  .mh-btn { width: 24px; height: 24px; border-radius: 6px; }
+  .mh-btn svg { width: 21px; height: 21px; }
+  .mh-btn:hover { background: transparent; }
+  .mh-badge { top: -6px; right: -7px; }
+}

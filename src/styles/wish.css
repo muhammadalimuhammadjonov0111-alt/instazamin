@@ -1,0 +1,64 @@
+/* ============ millioner g'oya buyurtmasi ============ */
+.wish-modal { max-width: 460px; }
+.wish-head { display: flex; align-items: center; gap: 11px; }
+.wish-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(245, 179, 1, 0.18), rgba(168, 85, 247, 0.12));
+  color: #f5b301;
+  flex-shrink: 0;
+}
+.wish-icon svg { width: 19px; height: 19px; }
+.wish-head-text { flex: 1; min-width: 0; }
+.wish-head-text h3 { font-size: 15.5px; }
+.wish-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wish-close:hover { background: var(--card-2); color: var(--text); }
+.wish-close svg { width: 17px; height: 17px; }
+
+.wish-form { display: flex; flex-direction: column; gap: 10px; }
+.wish-rules {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 179, 1, 0.08);
+  border: 1px solid rgba(245, 179, 1, 0.3);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.wish-rules svg { width: 16px; height: 16px; color: #f5b301; flex-shrink: 0; margin-top: 1px; }
+.wish-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.wish-btn { display: inline-flex; align-items: center; gap: 5px; }
+.wish-btn svg { width: 14px; height: 14px; }
+
+.wish-sent { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; padding: 12px 0 4px; }
+.wish-sent > span {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(52, 211, 153, 0.14);
+  color: #34d399;
+  margin-bottom: 4px;
+  animation: fx-pop 0.4s var(--spring);
+}
+.wish-sent > span svg { width: 25px; height: 25px; }
+.wish-sent b { font-size: 16px; }

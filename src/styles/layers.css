@@ -1,0 +1,27 @@
+/* ============ qatlamlar tartibi (z-index scale) ============
+   Pastki mobil menyu 1000 da turadi, shuning uchun uning ustida
+   ko'rinishi kerak bo'lgan barcha oynalar shu yerda qayta belgilanadi. */
+
+.bottom-nav { z-index: 1000; }
+
+.modal-overlay { z-index: 1100; }
+.story-overlay,
+.live-overlay,
+.audio-overlay,
+.palette-overlay { z-index: 1120; }
+.radial-fan { z-index: 1130; }
+.gift-backdrop { z-index: 1135; }
+.gift-menu { z-index: 1140; }
+
+.daily-overlay,
+.million-overlay { z-index: 1200; }
+.gift-burst { z-index: 1210; }
+
+.confetti-layer,
+.coin-burst-layer { z-index: 1300; }
+
+.face-unlock { z-index: 1400; }
+.offline-banner { z-index: 1500; }
+.scroll-progress { z-index: 1600; }
+.toast { z-index: 1700; }
+.more-menu { z-index: 9999; }

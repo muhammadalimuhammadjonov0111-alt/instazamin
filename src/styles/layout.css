@@ -1,0 +1,261 @@
+/* ============ sidebar, navigatsiya, view ============ */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  background: var(--bg-soft);
+  border-right: 1px solid var(--border);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 5;
+}
+.side-logo { font-size: 26px; padding: 4px 10px 20px; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.nav-link svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.nav-link:hover { background: color-mix(in srgb, var(--card-2) 82%, transparent); }
+.nav-link:hover svg { transform: scale(1.12); }
+.nav-link:active { transform: scale(0.97); }
+.nav-link.active {
+  background: linear-gradient(90deg, rgba(225, 48, 108, 0.18), rgba(131, 58, 180, 0.1));
+  font-weight: 700;
+}
+.nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--gradient);
+}
+.nav-link.active svg { stroke-width: 2.3; color: var(--accent); }
+.nav-link.active > span:not(.badge) {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme='light'] .nav-link.active svg { color: #c2185b; }
+.nav-link .badge { margin-left: auto; }
+
+.side-more { margin-top: 6px; position: relative; }
+.more-btn { font-weight: 600; }
+
+.view {
+  width: 100%;
+  max-width: 600px;
+  flex: 0 1 600px;
+  min-width: 0;
+  padding: 0;
+}
+.view-wide { max-width: 960px; flex: 1 1 960px; }
+.view-full { max-width: none; flex: 1; }
+
+/* 3 ustunli markaz: chap panel (fixed) | kontent | o'ng panel */
+.app-main {
+  margin-left: var(--sidebar-w);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 30px;
+  padding: 28px 24px 60px;
+  min-height: 100vh;
+}
+.app-main-full { padding: 0; }
+
+.bottom-nav { display: none; }
+
+@media (max-width: 1150px) {
+  .app-main { gap: 0; }
+}
+
+@media (max-width: 860px) {
+  .sidebar { display: none; }
+  .app-main { margin-left: 0; padding: 18px 10px 90px; display: block; }
+  .view, .view-wide { max-width: 100%; }
+
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    z-index: 10;
+  }
+  .bottom-nav a {
+    position: relative;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: var(--muted);
+  }
+  .bottom-nav a.active { color: var(--text); background: var(--card-2); }
+  .bottom-nav svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bottom-nav .badge { position: absolute; top: 2px; right: 2px; }
+}
+
+/* mobil pastki navigatsiya: Yana tugmasi */
+.bottom-nav .bn-more {
+  position: relative;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bottom-nav .bn-more.active { color: var(--text); background: var(--card-2); }
+.bottom-nav .bn-more svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* yurak urishidek pulsatsiyalanuvchi bildirishnoma nuqtasi */
+.heartbeat-dot {
+  position: absolute;
+  left: 27px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.55); }
+  15% { transform: scale(1.35); }
+  30% { transform: scale(1); box-shadow: 0 0 0 6px rgba(255, 77, 109, 0); }
+  45% { transform: scale(1.22); }
+  60% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
+}
+
+/* ---- jonli ikonkalar ---- */
+.nav-link svg,
+.bottom-nav a svg { transition: transform 0.28s var(--spring); }
+
+.icon-search:hover svg { animation: search-spin 0.65s ease; }
+@keyframes search-spin {
+  from { transform: rotate(0) scale(1); }
+  to { transform: rotate(360deg) scale(1.18); }
+}
+
+.icon-direct:hover svg { transform: translate(3px, -3px) rotate(10deg); }
+
+.icon-create:hover svg { transform: rotate(90deg) scale(1.1); }
+
+.icon-reels:hover svg { animation: film-roll 0.5s ease; }
+@keyframes film-roll {
+  50% { transform: rotate(-8deg) scale(1.12); }
+}
+
+.icon-profile:hover svg { transform: translateY(-2px) scale(1.1); }
+
+.icon-settings:hover svg { animation: gear-spin 0.6s ease; }
+@keyframes gear-spin {
+  to { transform: rotate(90deg); }
+}
+
+.icon-home.active svg { animation: home-bounce 0.5s var(--spring); }
+@keyframes home-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-6px) scale(1.12); }
+  65% { transform: translateY(1px) scale(0.97); }
+}
+
+.icon-activity:has(.heartbeat-dot) svg {
+  animation: heart-shake 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes heart-shake {
+  0%, 55%, 100% { transform: rotate(0) scale(1); }
+  60% { transform: rotate(-12deg) scale(1.15); }
+  65% { transform: rotate(10deg) scale(1.12); }
+  70% { transform: rotate(-7deg); }
+  75% { transform: rotate(4deg); }
+  80% { transform: rotate(0) scale(1); }
+}
+
+.nav-link.active svg,
+.bottom-nav a.active svg { filter: drop-shadow(0 0 7px rgba(225, 48, 108, 0.65)); }
+
+.side-coins { display: flex; align-items: center; gap: 6px; padding: 0 10px 12px; }
+
+/* ---- mobil pastki menyu: to'liq, kesilmasdan ---- */
+@media (max-width: 860px) {
+  .app-main { padding-bottom: 70px; }
+  .bottom-nav {
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding: 0 8px env(safe-area-inset-bottom);
+    align-items: center;
+    justify-content: space-around;
+    background: color-mix(in srgb, var(--bg-soft) 92%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .bottom-nav a {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: var(--muted);
+    transition: color 0.2s, background 0.2s, transform 0.15s var(--spring);
+  }
+  .bottom-nav a:active { transform: scale(0.9); }
+  .bottom-nav a.active {
+    color: #f5b301;
+    background: rgba(245, 179, 1, 0.1);
+  }
+  .bottom-nav a.active svg {
+    stroke-width: 2.2;
+    filter: drop-shadow(0 0 8px rgba(245, 179, 1, 0.7));
+  }
+  .bottom-nav svg { width: 24px; height: 24px; }
+  .bottom-nav .badge { top: 4px; right: 4px; }
+}
+
+/* 1280-1440 noutbuklar uchun aniq moslashuv */
+.app-main { max-width: 100%; overflow-x: clip; }
+@media (min-width: 861px) and (max-width: 1360px) {
+  .app-main { gap: 22px; padding-left: 18px; padding-right: 18px; }
+  .view { flex-shrink: 1; min-width: 0; }
+}

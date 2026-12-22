@@ -1,0 +1,62 @@
+/* ============ yulduzli tun rejimi ============ */
+.starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.starfield i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation: twinkle 4s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.15; transform: translateY(0) scale(0.8); }
+  50% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+}
+
+.comet {
+  position: absolute;
+  top: 12%;
+  left: -10%;
+  width: 120px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  filter: drop-shadow(0 0 6px #fff);
+  opacity: 0;
+  animation: comet 11s linear infinite;
+}
+.comet.c2 { top: 46%; left: -10%; width: 90px; animation-delay: 5.5s; background: linear-gradient(90deg, transparent, #a5b4fc); }
+@keyframes comet {
+  0% { opacity: 0; transform: translate(0, 0) rotate(18deg); }
+  4% { opacity: 1; }
+  18% { opacity: 1; }
+  26% { opacity: 0; transform: translate(115vw, 40vh) rotate(18deg); }
+  100% { opacity: 0; transform: translate(115vw, 40vh) rotate(18deg); }
+}
+
+.starfield-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s var(--spring);
+}
+.starfield-toggle svg { width: 16px; height: 16px; }
+.starfield-toggle:hover { color: var(--text); border-color: var(--accent); transform: rotate(-8deg) scale(1.05); }
+.starfield-toggle.on {
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #a855f7);
+  border-color: transparent;
+  box-shadow: 0 0 18px -4px rgba(168, 85, 247, 0.7);
+}

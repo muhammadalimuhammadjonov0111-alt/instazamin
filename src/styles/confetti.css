@@ -1,0 +1,20 @@
+/* ============ konfetti ============ */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 220;
+  overflow: hidden;
+}
+.confetti {
+  position: absolute;
+  top: -24px;
+  border-radius: 2px;
+  animation: confetti-fall 2.2s linear forwards;
+}
+.confetti.circle { border-radius: 50%; }
+.confetti.strip { border-radius: 1px; }
+@keyframes confetti-fall {
+  0% { transform: translate(0, -20px) rotate(0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--drift), 106vh) rotate(var(--rot)) scale(0.8); opacity: 0.85; }
+}

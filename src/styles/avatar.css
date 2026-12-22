@@ -1,0 +1,38 @@
+/* ============ avatar ============ */
+.avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.avatar-sm { width: 34px; height: 34px; }
+.avatar-md { width: 46px; height: 46px; }
+.avatar-lg { width: 72px; height: 72px; }
+.avatar-xl { width: 110px; height: 110px; }
+
+.avatar-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 50%;
+}
+.avatar-sm.avatar-letter { font-size: 15px; }
+.avatar-md.avatar-letter { font-size: 19px; }
+.avatar-lg.avatar-letter { font-size: 28px; }
+.avatar-xl.avatar-letter { font-size: 42px; }
+
+.avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.online-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  background: #2ecc71;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+}
+
+/* premium foydalanuvchilar uchun oltin halqa */
+.avatar-wrap.premium { border-radius: 50%; box-shadow: 0 0 0 2px #f5b301, 0 0 16px rgba(245, 179, 1, 0.4); animation: premium-glow 3.5s ease-in-out infinite; }
+@keyframes premium-glow {
+  0%, 100% { box-shadow: 0 0 0 2px #f5b301, 0 0 10px rgba(245, 179, 1, 0.3); }
+  50% { box-shadow: 0 0 0 2px #ffd75e, 0 0 22px rgba(245, 179, 1, 0.55); }
+}

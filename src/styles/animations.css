@@ -1,0 +1,126 @@
+/* ============ global animatsiyalar va mikro-interaksiyalar ============ */
+
+/* Sahifalar o'rtasidagi o'tish: fade-in + slide-up */
+.page-enter {
+  animation: page-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Barcha bosiladigan tugmalar yumshoq kichrayadi */
+button:not(:disabled) {
+  transition: transform 0.12s ease;
+}
+button:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+/* Kartochkalarda yumshoq nur */
+.card {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--border) 55%, var(--accent));
+  box-shadow: 0 18px 48px -26px rgba(225, 48, 108, 0.45);
+}
+
+/* Modal: fade + zoom-in (modal.css o'zi bloom animatsiyasini beradi) */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-zoom {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Toast chiqishi */
+.toast { animation: toast-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Mayda yordamchi animatsiyalar */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.slide-up { animation: slide-up 0.35s ease both; }
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Harakatni kamaytirishni xohlovchilar uchun */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* qidiruv maydonlari ichidagi inputlar - tashqi konteyner chegara beradi */
+.admin-search input,
+.direct-search input,
+.palette-input-row input,
+.search-drawer-field input {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  width: auto;
+  color: var(--text);
+}
+.nc-search input {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  width: auto;
+  color: var(--text);
+}
+
+/* Mobil qurilmalarda ichki scrollbarlar ko'rinmaydi (scroll ishlayveradi) */
+@media (max-width: 860px) {
+  .conv-list,
+  .chat-messages,
+  .reels-feed,
+  .sl-list,
+  .nc-list,
+  .ep-body,
+  .create-body,
+  .admin-nav,
+  .admin-main,
+  .notes-row,
+  .stories-row,
+  .stories-bar,
+  .filters-row,
+  .preview-strip,
+  .modal {
+    scrollbar-width: none;
+  }
+  .conv-list::-webkit-scrollbar,
+  .chat-messages::-webkit-scrollbar,
+  .reels-feed::-webkit-scrollbar,
+  .sl-list::-webkit-scrollbar,
+  .nc-list::-webkit-scrollbar,
+  .ep-body::-webkit-scrollbar,
+  .create-body::-webkit-scrollbar,
+  .admin-nav::-webkit-scrollbar,
+  .notes-row::-webkit-scrollbar,
+  .stories-bar::-webkit-scrollbar,
+  .filters-row::-webkit-scrollbar,
+  .preview-strip::-webkit-scrollbar,
+  .modal::-webkit-scrollbar {
+    display: none;
+  }
+}

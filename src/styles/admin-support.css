@@ -1,0 +1,42 @@
+/* ============ admin: murojaatlar ============ */
+.support-list { display: flex; flex-direction: column; gap: 12px; }
+.support-card {
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: slide-up 0.35s ease both;
+  transition: border-color 0.2s;
+}
+.support-card.open { border-color: rgba(245, 179, 1, 0.35); }
+.support-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.support-head b { font-size: 13px; }
+.support-head .admin-chip { margin-left: auto; }
+.support-subject { font-size: 15px; }
+.support-text { font-size: 13.5px; line-height: 1.5; color: var(--text); opacity: 0.92; white-space: pre-wrap; }
+
+.support-reply {
+  font-size: 12.5px;
+  border-left: 2px solid var(--accent);
+  background: rgba(225, 48, 108, 0.06);
+  padding: 8px 11px;
+  border-radius: 0 8px 8px 0;
+  line-height: 1.5;
+}
+.support-reply b { color: var(--accent); }
+
+.support-answer { display: flex; gap: 8px; align-items: flex-end; margin-top: 2px; }
+.support-answer textarea { flex: 1; min-height: 44px; font-size: 13px; resize: vertical; }
+.support-answer .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 15px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.support-answer .btn-primary svg { width: 14px; height: 14px; }
+
+@media (max-width: 560px) {
+  .support-answer { flex-direction: column; align-items: stretch; }
+}

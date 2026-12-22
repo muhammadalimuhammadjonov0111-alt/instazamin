@@ -1,0 +1,61 @@
+/* ============ yelpig'ichsimon ulashish menyusi ============ */
+.radial-fan {
+  position: fixed;
+  width: 0;
+  height: 0;
+  z-index: 120;
+  pointer-events: none;
+}
+
+.radial-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  margin: -21px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  pointer-events: auto;
+  box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.65);
+  transform: translate(var(--tx), var(--ty));
+  animation: fan-out 0.45s var(--spring) both;
+  animation-delay: var(--delay);
+}
+.radial-item svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.16s var(--spring);
+}
+.radial-item:hover svg { transform: scale(1.18); }
+.radial-item:active { filter: brightness(0.92); }
+
+@keyframes fan-out {
+  from { opacity: 0; transform: translate(0, 0) scale(0.25); }
+  to { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1); }
+}
+
+.radial-fan.closing .radial-item {
+  animation: fan-in 0.24s cubic-bezier(0.4, 0, 0.6, 0.5) both;
+  animation-delay: calc(var(--i) * 22ms);
+}
+@keyframes fan-in {
+  from { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1); }
+  to { opacity: 0; transform: translate(0, 0) scale(0.25); }
+}
+
+/* ranglar */
+.tone-direct { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+.tone-copy { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+.tone-story { background: linear-gradient(135deg, #f472b6, #e1306c); }
+.tone-qr { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+.tone-save { background: linear-gradient(135deg, #ffd75e, #f5b301); color: #241a00; }
+.tone-share { background: linear-gradient(135deg, #f97316, #dc2743); }
+.tone-default { background: var(--card); color: var(--text); }
+
+.radial-active { color: var(--accent); }
+.radial-active > svg { transform: rotate(-12deg) scale(1.05); }

@@ -1,0 +1,253 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Cloud, Flame, MessageCircle, Search, SquarePen, X } from 'lucide-react';
+import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useRealtime } from '../context/RealtimeContext';
+import { useToast } from '../context/ToastContext';
+import type { Conversation, Note } from '../types';
+import { fetchProfiles, type CloudProfile } from '../lib/cloud';
+import { Avatar } from '../components/Avatar';
+import { ChatWindow } from '../components/ChatWindow';
+import { CloudChat } from '../components/CloudChat';
+import { NewChatModal } from '../components/NewChatModal';
+import { NoteEditorModal } from '../components/NoteEditorModal';
+import { NotesRow } from '../components/NotesRow';
+import '../styles/direct.css';
+
+/** Suhbatlar ro'yxatidagi qisqa vaqt (bugun - soat, keyin - kun/sana). */
+function convTime(value?: string | null): string {
+  if (!value) return '';
+  const d = new Date(`${value.replace(' ', 'T')}Z`);
+  const diff = Date.now() - d.getTime();
+  if (diff < 24 * 60 * 60 * 1000)
+    return d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+  if (diff < 7 * 24 * 60 * 60 * 1000)
+    return ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'][d.getDay()];
+  return d.toLocaleDateString();
+}
+
+/**
+ * Xabarlar: to'liq ekranli ikki ustunli split-layout.
+ * Chapda notes + suhbatlar (380px), o'ngda ochiq chat.
+ */
+export default function Direct() {
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [showChatMobile, setShowChatMobile] = useState(false);
+  const [newChatOpen, setNewChatOpen] = useState(false);
+  const [noteEditor, setNoteEditor] = useState<{ open: boolean; note: Note | null }>({ open: false, note: null });
+  const [cloudProfiles, setCloudProfiles] = useState<CloudProfile[]>([]);
+  const [cloudPartner, setCloudPartner] = useState<CloudProfile | null>(null);
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const { refreshUnread, lastEvent } = useRealtime();
+  const { showToast } = useToast();
+
+  const load = useCallback(async () => {
+    const [c, n] = await Promise.all([
+      api<{ conversations: Conversation[] }>('/conversations'),
+      api<{ notes: Note[] }>('/notes'),
+    ]);
+    setConversations(c.conversations);
+    setNotes(n.notes);
+    refreshUnread();
+  }, [refreshUnread]);
+
+  useEffect(() => {
+    load().catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
+  }, [load, showToast]);
+
+  // Supabase profiles jadvalidagi barcha foydalanuvchilar + ?cloud= parametri.
+  useEffect(() => {
+    fetchProfiles()
+      .then((list) => {
+        const others = list.filter((p) => p.username !== user?.username);
+        setCloudProfiles(others);
+        const wanted = searchParams.get('cloud');
+        if (wanted) {
+          const found = others.find((p) => p.username === wanted);
+          if (found) {
+            setCloudPartner(found);
+            setSelectedId(null);
+            setShowChatMobile(true);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [user?.username, searchParams]);
+
+  // Chat avtomatik ochiq turadi (demo uchun birinchi navbatda @uzb_cars).
+  useEffect(() => {
+    if (selectedId !== null || conversations.length === 0) return;
+    const preferred = conversations.find((c) => c.user.username === 'uzb_cars');
+    const meaningful = conversations.find((c) => (c.lastText || '').trim().length > 3);
+    setSelectedId((preferred ?? meaningful ?? conversations[0]).id);
+  }, [conversations, selectedId]);
+
+  // Yangi xabar kelsa ro'yxatni yangilaymiz.
+  useEffect(() => {
+    if (lastEvent?.type === 'message') load().catch(() => {});
+  }, [lastEvent, load]);
+
+  const myNote = notes.find((n) => n.user_id === user?.id) ?? null;
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? conversations.filter(
+        (c) =>
+          c.user.username.toLowerCase().includes(q) ||
+          (c.user.name || '').toLowerCase().includes(q) ||
+          (c.lastText || '').toLowerCase().includes(q)
+      )
+    : conversations;
+
+  const filteredCloud = q
+    ? cloudProfiles.filter(
+        (p) => p.username.toLowerCase().includes(q) || (p.full_name || '').toLowerCase().includes(q)
+      )
+    : cloudProfiles;
+
+  return (
+    <div className="direct-layout">
+      <aside className={`direct-list${showChatMobile ? ' hide-mobile' : ''}`}>
+        <header className="direct-head">
+          <h2>{user?.username ?? 'Xabarlar'}</h2>
+          <button
+            type="button"
+            className="icon-btn"
+            title="Yangi xabar"
+            onClick={() => setNewChatOpen(true)}
+          >
+            <SquarePen />
+          </button>
+        </header>
+
+        <NotesRow
+          notes={notes}
+          user={user ?? undefined}
+          onOwnClick={() => setNoteEditor({ open: true, note: myNote })}
+          onView={(n) => showToast(`${n.username}: ${n.text}`)}
+        />
+
+        <div className="direct-search">
+          <Search />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Qidirish..."
+            aria-label="Suhbatlarni qidirish"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} aria-label="Tozalash">
+              <X />
+            </button>
+          )}
+        </div>
+
+        <div className="conv-list">
+          {filtered.map((c) => (
+            <button
+              type="button"
+              className={`conv-item${c.id === selectedId ? ' active' : ''}`}
+              key={c.id}
+              onClick={() => {
+                setSelectedId(c.id);
+                setShowChatMobile(true);
+              }}
+            >
+              <Avatar user={c.user} size="md" online={c.online} />
+              <div className="conv-mid">
+                <b>
+                  {c.user.username}
+                  {!!c.streak && (
+                    <span className="conv-streak">
+                      <Flame /> {c.streak}
+                    </span>
+                  )}
+                </b>
+                <span className="muted">{c.lastText || 'Suhbatni boshlang'}</span>
+              </div>
+              <div className="conv-right">
+                <span className="conv-time">{convTime(c.lastAt)}</span>
+                {c.unread > 0 && <span className="badge">{c.unread}</span>}
+              </div>
+            </button>
+          ))}
+          {q && filtered.length === 0 && filteredCloud.length === 0 && <p className="empty">Suhbat topilmadi</p>}
+
+          {filteredCloud.length > 0 && (
+            <div className="cloud-users">
+              <p className="cloud-users-title">
+                <Cloud /> Bulutdagi foydalanuvchilar
+              </p>
+              {filteredCloud.map((p) => (
+                <button
+                  type="button"
+                  className={`conv-item${cloudPartner?.username === p.username ? ' active' : ''}`}
+                  key={`cloud-${p.username}`}
+                  onClick={() => {
+                    setCloudPartner(p);
+                    setSelectedId(null);
+                    setShowChatMobile(true);
+                  }}
+                >
+                  <Avatar user={{ username: p.username, avatar: p.avatar_url || '' }} size="md" />
+                  <div className="conv-mid">
+                    <b>{p.username}</b>
+                    <span className="muted">{p.full_name || 'InstaZamin foydalanuvchisi'}</span>
+                  </div>
+                  <span className="cloud-tag">
+                    <Cloud />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <section className={`direct-chat${showChatMobile ? '' : ' hide-mobile'}`}>
+        {cloudPartner ? (
+          <CloudChat
+            partner={cloudPartner}
+            onBack={() => {
+              setCloudPartner(null);
+              setShowChatMobile(false);
+            }}
+          />
+        ) : selectedId ? (
+          <ChatWindow key={selectedId} conversationId={selectedId} onBack={() => setShowChatMobile(false)} />
+        ) : (
+          <div className="direct-chat-empty">
+            <MessageCircle />
+            <p>Yangi suhbat boshlang</p>
+            <button type="button" className="btn-primary" onClick={() => setNewChatOpen(true)}>
+              Yangi xabar
+            </button>
+          </div>
+        )}
+      </section>
+
+      {newChatOpen && (
+        <NewChatModal
+          onClose={() => setNewChatOpen(false)}
+          onOpen={(id) => {
+            setSelectedId(id);
+            setShowChatMobile(true);
+            load().catch(() => {});
+          }}
+        />
+      )}
+
+      {noteEditor.open && (
+        <NoteEditorModal
+          note={noteEditor.note}
+          onClose={() => setNoteEditor({ open: false, note: null })}
+          onSaved={() => load().catch(() => {})}
+        />
+      )}
+    </div>
+  );
+}

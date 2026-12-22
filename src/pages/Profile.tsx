@@ -1,0 +1,305 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import type { ConnectionsType, Highlight, Post, ProfileData, ProfileTab, StoryGroup } from '../types';
+import { Avatar } from '../components/Avatar';
+import { ConnectionsModal } from '../components/ConnectionsModal';
+import { EditProfileModal } from '../components/EditProfileModal';
+import { PostModal } from '../components/PostModal';
+import { SkeletonProfile } from '../components/Skeleton';
+import { MediaThumb } from '../components/MediaThumb';
+import { StoryViewer } from '../components/StoryViewer';
+import { VerifiedBadge } from '../components/VerifiedBadge';
+import { RoleBadge } from '../components/RoleBadge';
+import { MarketBadge } from '../components/MarketBadge';
+import { AnimatedNumber } from '../components/AnimatedNumber';
+import { RadialShare } from '../components/RadialShare';
+import { FrameRing } from '../components/FrameRing';
+import { ProfileDashboard } from '../components/ProfileDashboard';
+import { useFrames } from '../lib/useFrames';
+import { useSpotlight } from '../lib/useSpotlight';
+import { useLang } from '../lib/useLanguage';
+import '../styles/spotlight.css';
+import { QRModal } from '../components/QRModal';
+import { ShareLinkModal } from '../components/ShareLinkModal';
+import { Crown, Heart, Link2, Lock, MessageCircle, Play, QrCode, Send, Share2, Trophy } from 'lucide-react';
+import '../styles/profile.css';
+
+/** Profil sahifasi: ma'lumotlar, highlights, tablar, postlar grid'i. */
+export default function Profile() {
+  const { username } = useParams();
+  const { user: me, setUser } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [tab, setTab] = useState<ProfileTab>(() => (searchParams.get('tab') === 'saved' ? 'saved' : 'posts'));
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [highlights, setHighlights] = useState<Highlight[]>([]);
+  const [highlightViewer, setHighlightViewer] = useState<StoryGroup | null>(null);
+  const [connections, setConnections] = useState<ConnectionsType | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [selected, setSelected] = useState<Post | null>(null);
+  const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const { equipped } = useFrames();
+  const spotlightRef = useSpotlight<HTMLDivElement>();
+  const { t } = useLang();
+  const [shareLink, setShareLink] = useState<string | null>(null);
+
+  const target = username ?? me?.username;
+
+  const load = useCallback(async () => {
+    if (!target) return;
+    const data = await api<ProfileData>(`/users/${encodeURIComponent(target)}`);
+    setProfile(data);
+    const activeTab: ProfileTab = !data.isMe && tab === 'saved' ? 'posts' : tab;
+    if (activeTab !== tab) setTab(activeTab);
+    const [postsData, highlightsData] = await Promise.all([
+      api<{ posts: Post[] }>(`/users/${encodeURIComponent(target)}/posts?tab=${activeTab}`),
+      api<{ highlights: Highlight[] }>(`/users/${encodeURIComponent(target)}/highlights`).catch(() => ({
+        highlights: [],
+      })),
+    ]);
+    setPosts(postsData.posts);
+    setHighlights(highlightsData.highlights);
+  }, [target, tab]);
+
+  useEffect(() => {
+    load().catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
+  }, [load, showToast]);
+
+  if (!profile) return <SkeletonProfile />;
+
+  const { user, stats, isFollowing, isMe } = profile;
+  const isPioneer = !!user.username && localStorage.getItem('instazamin_pioneer') === user.username;
+
+  const toggleFollow = async () => {
+    try {
+      const data = await api<{ following: boolean; stats: typeof stats }>(`/users/${user.id}/follow`, {
+        method: 'POST',
+      });
+      setProfile({ ...profile, isFollowing: data.following, stats: data.stats });
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Xatolik');
+    }
+  };
+
+  const profileUrl = `${window.location.origin}/profile/${user.username}`;
+
+  const copyProfileLink = async () => {
+    try {
+      await navigator.clipboard.writeText(profileUrl);
+      showToast('Havola nusxalandi!', 'success');
+    } catch {
+      window.prompt('Havolani nusxalang:', profileUrl);
+    }
+  };
+
+  const openMessage = async () => {
+    try {
+      const data = await api<{ conversation: { id: number } }>(`/conversations/with/${user.id}`, {
+        method: 'POST',
+      });
+      navigate(`/direct/${data.conversation.id}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Xatolik');
+    }
+  };
+
+  return (
+    <>
+      <div className="profile-page">
+      <div className="profile card" ref={spotlightRef}>
+        <div className="profile-top">
+          <div className="profile-avatar">
+            <FrameRing frame={equipped}>
+              <Avatar user={user} size="xl" />
+            </FrameRing>
+          </div>
+          <div className="profile-head">
+            <h2 className="profile-username">
+              {user.username}
+              {user.is_verified ? <VerifiedBadge size={16} /> : null}
+              {user.is_premium ? <Crown className="premium-badge" size={16} /> : null}
+              {user.is_private ? <Lock className="private-lock" size={15} /> : null}
+              <RoleBadge role={user.role} />
+              {isMe && <MarketBadge />}
+            </h2>
+            <div className="stats">
+              <span className="stat">
+                <b><AnimatedNumber value={stats.posts} /></b>
+                <span className="stat-label">{t('stat.post')}</span>
+              </span>
+              <button type="button" className="stat stat-btn" onClick={() => setConnections('followers')}>
+                <b><AnimatedNumber value={stats.followers} /></b>
+                <span className="stat-label">{t('stat.followers')}</span>
+              </button>
+              <button type="button" className="stat stat-btn" onClick={() => setConnections('following')}>
+                <b><AnimatedNumber value={stats.following} /></b>
+                <span className="stat-label">{t('stat.following')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="profile-bio-block">
+          {isPioneer && (
+            <span className="pioneer-badge">
+              <Trophy /> Birinchi Muallif #1
+            </span>
+          )}
+          {user.name && <p className="profile-name">{user.name}</p>}
+          {user.bio && <p className="bio">{user.bio}</p>}
+          {user.website && (
+            <a className="website" href={user.website} target="_blank" rel="noopener noreferrer">
+              {user.website}
+            </a>
+          )}
+        </div>
+
+        <div className="profile-actions">
+          {isMe ? (
+            <>
+              <button type="button" className="btn-outline" onClick={() => setEditing(true)}>
+                {t('profile.edit')}
+              </button>
+              <RadialShare
+                className="btn-outline profile-share"
+                title="Profilni ulashish"
+                direction="down"
+                trigger={
+                  <>
+                    <Share2 /> {t('profile.share')}
+                  </>
+                }
+                items={[
+                  { key: 'copy', label: 'Havolani nusxalash', icon: Link2, tone: 'copy', onClick: copyProfileLink },
+                  { key: 'qr', label: 'QR-kod', icon: QrCode, tone: 'qr', onClick: () => setQrUrl(profileUrl) },
+                  { key: 'dm', label: 'Direct orqali', icon: Send, tone: 'direct', onClick: () => setShareLink(profileUrl) },
+                ]}
+              />
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn-primary" onClick={toggleFollow}>
+                {isFollowing ? t('profile.unfollow') : t('profile.follow')}
+              </button>
+              <button type="button" className="btn-outline" onClick={openMessage}>
+                {t('profile.message')}
+              </button>
+            </>
+          )}
+        </div>
+
+        {highlights.length > 0 && (
+          <div className="highlights-row">
+            {highlights.map((h) => (
+              <button
+                type="button"
+                className="highlight"
+                key={h.id}
+                onClick={() =>
+                  setHighlightViewer({
+                    user,
+                    stories: [
+                      { id: -h.id, image: h.image, text: h.title, created_at: '', seen: true },
+                    ],
+                  })
+                }
+              >
+                <span className="highlight-ring">
+                  <img src={h.image} alt={h.title} />
+                </span>
+                <span className="highlight-title">{h.title}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <ProfileDashboard username={user.username} />
+
+        <div className="profile-tabs">
+          {(() => {
+            const tabs: { key: ProfileTab; label: string }[] = [
+              { key: 'posts', label: t('profile.posts') },
+              { key: 'reels', label: t('profile.reels') },
+              ...(isMe ? [{ key: 'saved' as ProfileTab, label: t('profile.saved') }] : []),
+            ];
+            const activeIndex = Math.max(0, tabs.findIndex((t) => t.key === tab));
+            return (
+              <>
+                <span
+                  className="tab-indicator"
+                  style={{
+                    width: `${100 / tabs.length}%`,
+                    transform: `translateX(${activeIndex * 100}%)`,
+                  }}
+                />
+                {tabs.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`tab-btn${tab === t.key ? ' active' : ''}`}
+                    onClick={() => setTab(t.key)}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </>
+            );
+          })()}
+        </div>
+      </div>
+
+      {posts.length > 0 ? (
+        <div className="grid">
+          {posts.map((p) => (
+            <button type="button" className="thumb" key={p.id} onClick={() => setSelected(p)} title={p.caption}>
+              <MediaThumb media={p.media[0]} />
+              <span className="thumb-overlay">
+                <span>
+                  <Heart fill="currentColor" /> {p.likes}
+                </span>
+                <span>
+                  <MessageCircle fill="currentColor" /> {p.comments}
+                </span>
+              </span>
+              {p.media[0]?.type === 'video' && (
+                <span className="video-mark">
+                  <Play />
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      </div>
+
+      {connections && (
+        <ConnectionsModal userId={user.id} type={connections} onClose={() => setConnections(null)} />
+      )}
+      {editing && (
+        <EditProfileModal
+          user={user}
+          onClose={() => setEditing(false)}
+          onSaved={(u) => {
+            setUser(u);
+            setProfile({ ...profile, user: u });
+          }}
+        />
+      )}
+      {selected && <PostModal post={selected} onClose={() => setSelected(null)} />}
+      {qrUrl && (
+        <QRModal url={qrUrl} title="Profil QR-kodi" subtitle="Profilni ulashish uchun skanerlang" onClose={() => setQrUrl(null)} />
+      )}
+      {shareLink && (
+        <ShareLinkModal link={shareLink} title="Profilni ulashish" onClose={() => setShareLink(null)} />
+      )}
+      {highlightViewer && (
+        <StoryViewer groups={[highlightViewer]} initialGroup={0} onClose={() => setHighlightViewer(null)} />
+      )}
+    </>
+  );
+}

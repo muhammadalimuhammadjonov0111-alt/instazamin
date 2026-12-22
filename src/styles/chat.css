@@ -1,0 +1,226 @@
+/* ============ chat oynasi va xabarlar ============ */
+.chat { display: flex; flex-direction: column; height: calc(100vh - 120px); overflow: hidden; }
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.chat-head-actions { margin-left: auto; display: flex; gap: 4px; }
+.chat-head-actions .icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.chat-head-actions .icon-btn:hover { background: var(--card-2); }
+.chat-head-actions svg { width: 19px; height: 19px; }
+.back-btn { display: none; font-size: 22px; margin-right: 2px; }
+.chat-user { display: flex; flex-direction: column; line-height: 1.2; }
+.chat-status { font-size: 12px; }
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background:
+    radial-gradient(600px 300px at 100% 0%, rgba(131, 58, 180, 0.06), transparent 70%),
+    radial-gradient(600px 300px at 0% 100%, rgba(225, 48, 108, 0.05), transparent 70%);
+}
+
+.msg-wrap { display: flex; flex-direction: column; gap: 4px; max-width: 78%; position: relative; }
+.msg-wrap.left { align-self: flex-start; align-items: flex-start; }
+.msg-wrap.right { align-self: flex-end; align-items: flex-end; }
+
+.msg {
+  position: relative;
+  padding: 9px 13px;
+  border-radius: 16px;
+  font-size: 14px;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: text;
+}
+.msg.theirs { background: var(--card-2); border-bottom-left-radius: 6px; }
+.msg.mine {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #a855f7 100%);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 8px 20px -12px rgba(124, 58, 237, 0.6);
+}
+.msg.deleted { background: var(--card-2); color: var(--muted); font-size: 13px; }
+.msg-img { border-radius: 10px; max-width: 100%; max-height: 260px; object-fit: cover; }
+
+.msg-shared {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.22);
+  border: none;
+  border-radius: 10px;
+  padding: 6px;
+  color: inherit;
+  text-align: left;
+}
+.msg-shared img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+.msg-shared span { font-size: 12.5px; }
+
+.reactions { display: flex; gap: 4px; flex-wrap: wrap; }
+.reaction {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+.reaction.mine { border-color: var(--accent); }
+
+.msg-tools { display: none; gap: 6px; }
+.msg-wrap:hover .msg-tools,
+.msg-wrap:focus-within .msg-tools { display: flex; }
+.msg-tools button { background: none; border: none; font-size: 13px; opacity: 0.85; }
+@media (hover: none) {
+  .msg-tools { display: flex; }
+}
+
+.emoji-picker {
+  display: flex;
+  gap: 4px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+.emoji-picker button { background: none; border: none; display: flex; padding: 2px; }
+.emoji-picker button svg { width: 18px; height: 18px; }
+.emoji-picker button:hover svg { color: var(--accent); }
+
+.reaction { display: inline-flex; align-items: center; gap: 2px; }
+.reaction svg { width: 12px; height: 12px; }
+.msg-tools button { display: flex; padding: 2px; }
+.msg-tools svg { width: 14px; height: 14px; }
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.chat-form input:not([type]) { flex: 1; }
+.attach-btn { font-size: 18px; }
+.chat-form .btn-primary { padding: 10px 18px; }
+
+@media (max-width: 860px) {
+  .chat { height: calc(100vh - 150px); height: calc(100dvh - 150px); border-radius: 12px; }
+  .back-btn { display: inline; }
+}
+
+/* ---- "yozmoqda..." ---- */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.typing-dots { display: inline-flex; align-items: center; gap: 2px; margin-left: 3px; }
+.typing-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: typing-bounce 1s ease-in-out infinite;
+}
+.typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.typing-bubble { padding: 12px 14px; color: var(--muted); }
+.typing-bubble-wrap { animation: msg-in 0.18s ease-out; }
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- ikki marta bosishda yurakcha ---- */
+.heart-burst {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  pointer-events: none;
+  animation: heart-burst 0.7s ease-out forwards;
+}
+@keyframes heart-burst {
+  0% { opacity: 0; transform: scale(0.3); }
+  30% { opacity: 1; transform: scale(1.25); }
+  60% { transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.1) translateY(-8px); }
+}
+
+/* ---- chat ichidagi emoji panel ---- */
+.chat-emoji-bar {
+  padding: 0 16px 8px;
+  background: var(--card);
+}
+.chat-emoji-bar .emoji-picker { width: fit-content; }
+
+.chat-status.online { color: #34d399; font-weight: 600; }
+
+/* ---- yashirin rejim (vanish) ---- */
+.chat.vanish {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.2), transparent 60%),
+    #0b0713;
+}
+.chat.vanish .chat-head { border-bottom-color: rgba(168, 85, 247, 0.3); }
+.chat.vanish .msg.theirs { background: rgba(124, 58, 237, 0.16); border: 1px solid rgba(124, 58, 237, 0.3); }
+.chat.vanish .chat-messages {
+  background:
+    radial-gradient(500px 260px at 100% 100%, rgba(168, 85, 247, 0.12), transparent 70%),
+    radial-gradient(500px 260px at 0% 0%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+.chat.vanish .chat-form { border-top-color: rgba(168, 85, 247, 0.3); }
+.chat-head-actions .icon-btn.vanish-on { color: #c4b5fd; background: rgba(168, 85, 247, 0.18); }
+
+.vanish-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #c4b5fd;
+  background: rgba(124, 58, 237, 0.12);
+  border-bottom: 1px solid rgba(124, 58, 237, 0.22);
+  animation: slide-up 0.3s ease;
+}
+.vanish-banner svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+.msg-wrap.vanish-fade { animation: vanish-smoke 0.7s ease forwards; }
+@keyframes vanish-smoke {
+  0% { opacity: 1; filter: blur(0); transform: none; }
+  100% { opacity: 0; filter: blur(10px); transform: translateY(-14px) scale(0.92); }
+}
+
+/* ---- market chat ranglari ---- */
+.chat-theme-gold .msg.mine { background: linear-gradient(135deg, #f5b301, #ffd75e); color: #241a00; box-shadow: 0 8px 20px -12px rgba(245, 179, 1, 0.7); }
+.chat-theme-cyber .msg.mine { background: linear-gradient(135deg, #22d3ee, #a855f7); box-shadow: 0 8px 20px -12px rgba(34, 211, 238, 0.7); }
+.chat-theme-emerald .msg.mine { background: linear-gradient(135deg, #059669, #34d399); box-shadow: 0 8px 20px -12px rgba(52, 211, 153, 0.7); }

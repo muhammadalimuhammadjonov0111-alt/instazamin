@@ -1,0 +1,152 @@
+/* ============ virtual sovg'alar ============ */
+.gift-wrap { position: relative; display: inline-flex; }
+
+.gift-backdrop { position: fixed; inset: 0; z-index: 130; }
+.gift-menu {
+  position: fixed;
+  width: 294px;
+  z-index: 131;
+  padding: 12px;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  animation: fx-pop 0.24s var(--spring);
+}
+.gift-menu-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  padding: 2px 4px 10px;
+}
+.gift-menu-head svg { width: 14px; height: 14px; color: var(--accent); }
+
+.gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.gift-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px 7px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s var(--spring);
+}
+.gift-tile:hover { background: var(--card-2); border-color: var(--border); transform: translateY(-2px); }
+.gift-tile:active { transform: scale(0.94); }
+.gift-tile-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gift-tile-icon svg { width: 16px; height: 16px; }
+.gift-tile b { font-size: 9.5px; font-weight: 700; }
+.gift-tile-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #ffd75e;
+}
+.gift-tile-price svg { width: 9px; height: 9px; }
+
+/* ---- post rasmi ustidagi katta sovg'a animatsiyasi ---- */
+.post-gift-burst {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.35), transparent 70%);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 0 26px currentColor);
+  animation: post-gift 1.5s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+.post-gift-burst svg { width: 76px; height: 76px; }
+.post-gift-burst::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.6;
+  animation: gift-ring 1.2s ease-out forwards;
+}
+@keyframes post-gift {
+  0% { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  25% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+  45% { transform: scale(1) rotate(-4deg); }
+  70% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+  100% { opacity: 0; transform: scale(1.4) translateY(-24px); }
+}
+@keyframes gift-ring {
+  from { transform: scale(0.6); opacity: 0.7; }
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+/* ---- to'liq ekran portlash (jonli efir uchun) ---- */
+.gift-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.4), transparent 62%);
+  animation: fade-in 0.2s ease;
+}
+.gift-burst-icon {
+  width: 122px;
+  height: 122px;
+  border-radius: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 16, 0.72);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 70px currentColor;
+  animation: gift-boom 0.65s var(--spring) both;
+}
+.gift-burst-icon svg { width: 62px; height: 62px; }
+.gift-burst b {
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.65);
+  animation: slide-up 0.4s 0.15s var(--spring) both;
+}
+.gift-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: gift-spark 1.1s ease-out forwards;
+}
+@keyframes gift-boom {
+  0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.12) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes gift-spark {
+  from { transform: rotate(calc(var(--i) * 45deg)) translateY(-10px) scale(1); opacity: 1; }
+  to { transform: rotate(calc(var(--i) * 45deg)) translateY(-130px) scale(0.2); opacity: 0; }
+}

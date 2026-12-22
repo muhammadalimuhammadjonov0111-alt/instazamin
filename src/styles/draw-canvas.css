@@ -1,0 +1,54 @@
+/* ============ neon rassom tuvali ============ */
+.draw-canvas { display: flex; flex-direction: column; gap: 9px; }
+.draw-surface {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 300px;
+  border-radius: 14px;
+  background: #0b0713;
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: inset 0 0 40px rgba(124, 58, 237, 0.12);
+  cursor: crosshair;
+  touch-action: none;
+}
+.draw-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.draw-colors { display: flex; gap: 6px; }
+.draw-color {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  transition: transform 0.15s var(--spring), border-color 0.15s;
+}
+.draw-color:hover { transform: scale(1.15); }
+.draw-color.active { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 10px currentColor; }
+.draw-sizes { display: flex; gap: 3px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+.draw-size {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: none;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.draw-size i { display: block; border-radius: 50%; background: var(--muted); }
+.draw-size.active { background: var(--card-2); }
+.draw-size.active i { background: var(--text); }
+.draw-clear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.draw-clear svg { width: 12px; height: 12px; }
+.draw-clear:hover { color: var(--text); border-color: var(--muted); }

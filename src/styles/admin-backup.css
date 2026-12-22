@@ -1,0 +1,54 @@
+/* ============ admin: zaxira va tiklash ============ */
+.backup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.backup-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  animation: slide-up 0.35s ease both;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.backup-card:hover { transform: translateY(-2px); }
+.backup-card:nth-child(2) { animation-delay: 0.06s; }
+.backup-card:nth-child(3) { animation-delay: 0.12s; }
+.backup-card b { font-size: 14.5px; }
+.backup-card p { line-height: 1.5; }
+.backup-card button,
+.backup-card .btn-outline { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; font-size: 12.5px; }
+.backup-card button svg { width: 14px; height: 14px; }
+.backup-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-2);
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.backup-icon svg { width: 19px; height: 19px; }
+.backup-icon.blue { background: rgba(77, 141, 246, 0.14); color: #4d8df6; }
+.backup-icon.purple { background: rgba(168, 85, 247, 0.14); color: #a855f7; }
+.backup-icon.red { background: rgba(255, 77, 109, 0.12); color: #ff4d6d; }
+.backup-file { color: #34d399; font-weight: 600; }
+
+.danger-zone { border-color: rgba(255, 77, 109, 0.3); }
+.danger-zone:hover { border-color: rgba(255, 77, 109, 0.55); }
+
+.backup-note { display: flex; align-items: center; gap: 12px; padding: 13px 16px; }
+.backup-note .backup-icon { margin: 0; width: 36px; height: 36px; flex-shrink: 0; }
+.backup-note p { max-width: 720px; line-height: 1.5; }
+
+@media (max-width: 1100px) {
+  .backup-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .backup-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,131 @@
+/* ============ Zamin Millioner maqsadi ============ */
+.million-goal {
+  background: linear-gradient(135deg, rgba(245, 179, 1, 0.08), rgba(168, 85, 247, 0.06));
+  border: 1px solid rgba(245, 179, 1, 0.3);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.million-goal.reached { border-color: rgba(245, 179, 1, 0.7); box-shadow: 0 0 30px -12px rgba(245, 179, 1, 0.6); }
+.mg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mg-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; }
+.mg-title svg { width: 15px; height: 15px; color: #f5b301; }
+.mg-pct { font-size: 11px; font-weight: 800; color: #f5b301; }
+
+.mg-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mg-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f5b301, #ffd75e 50%, #a855f7);
+  background-size: 200% 100%;
+  animation: mg-shine 3s linear infinite;
+  box-shadow: 0 0 12px rgba(245, 179, 1, 0.7);
+  transition: width 0.6s var(--spring);
+}
+@keyframes mg-shine {
+  to { background-position: 200% 0; }
+}
+.mg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.mg-foot > span { display: inline-flex; align-items: center; gap: 4px; }
+.mg-done { color: #f5b301; font-weight: 800; }
+.mg-hint svg,
+.mg-done svg { width: 11px; height: 11px; }
+.million-goal.compact { padding: 10px 12px; margin-bottom: 10px; }
+.million-goal.compact .mg-title { font-size: 11.5px; }
+
+/* ---- tantanali oyna ---- */
+.million-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: rgba(5, 3, 10, 0.86);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade-in 0.25s ease;
+}
+.million-modal {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
+  text-align: center;
+  padding: 28px 22px 22px;
+  border-radius: 24px;
+  background:
+    radial-gradient(400px 220px at 50% 0%, rgba(245, 179, 1, 0.2), transparent 70%),
+    var(--card);
+  border: 1px solid rgba(245, 179, 1, 0.5);
+  box-shadow: 0 30px 90px -30px rgba(245, 179, 1, 0.5);
+  animation: modal-bloom 0.62s var(--spring) both;
+  scrollbar-width: none;
+}
+.million-modal::-webkit-scrollbar { display: none; }
+.million-crown {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ffd75e, #f5b301);
+  color: #241a00;
+  box-shadow: 0 0 40px rgba(245, 179, 1, 0.7);
+  animation: crown-float 3s ease-in-out infinite;
+}
+.million-crown svg { width: 36px; height: 36px; }
+.million-modal h2 {
+  font-size: 26px;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #ffd75e, #f5b301, #fff3c4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.million-sub { font-size: 15px; font-weight: 800; color: #f5b301; margin: 2px 0 10px; letter-spacing: 0.5px; }
+.million-text { font-size: 12.5px; line-height: 1.5; max-width: 360px; margin: 0 auto 16px; }
+
+.million-rewards { display: flex; flex-direction: column; gap: 8px; text-align: left; margin-bottom: 18px; }
+.million-reward {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+.mr-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.mr-icon svg { width: 17px; height: 17px; }
+.mr-icon.blue { background: rgba(77, 141, 246, 0.15); color: #4d8df6; }
+.mr-icon.gold { background: rgba(245, 179, 1, 0.16); color: #f5b301; }
+.mr-icon.purple { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+.million-reward div { display: flex; flex-direction: column; line-height: 1.3; }
+.million-reward b { font-size: 12.5px; }
+.million-reward span { font-size: 11px; color: var(--muted); }
+
+.million-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.million-actions .wish-btn,
+.million-actions button { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
+.million-actions svg { width: 14px; height: 14px; }

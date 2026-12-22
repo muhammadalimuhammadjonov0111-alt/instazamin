@@ -1,0 +1,41 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Heart, Menu, MessageCircle } from 'lucide-react';
+import { useRealtime } from '../context/RealtimeContext';
+import { MoreMenu } from './MoreMenu';
+import '../styles/mobile-header.css';
+
+/** Telefon uchun yuqori header: logo + bildirishnoma, xabar va menyu. */
+export function MobileHeader() {
+  const { unread, notifUnread } = useRealtime();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  return (
+    <header className="mobile-header">
+      <Link to="/" className="logo mobile-logo">
+        InstaZamin
+      </Link>
+      <div className="mobile-actions">
+        <Link to="/activity" className="mh-btn" aria-label="Bildirishnomalar">
+          <Heart />
+          {notifUnread > 0 && <span className="heartbeat-dot" />}
+        </Link>
+        <Link to="/direct" className="mh-btn" aria-label="Xabarlar">
+          <MessageCircle />
+          {unread > 0 && <span className="mh-badge">{unread > 9 ? '9+' : unread}</span>}
+        </Link>
+        <button
+          type="button"
+          className={`mh-btn${moreOpen ? ' active' : ''}`}
+          data-more-trigger
+          onClick={() => setMoreOpen((v) => !v)}
+          aria-label="Menyu"
+          aria-expanded={moreOpen}
+        >
+          <Menu />
+        </button>
+      </div>
+      {moreOpen && <MoreMenu onClose={() => setMoreOpen(false)} />}
+    </header>
+  );
+}

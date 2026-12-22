@@ -1,0 +1,61 @@
+/* ============ havolani ulashish oynasi ============ */
+.share-link-modal { max-width: 420px; }
+.sl-head { display: flex; align-items: center; justify-content: space-between; }
+.sl-head h3 { font-size: 17px; }
+.sl-head button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sl-head button:hover { background: var(--card-2); color: var(--text); }
+.sl-head svg { width: 18px; height: 18px; }
+
+.sl-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+.sl-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+.sl-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sl-sub { margin: 2px 0 -4px; }
+.sl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin: 0 -6px;
+  padding: 0 6px;
+}
+.sl-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  text-align: left;
+  transition: background 0.15s;
+}
+.sl-user:hover { background: var(--card-2); }
+.sl-user:disabled { opacity: 0.55; }
+.sl-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.sl-user-info b { font-size: 13.5px; }
+.sl-user-info span { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-send { color: var(--accent); display: flex; flex-shrink: 0; }
+.sl-send svg { width: 16px; height: 16px; }
+.sl-empty { text-align: center; padding: 20px; font-size: 13px; }

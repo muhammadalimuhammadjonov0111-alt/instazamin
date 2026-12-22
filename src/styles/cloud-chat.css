@@ -1,0 +1,61 @@
+/* ============ bulutli chat ============ */
+.cloud-chat { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.cc-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg-soft); }
+.cc-back { width: 30px; height: 30px; border-radius: 8px; border: none; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.cc-back:hover { background: var(--card-2); color: var(--text); }
+.cc-back svg { width: 18px; height: 18px; }
+.cc-user { display: flex; flex-direction: column; line-height: 1.25; flex: 1; min-width: 0; }
+.cc-user b { font-size: 13.5px; }
+.cc-user span { font-size: 11.5px; color: var(--muted); }
+.cc-cloud { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 8px; border-radius: 999px; }
+.cc-cloud svg { width: 11px; height: 11px; }
+
+.cc-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background:
+    radial-gradient(600px 300px at 100% 0%, rgba(56, 189, 248, 0.06), transparent 70%),
+    radial-gradient(600px 300px at 0% 100%, rgba(168, 85, 247, 0.05), transparent 70%);
+}
+.cc-msg {
+  align-self: flex-start;
+  max-width: 78%;
+  padding: 9px 13px;
+  border-radius: 16px;
+  border-bottom-left-radius: 6px;
+  background: var(--card-2);
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  animation: msg-in 0.3s var(--spring);
+}
+.cc-msg.mine {
+  align-self: flex-end;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 6px;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed 52%, #a855f7);
+  box-shadow: 0 8px 20px -12px rgba(124, 58, 237, 0.6);
+}
+.cc-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 16px; margin: auto; }
+
+.cc-form { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); }
+.cc-form input { flex: 1; border-radius: 999px; font-size: 13.5px; }
+.cc-form button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--gradient);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cc-form button:disabled { opacity: 0.45; }
+.cc-form button svg { width: 16px; height: 16px; }

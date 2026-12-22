@@ -1,0 +1,62 @@
+/* ============ admin: millioner buyurtmalari ============ */
+.wish-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wish-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition: transform 0.2s var(--spring), border-color 0.2s;
+}
+.wish-stat:hover { transform: translateY(-2px); border-color: rgba(245, 179, 1, 0.4); }
+.wish-stat svg { width: 18px; height: 18px; color: #f5b301; margin-bottom: 5px; }
+.wish-stat b { font-size: 20px; letter-spacing: -0.5px; }
+.wish-stat span { font-size: 11px; color: var(--muted); }
+
+.wish-list { display: flex; flex-direction: column; gap: 12px; }
+.wish-admin-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: slide-up 0.35s ease both;
+}
+.wish-admin-card.new { border-color: rgba(245, 179, 1, 0.4); }
+.wac-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wac-head b { font-size: 13px; }
+.wac-head .admin-chip { margin-left: auto; }
+.wac-crown { width: 13px; height: 13px; color: #f5b301; }
+.wac-text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border-left: 3px solid #f5b301;
+}
+.wac-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.wac-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: all 0.16s;
+}
+.wac-actions button svg { width: 13px; height: 13px; }
+.wac-actions button:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
+.wac-actions button:first-child:hover:not(:disabled) { color: #4d8df6; border-color: rgba(77, 141, 246, 0.5); }
+.wac-actions button:last-child:hover:not(:disabled) { color: #34d399; border-color: rgba(52, 211, 153, 0.5); }
+.wac-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (max-width: 560px) {
+  .wish-stats { grid-template-columns: 1fr; }
+}

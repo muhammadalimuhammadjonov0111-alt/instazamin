@@ -1,0 +1,16 @@
+/* ============ bosish to'lqini (global) ============ */
+.click-ripple {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.75), rgba(225, 48, 108, 0.35) 45%, transparent 70%);
+  animation: click-ripple 0.65s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes click-ripple {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(6.5); }
+}

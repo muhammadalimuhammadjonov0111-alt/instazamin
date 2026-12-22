@@ -1,0 +1,91 @@
+/* ============ omad g'ildiragi ============ */
+.lucky-modal { max-width: 380px; align-items: center; text-align: center; }
+.lucky-head { display: flex; align-items: center; gap: 8px; width: 100%; }
+.lucky-title { flex: 1; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; text-align: left; }
+.lucky-title svg { width: 17px; height: 17px; color: #ffd75e; }
+.lucky-tickets {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.lucky-tickets svg { width: 12px; height: 12px; }
+.lucky-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lucky-close:hover { background: var(--card-2); color: var(--text); }
+.lucky-close svg { width: 17px; height: 17px; }
+
+.lucky-wrap { position: relative; width: 180px; height: 180px; margin: 8px auto 4px; }
+.lucky-pointer {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 14px solid #fff;
+  z-index: 3;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+.lucky-wheel {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 3.2s cubic-bezier(0.15, 0.8, 0.2, 1);
+}
+.lucky-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    #ff4d6d 0 45deg,
+    #f5b301 45deg 90deg,
+    #a855f7 90deg 135deg,
+    #38bdf8 135deg 180deg,
+    #34d399 180deg 225deg,
+    #f97316 225deg 270deg,
+    #ec4899 270deg 315deg,
+    #22d3ee 315deg 360deg
+  );
+  border: 4px solid var(--card);
+  box-shadow: 0 0 34px -8px rgba(168, 85, 247, 0.65);
+}
+.lucky-hub {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd75e;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.lucky-hub svg { width: 18px; height: 18px; }
+
+.lucky-prize {
+  font-size: 16px;
+  font-weight: 800;
+  color: #34d399;
+  animation: fx-pop 0.4s var(--spring);
+}
+.lucky-btn { display: inline-flex; align-items: center; gap: 6px; }
+.lucky-btn svg { width: 15px; height: 15px; }
+.lucky-hint { max-width: 260px; }

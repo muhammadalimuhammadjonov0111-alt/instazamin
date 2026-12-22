@@ -1,0 +1,80 @@
+/* ============ bosh sahifa ============ */
+.home-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+}
+.home-main {
+  width: 100%;
+  max-width: 600px;
+  min-width: 0;
+  flex: 0 1 600px;
+}
+
+.home-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.home-head .page-title {
+  margin: 0;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.icon-bell { display: inline-flex; }
+.icon-bell svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.empty-feed { padding: 20px; margin-bottom: 20px; }
+
+@media (max-width: 860px) {
+  .home-head { display: flex; }
+}
+
+/* bo'sh lenta - birinchi postni yaratish */
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 42px 22px;
+  text-align: center;
+  animation: slide-up 0.4s ease both;
+}
+.home-empty .he-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.16), rgba(131, 58, 180, 0.12));
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.home-empty .he-icon svg { width: 30px; height: 30px; }
+.home-empty h3 { font-size: 17px; letter-spacing: -0.3px; }
+.home-empty p { font-size: 13px; max-width: 300px; }
+.home-empty .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 20px;
+  border-radius: 11px;
+  font-size: 13.5px;
+}
+.home-empty .btn-primary svg { width: 16px; height: 16px; }

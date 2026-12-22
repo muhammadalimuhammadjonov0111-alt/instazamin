@@ -1,0 +1,69 @@
+/* ============ yangi xabar oynasi ============ */
+.new-chat-modal { max-width: 440px; padding: 0; gap: 0; overflow: hidden; }
+.nc-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; }
+.nc-head h3 { font-size: 17px; }
+.nc-head button { background: none; border: none; color: var(--muted); display: flex; padding: 5px; border-radius: 8px; }
+.nc-head button:hover { background: var(--card-2); color: var(--text); }
+.nc-head svg { width: 19px; height: 19px; }
+
+.nc-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--muted);
+}
+.nc-search svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nc-search input { flex: 1; border: none; background: transparent; padding: 0; min-width: 0; color: var(--text); font-size: 13.5px; }
+.nc-search input:focus { box-shadow: none; }
+
+.nc-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+  padding: 4px 18px 6px;
+}
+
+.nc-list { max-height: 46vh; overflow-y: auto; padding-bottom: 8px; }
+.nc-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 18px;
+  border: none;
+  background: none;
+  text-align: left;
+  transition: background 0.15s;
+}
+.nc-user:hover { background: var(--card-2); }
+.nc-user:disabled { opacity: 0.6; }
+.nc-user-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.nc-user-info b { font-size: 13.5px; }
+.nc-user-info span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.nc-go svg { width: 13px; height: 13px; }
+.nc-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 30px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.nc-empty svg { width: 16px; height: 16px; }

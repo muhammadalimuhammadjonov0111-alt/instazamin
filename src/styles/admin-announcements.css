@@ -1,0 +1,63 @@
+/* ============ admin: e'lonlar ============ */
+.announce-box {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: slide-up 0.35s ease both;
+}
+.announce-head { display: flex; align-items: center; gap: 11px; }
+.announce-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(245, 179, 1, 0.16), rgba(249, 115, 22, 0.1));
+  color: #f5b301;
+  flex-shrink: 0;
+}
+.announce-icon svg { width: 19px; height: 19px; }
+.announce-head b { font-size: 14px; }
+.announce-box textarea { min-height: 90px; font-size: 13.5px; }
+.announce-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.announce-foot .btn-primary {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  font-size: 13px;
+}
+.announce-foot .btn-primary svg { width: 14px; height: 14px; }
+.announce-error { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-size: 12px; font-weight: 600; }
+.announce-error svg { width: 13px; height: 13px; }
+
+.announce-history-wrap { display: flex; flex-direction: column; gap: 10px; }
+.announce-history-title { font-size: 15px; font-weight: 700; }
+.announce-history { display: flex; flex-direction: column; gap: 9px; }
+.announce-item {
+  display: flex;
+  gap: 11px;
+  padding: 13px 15px;
+  animation: slide-up 0.3s ease both;
+  transition: border-color 0.15s;
+}
+.announce-item:hover { border-color: rgba(245, 179, 1, 0.35); }
+.announce-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(245, 179, 1, 0.1);
+  color: #f5b301;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.announce-item-icon svg { width: 15px; height: 15px; }
+.announce-item-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.announce-item-body p { font-size: 13.5px; line-height: 1.45; }
+.announce-item-body span { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; }
+.announce-item-body span svg { width: 11px; height: 11px; }

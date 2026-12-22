@@ -1,0 +1,29 @@
+/* ============ jonli hisoblagich ============ */
+.live-counters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 14px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  animation: slide-up 0.35s ease both;
+}
+.lc-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lc-item svg { width: 13px; height: 13px; color: var(--accent); }
+.lc-item b { color: var(--text); font-weight: 800; }
+.lc-sep { width: 1px; height: 12px; background: var(--border); }
+.lc-viewed { color: #34d399; }
+.lc-viewed svg { color: #34d399; }
+.lc-viewed b { color: #34d399; }
+@media (max-width: 560px) {
+  .lc-sep { display: none; }
+  .live-counters { gap: 4px 8px; }
+}

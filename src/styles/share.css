@@ -1,0 +1,6 @@
+/* ============ ulashish oynasi ============ */
+.full-width { width: 100%; }
+.share-list { max-height: 40vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; }
+
+.btn-outline.full-width { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-outline.full-width svg { width: 16px; height: 16px; }

@@ -1,0 +1,55 @@
+/* ============ avatar ramkalari ============ */
+.frame-ring {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.frame-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 0;
+  animation: frame-spin 5s linear infinite;
+}
+.frame-ring > * {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+}
+.frame-ring .avatar { border: 2px solid var(--bg); }
+
+.frame-neon::before {
+  background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ff4d6d, #38bdf8);
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.6);
+}
+.frame-gold::before {
+  background: conic-gradient(from 0deg, #ffd75e, #f5b301, #fff3c4, #f5b301);
+  box-shadow: 0 0 14px rgba(245, 179, 1, 0.55);
+}
+.frame-fire::before {
+  background: conic-gradient(from 0deg, #ff2d2d, #fb923c, #facc15, #ff2d2d);
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.65);
+  animation-duration: 1.6s;
+}
+.frame-emerald::before {
+  background: conic-gradient(from 0deg, #34d399, #10b981, #a7f3d0, #34d399);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+}
+
+@keyframes frame-spin {
+  to { transform: rotate(360deg); }
+}
+
+.frame-rainbow::before {
+  background: conic-gradient(from 0deg, #ff2d6f, #f5b301, #34d399, #38bdf8, #a855f7, #ff2d6f);
+  animation-duration: 3s;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.6);
+}
+.frame-cosmic::before {
+  background: conic-gradient(from 0deg, #4f46e5, #a855f7, #38bdf8, #1e1b4b, #4f46e5);
+  animation-duration: 4.5s;
+  box-shadow: 0 0 20px rgba(79, 70, 229, 0.75);
+}

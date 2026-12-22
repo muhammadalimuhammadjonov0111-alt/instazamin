@@ -1,0 +1,193 @@
+/* ============ rasm/video yuklash maydoni ============ */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 230px;
+  padding: 26px 20px;
+  border: 1.5px dashed var(--border);
+  border-radius: 16px;
+  background:
+    radial-gradient(320px 160px at 50% 0%, rgba(225, 48, 108, 0.06), transparent 70%),
+    var(--bg-soft);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.dropzone:hover,
+.dropzone.dragging {
+  border-color: var(--accent);
+  background:
+    radial-gradient(320px 160px at 50% 0%, rgba(225, 48, 108, 0.14), transparent 70%),
+    var(--bg-soft);
+}
+.dropzone.dragging { transform: scale(1.005); }
+.dropzone-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient);
+  color: #fff;
+  margin-bottom: 4px;
+  box-shadow: 0 14px 30px -14px rgba(225, 48, 108, 0.65);
+  animation: fx-float 4s ease-in-out infinite;
+}
+.dropzone-icon svg { width: 28px; height: 28px; }
+.dropzone b { font-size: 15px; font-weight: 700; }
+.dropzone-sub { font-size: 12px; color: var(--muted); }
+.dropzone-btn {
+  margin-top: 8px;
+  padding: 8px 18px;
+  border-radius: 9px;
+  border: none;
+  background: #3897f0;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  transition: background 0.15s, transform 0.12s;
+}
+.dropzone-btn:hover { background: #4d8df6; }
+.dropzone-btn:active { transform: scale(0.95); }
+
+/* ---- tanlangan fayllar karuseli ---- */
+.preview-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.preview-strip::-webkit-scrollbar { display: none; }
+.preview-item {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: #000;
+  border: 1px solid var(--border);
+  animation: fx-pop 0.25s ease both;
+}
+.preview-item img,
+.preview-item video { width: 100%; height: 100%; object-fit: cover; }
+.preview-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.preview-remove svg { width: 12px; height: 12px; }
+.preview-remove:hover { background: rgba(255, 77, 109, 0.85); }
+.preview-index {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.preview-add {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px dashed var(--border);
+  background: var(--bg-soft);
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11.5px;
+  transition: border-color 0.15s, color 0.15s;
+}
+.preview-add:hover { border-color: var(--accent); color: var(--text); }
+.preview-add svg { width: 20px; height: 20px; }
+
+.uploader-busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ---- prujinali drag & drop ---- */
+.dropzone {
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.3s ease;
+}
+.dropzone.dragging {
+  transform: translateY(-5px) scale(1.012);
+  border-color: var(--accent);
+  box-shadow:
+    0 26px 55px -24px rgba(225, 48, 108, 0.6),
+    0 0 0 4px rgba(225, 48, 108, 0.12);
+}
+.uploader.dropped .dropzone,
+.uploader.dropped .preview-strip {
+  animation: drop-bounce 0.42s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes drop-bounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* ---- donut progress ---- */
+.uploader-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.donut {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+  animation: donut-spin 1.2s linear infinite;
+}
+.donut-track { fill: none; stroke: var(--border); stroke-width: 4; }
+.donut-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 113;
+  animation: donut-dash 1.4s ease-in-out infinite;
+}
+@keyframes donut-spin {
+  to { transform: rotate(270deg); }
+}
+@keyframes donut-dash {
+  0% { stroke-dashoffset: 100; }
+  50% { stroke-dashoffset: 30; }
+  100% { stroke-dashoffset: 100; }
+}

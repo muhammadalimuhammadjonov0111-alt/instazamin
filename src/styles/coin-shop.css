@@ -1,0 +1,231 @@
+/* ============ ramkalar do'koni ============ */
+.coin-shop { max-width: 520px; }
+.shop-head { display: flex; align-items: center; gap: 11px; }
+.shop-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 215, 94, 0.18), rgba(168, 85, 247, 0.12));
+  color: #ffd75e;
+  flex-shrink: 0;
+}
+.shop-icon svg { width: 19px; height: 19px; }
+.shop-head-text { flex: 1; min-width: 0; }
+.shop-head-text h3 { font-size: 16px; }
+.shop-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #ffd75e;
+  background: rgba(245, 179, 1, 0.1);
+  border: 1px solid rgba(245, 179, 1, 0.3);
+  padding: 4px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.shop-balance svg { width: 13px; height: 13px; }
+.shop-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shop-close:hover { background: var(--card-2); color: var(--text); }
+.shop-close svg { width: 17px; height: 17px; }
+
+.shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 12px 12px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, transform 0.2s var(--spring);
+}
+.shop-card:hover { transform: translateY(-2px); border-color: var(--muted); }
+.shop-card.equipped { border-color: var(--accent); box-shadow: 0 0 24px -12px var(--accent); }
+.shop-card b { font-size: 13.5px; margin-top: 3px; }
+.shop-price { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.shop-price svg { width: 12px; height: 12px; color: #ffd75e; }
+.shop-btn {
+  width: 100%;
+  margin-top: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  transition: all 0.15s;
+}
+.shop-btn svg { width: 12px; height: 12px; }
+.shop-btn:hover:not(:disabled) { border-color: var(--accent); }
+.shop-btn.equipped { background: rgba(225, 48, 108, 0.12); color: var(--accent); border-color: rgba(225, 48, 108, 0.4); }
+.shop-btn:disabled { opacity: 0.5; cursor: wait; }
+
+@media (max-width: 420px) {
+  .shop-grid { grid-template-columns: 1fr; }
+}
+
+/* ============ InstaZamin Market ============ */
+.market-modal { max-width: 560px; }
+.market-tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--border); }
+.market-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.market-tab svg { width: 17px; height: 17px; }
+.market-tab:hover { color: var(--text); }
+.market-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+.market-body { padding: 12px 0 0; overflow-y: auto; max-height: 56vh; scrollbar-width: thin; }
+.market-body::-webkit-scrollbar { width: 6px; }
+.market-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.market-body .shop-grid { padding: 0 16px 6px; }
+.market-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.market-card { gap: 8px; }
+.market-badge-lg { font-size: 11px; padding: 4px 11px; }
+.market-badge-lg svg { width: 13px; height: 13px; }
+
+.chat-preview { width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 10px 8px; border-radius: 10px; background: var(--bg); }
+.chat-preview span { font-size: 10px; padding: 4px 8px; border-radius: 10px; max-width: 85%; }
+.chat-preview-theirs { background: var(--card-2); color: var(--text); align-self: flex-start; border-bottom-left-radius: 3px; }
+.chat-preview-mine { color: #fff; align-self: flex-end; border-bottom-right-radius: 3px; }
+
+/* kuchaytirgichlar */
+.boost-list { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+.boost-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s;
+}
+.boost-item:hover { border-color: var(--muted); }
+.boost-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.boost-icon svg { width: 17px; height: 17px; }
+.boost-top { background: rgba(245, 179, 1, 0.14); color: #f5b301; }
+.boost-double { background: rgba(168, 85, 247, 0.14); color: #a855f7; }
+.boost-wheel { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+.boost-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.boost-info b { font-size: 12.5px; }
+.boost-active { font-size: 10.5px; font-weight: 700; color: #34d399; }
+.boost-count { font-size: 10.5px; font-weight: 700; color: #f5b301; }
+.boost-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  transition: all 0.15s;
+}
+.boost-btn svg { width: 11px; height: 11px; color: #ffd75e; }
+.boost-btn:hover { border-color: var(--accent); }
+
+/* omad g'ildiragi */
+.wheel-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 14px 16px 16px;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(56, 189, 248, 0.06));
+  border: 1px solid var(--border);
+}
+.wheel-side { flex: 1; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.wheel-side .btn-primary { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; font-size: 12px; margin-top: 4px; }
+.wheel-side .btn-primary svg { width: 13px; height: 13px; }
+.wheel-prize { font-size: 12px; font-weight: 800; color: #34d399; animation: fx-pop 0.35s var(--spring); }
+
+.wheel-wrap { position: relative; width: 140px; height: 140px; flex-shrink: 0; }
+.wheel { position: absolute; inset: 0; border-radius: 50%; transition: transform 3.2s cubic-bezier(0.15, 0.8, 0.2, 1); }
+.wheel-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    #ff4d6d 0 45deg,
+    #f5b301 45deg 90deg,
+    #a855f7 90deg 135deg,
+    #38bdf8 135deg 180deg,
+    #34d399 180deg 225deg,
+    #f97316 225deg 270deg,
+    #ec4899 270deg 315deg,
+    #22d3ee 315deg 360deg
+  );
+  border: 3px solid var(--card);
+  box-shadow: 0 0 30px -8px rgba(168, 85, 247, 0.6);
+}
+.wheel-hub {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd75e;
+}
+.wheel-hub svg { width: 16px; height: 16px; }
+.wheel-pointer {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 12px solid #fff;
+  z-index: 3;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+
+@media (max-width: 480px) {
+  .market-grid-2 { grid-template-columns: 1fr; }
+  .wheel-card { flex-direction: column-reverse; align-items: flex-start; }
+  .market-tab span { display: none; }
+}
+
+.market-million { padding: 12px 16px 0; }
+.market-million .million-goal { margin-bottom: 0; }

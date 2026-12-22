@@ -1,0 +1,78 @@
+/* ============ skeleton yuklanish ============ */
+.skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--card-2) 25%,
+    color-mix(in srgb, var(--card-2) 55%, var(--border)) 37%,
+    var(--card-2) 63%
+  );
+  background-size: 400% 100%;
+  animation: sk-shimmer 1.4s ease infinite;
+}
+@keyframes sk-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.sk-screen {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sk-topbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
+.sk-logo { width: 130px; height: 26px; border-radius: 8px; }
+.sk-stories { display: flex; gap: 16px; overflow: hidden; padding: 4px 2px 8px; }
+.sk-story { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; }
+
+.sk-post {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+}
+.sk-post-head { display: flex; align-items: center; gap: 11px; padding: 12px 14px; }
+.sk-circle { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+.sk-circle.sm { width: 26px; height: 26px; }
+.sk-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.sk-line { height: 11px; border-radius: 6px; }
+.sk-media { width: 100%; aspect-ratio: 4 / 3; border-radius: 0; }
+.sk-post-foot { padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+
+.w25 { width: 25%; }
+.w30 { width: 30%; }
+.w40 { width: 40%; }
+.w45 { width: 45%; }
+.w50 { width: 50%; }
+.w60 { width: 60%; }
+.w70 { width: 70%; }
+
+/* ---- profil ---- */
+.sk-profile { display: flex; flex-direction: column; gap: 22px; }
+.sk-profile-top { display: flex; gap: 24px; align-items: center; padding: 8px 4px; }
+.sk-avatar-xl { width: 100px; height: 100px; border-radius: 50%; flex-shrink: 0; }
+.sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.sk-square { aspect-ratio: 1; border-radius: 4px; }
+
+/* ---- reels ---- */
+.sk-reel {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.sk-reel-inner { width: 100%; height: 100%; border-radius: 22px; }
+
+/* ---- ro'yxat qatori ---- */
+.sk-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.sk-btn { width: 58px; height: 24px; border-radius: 8px; flex-shrink: 0; }
+
+@media (max-width: 860px) {
+  .sk-screen { padding: 18px 12px; }
+}

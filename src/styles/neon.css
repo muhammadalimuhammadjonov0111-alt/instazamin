@@ -1,0 +1,88 @@
+/* ============ neon dizayn qatlami: shisha, gradient, nur ============ */
+:root {
+  --glass: color-mix(in srgb, var(--card) 70%, transparent);
+}
+
+/* ---- shisha yuzalar ---- */
+.modal,
+.more-panel,
+.more-menu,
+.palette,
+.sidebar,
+.mobile-header,
+.bottom-nav,
+.rp-suggestions,
+.stories-panel,
+.admin-card,
+.admin-sidebar,
+.profile,
+.direct-layout,
+.settings-card,
+.auth-card,
+.new-chat-modal,
+.qr-modal,
+.confirm-modal,
+.edit-profile-modal,
+.create-modal {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.post {
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+}
+
+/* ---- yarqirab turuvchi gradient ramkalar ---- */
+.modal,
+.palette {
+  position: relative;
+}
+.modal::after,
+.more-menu::after,
+.palette::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(240, 148, 51, 0.55),
+    rgba(225, 48, 108, 0.45) 35%,
+    rgba(131, 58, 180, 0.55) 70%,
+    rgba(56, 189, 248, 0.45)
+  );
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: neon-border 9s linear infinite;
+}
+@keyframes neon-border {
+  to { background-position: 300% 0; }
+}
+
+/* ---- yorqin gradient va nur ---- */
+.logo {
+  filter: drop-shadow(0 0 16px rgba(225, 48, 108, 0.28));
+}
+.btn-primary:hover,
+.auth-submit:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 34px -8px rgba(225, 48, 108, 0.65);
+}
+.nav-link.active::before {
+  box-shadow: 0 0 12px 1px rgba(225, 48, 108, 0.85);
+  animation: indicator-pulse 2.2s ease-in-out infinite;
+}
+@keyframes indicator-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.admin-nav-link.active { box-shadow: inset 0 0 22px rgba(225, 48, 108, 0.1); }
+.tab-btn.active,
+.admin-tab.active,
+.create-tab.active { text-shadow: 0 0 14px rgba(225, 48, 108, 0.35); }
+.bottom-nav a.active,
+.mh-btn.active { box-shadow: inset 0 0 14px rgba(225, 48, 108, 0.18); }
+.stories-panel { box-shadow: 0 18px 50px -32px rgba(131, 58, 180, 0.5); }
