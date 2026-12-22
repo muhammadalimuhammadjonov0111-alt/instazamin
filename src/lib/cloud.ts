@@ -203,3 +203,46 @@ export async function uploadMedia(dataUrl: string, folder = 'posts'): Promise<st
     return null;
   }
 }
+
+/* ---------------- post izohlari (messages orqali) ---------------- */
+
+/** Izohlar `messages`da receiver = "post:<id>" ko'rinishida saqlanadi. */
+export async function fetchCloudComments(postId: string): Promise<CloudMessage[]> {
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('receiver_username', `post:${postId}`)
+    .order('created_at')
+    .limit(200);
+  return (data as CloudMessage[]) || [];
+}
+
+export async function addCloudComment(postId: string, username: string, text: string) {
+  return sendCloudMessage({ sender_username: username, receiver_username: `post:${postId}`, text });
+}
+
+export function subscribeCloudComments(postId: string, onNew: (m: CloudMessage) => void): () => void {
+  if (!supabase) return () => {};
+  const channel = supabase
+    .channel(uniqueChannel(`cloud-comments-${postId}`))
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_username=eq.post:${postId}` },
+      (payload) => onNew(payload.new as CloudMessage)
+    )
+    .subscribe();
+  return () => {
+    supabase?.removeChannel(channel);
+  };
+}
+
+/** Bulutdagi jami postlar va Reels soni. */
+export async function fetchCloudStats(): Promise<{ posts: number; reels: number }> {
+  if (!supabase) return { posts: 0, reels: 0 };
+  const [all, videos] = await Promise.all([
+    supabase.from('posts').select('*', { count: 'exact', head: true }),
+    supabase.from('posts').select('*', { count: 'exact', head: true }).eq('media_type', 'video'),
+  ]);
+  return { posts: all.count || 0, reels: videos.count || 0 };
+}

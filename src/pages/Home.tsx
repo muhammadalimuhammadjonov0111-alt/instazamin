@@ -47,7 +47,14 @@ export default function Home() {
   }, [load, showToast]);
 
   // Bulutdan real vaqtda yangi postlar.
-  useEffect(() => subscribeCloudPosts((post) => setCloudPosts((cs) => [post, ...cs.filter((x) => x.id !== post.id)])), []);
+  useEffect(
+    () =>
+      subscribeCloudPosts((post) => {
+        setCloudPosts((cs) => [post, ...cs.filter((x) => x.id !== post.id)]);
+        window.dispatchEvent(new Event('iz:counters'));
+      }),
+    []
+  );
 
   // Create modalda story joylanganda lentadagi stories yangilanadi.
   useEffect(() => {

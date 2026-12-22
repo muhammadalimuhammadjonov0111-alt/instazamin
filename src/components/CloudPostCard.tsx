@@ -1,15 +1,70 @@
-import { useState } from 'react';
-import { Cloud, Heart } from 'lucide-react';
-import { updateCloudPostLikes, type CloudPost } from '../lib/cloud';
-import { addCoins, removeCoins } from '../lib/useCoins';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Cloud, Heart, MessageCircle, Send } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { timeAgo } from '../lib/format';
+import {
+  addCloudComment,
+  fetchCloudComments,
+  subscribeCloudComments,
+  updateCloudPostLikes,
+  type CloudMessage,
+  type CloudPost,
+} from '../lib/cloud';
+import { addCoins, removeCoins } from '../lib/useCoins';
+import { markViewed } from '../lib/useViewed';
 import '../styles/cloud-post.css';
 
 /** Supabase bulutidan kelgan post (boshqa shahardagi foydalanuvchi). */
 export function CloudPostCard({ post }: { post: CloudPost }) {
+  const { user } = useAuth();
   const media = post.media_url || '';
+  const isVideo = /^data:video/.test(media) || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(media);
+
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(post.likes_count ?? 0);
+  const [comments, setComments] = useState<CloudMessage[]>([]);
+  const [text, setText] = useState('');
+  const cardRef = useRef<HTMLElement>(null);
+
+  // Ekranga chiqqanda "ko'rildi" deb belgilanadi (hisoblagich uchun).
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    let timer = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          timer = window.setTimeout(() => markViewed(post.id), 700);
+        } else if (timer) {
+          window.clearTimeout(timer);
+          timer = 0;
+        }
+      },
+      { threshold: [0.6] }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [post.id]);
+
+  // Izohlar real vaqtda yangilanadi - hamma akkauntga bir xil ko'rinadi.
+  useEffect(() => {
+    let alive = true;
+    fetchCloudComments(post.id)
+      .then((list) => {
+        if (alive) setComments(list);
+      })
+      .catch(() => {});
+    const unsubscribe = subscribeCloudComments(post.id, (m) => {
+      setComments((cs) => (cs.some((x) => x.id === m.id) ? cs : [...cs, m]));
+    });
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, [post.id]);
 
   const toggleLike = async () => {
     const next = !liked;
@@ -19,10 +74,25 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     else removeCoins(1);
     await updateCloudPostLikes(post.id, next ? 1 : -1).catch(() => {});
   };
-  const isVideo = /^data:video/.test(media) || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(media);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const value = text.trim();
+    if (!value || !user) return;
+    setText('');
+    const optimistic: CloudMessage = {
+      id: -Date.now(),
+      sender_username: user.username,
+      receiver_username: `post:${post.id}`,
+      text: value,
+      created_at: new Date().toISOString(),
+    };
+    setComments((cs) => [...cs, optimistic]);
+    await addCloudComment(post.id, user.username, value).catch(() => {});
+  };
 
   return (
-    <article className="cloud-post card">
+    <article className="cloud-post card" ref={cardRef}>
       <header className="cloud-head">
         <span className="cloud-avatar">{post.username.charAt(0).toUpperCase()}</span>
         <div className="cloud-user">
@@ -54,7 +124,33 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
         <button type="button" className={`cloud-like${liked ? ' liked' : ''}`} onClick={toggleLike} aria-label="Like">
           <Heart fill={liked ? 'currentColor' : 'none'} /> {likes}
         </button>
+        <span className="cloud-comments-count">
+          <MessageCircle /> {comments.length}
+        </span>
       </div>
+
+      {comments.length > 0 && (
+        <div className="cloud-comments">
+          {comments.slice(-3).map((c) => (
+            <p key={c.id}>
+              <b>{c.sender_username}</b> {c.text}
+            </p>
+          ))}
+        </div>
+      )}
+
+      <form className="cloud-comment-form" onSubmit={submit}>
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Izoh yozing..."
+          maxLength={500}
+          aria-label="Izoh"
+        />
+        <button type="submit" disabled={!text.trim()} aria-label="Yuborish">
+          <Send />
+        </button>
+      </form>
     </article>
   );
 }

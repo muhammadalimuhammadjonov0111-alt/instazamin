@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const KEY = 'instazamin_viewed';
 const EVENT = 'iz:viewed';
 
-export function getViewedIds(): number[] {
+export function getViewedIds(): (string | number)[] {
   try {
     return JSON.parse(localStorage.getItem(KEY) || '[]');
   } catch {
@@ -11,19 +11,19 @@ export function getViewedIds(): number[] {
   }
 }
 
-export function markViewed(id: number) {
+export function markViewed(id: string | number) {
   const ids = getViewedIds();
   if (ids.includes(id)) return;
   localStorage.setItem(KEY, JSON.stringify([...ids.slice(-400), id]));
   window.dispatchEvent(new Event(EVENT));
 }
 
-export function isViewed(id: number): boolean {
+export function isViewed(id: string | number): boolean {
   return getViewedIds().includes(id);
 }
 
 /** Bitta post ko'rilganmi (jonli yangilanadi). */
-export function useViewed(id: number): boolean {
+export function useViewed(id: string | number): boolean {
   const [viewed, setViewed] = useState(() => isViewed(id));
   useEffect(() => {
     const sync = () => setViewed(isViewed(id));

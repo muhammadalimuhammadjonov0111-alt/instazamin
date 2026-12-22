@@ -29,7 +29,7 @@ export default function Reels() {
   const [qrPost, setQrPost] = useState<Post | null>(null);
   const [following, setFollowing] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState<Record<number, boolean>>({});
-  const [viewedIds, setViewedIds] = useState<Set<number>>(() => new Set(getViewedIds()));
+  const [viewedIds, setViewedIds] = useState<Set<string | number>>(() => new Set(getViewedIds()));
   const [burst, setBurst] = useState<Record<number, number>>({});
   const { showToast } = useToast();
   const feedRef = useRef<HTMLDivElement>(null);

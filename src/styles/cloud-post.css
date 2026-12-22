@@ -53,3 +53,16 @@
 .cloud-like:hover { transform: scale(1.08); }
 .cloud-like.liked { color: #ff4d6d; }
 .cloud-like.liked svg { animation: heart-bounce 0.5s var(--spring); }
+
+/* izohlar */
+.cloud-comments { padding: 0 14px 8px; display: flex; flex-direction: column; gap: 3px; }
+.cloud-comments p { font-size: 12.5px; line-height: 1.4; color: var(--text); }
+.cloud-comments b { margin-right: 5px; }
+.cloud-comments-count { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 12.5px; color: var(--muted); }
+.cloud-comments-count svg { width: 17px; height: 17px; }
+.cloud-comment-form { display: flex; align-items: center; gap: 8px; padding: 0 14px 12px; }
+.cloud-comment-form input { flex: 1; border: none; background: transparent; font-size: 13px; padding: 4px 0; border-radius: 0; }
+.cloud-comment-form input:not([type]):focus { box-shadow: none; border-color: transparent; }
+.cloud-comment-form button { border: none; background: none; color: var(--accent); display: flex; padding: 4px; }
+.cloud-comment-form button:disabled { opacity: 0.4; }
+.cloud-comment-form button svg { width: 16px; height: 16px; }

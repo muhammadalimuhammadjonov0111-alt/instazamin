@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Clapperboard, Eye, Images } from 'lucide-react';
-import { api } from '../api/client';
+import { fetchCloudStats } from '../lib/cloud';
 import { useViewedCount } from '../lib/useViewed';
 import '../styles/live-counters.css';
 
 interface Stats {
   posts: number;
   reels: number;
-  users: number;
 }
 
 /** Jonli statistika paneli: jami post/reels va ko'rilganlar foizi. */
@@ -16,7 +15,7 @@ export function LiveCounters() {
   const viewed = useViewedCount();
 
   const load = useCallback(() => {
-    api<Stats>('/stats')
+    fetchCloudStats()
       .then(setStats)
       .catch(() => {});
   }, []);

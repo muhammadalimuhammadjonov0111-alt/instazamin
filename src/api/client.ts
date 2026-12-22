@@ -27,6 +27,6 @@ export async function api<T>(path: string, { method = 'GET', body }: RequestOpti
   });
 
   const data = (await res.json().catch(() => ({}))) as { error?: string };
-  if (!res.ok) throw new Error(data.error || 'Server xatosi');
+  if (!res.ok) throw new Error(data.error || "Ulanishda xatolik. Internetni tekshirib, qayta urinib ko'ring.");
   return data as T;
 }
