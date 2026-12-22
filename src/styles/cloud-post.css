@@ -66,3 +66,7 @@
 .cloud-comment-form button { border: none; background: none; color: var(--accent); display: flex; padding: 4px; }
 .cloud-comment-form button:disabled { opacity: 0.4; }
 .cloud-comment-form button svg { width: 16px; height: 16px; }
+
+.cloud-media { position: relative; }
+.cloud-post .heart-pop { color: #ff3040; }
+.cloud-like.liked { color: #ff3040; }

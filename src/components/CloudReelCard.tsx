@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Heart, Music, Volume2, VolumeX } from 'lucide-react';
-import { updateCloudPostLikes, type CloudPost } from '../lib/cloud';
+import { updateCloudPostLikedBy, type CloudPost } from '../lib/cloud';
+import { useAuth } from '../context/AuthContext';
 import { addCoins, removeCoins } from '../lib/useCoins';
 import { Avatar } from './Avatar';
 
@@ -8,17 +9,24 @@ import { Avatar } from './Avatar';
 export function CloudReelCard({ post }: { post: CloudPost }) {
   const media = post.media_url || '';
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [liked, setLiked] = useState(false);
-  const [likes, setLikes] = useState(post.likes_count ?? 0);
+  const { user } = useAuth();
+  const initialLikedBy = Array.isArray(post.liked_by) ? post.liked_by : [];
+  const [likedBy, setLikedBy] = useState<string[]>(initialLikedBy);
+  const [liked, setLiked] = useState(() => !!user && initialLikedBy.includes(user.username));
+  const [likes, setLikes] = useState(post.likes_count ?? initialLikedBy.length);
   const [muted, setMuted] = useState(true);
 
   const toggleLike = async () => {
-    const next = !liked;
-    setLiked(next);
-    setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
-    if (next) addCoins(1);
+    if (!user) return;
+    const next = likedBy.includes(user.username)
+      ? likedBy.filter((u) => u !== user.username)
+      : [...likedBy, user.username];
+    setLikedBy(next);
+    setLiked(next.includes(user.username));
+    setLikes(next.length);
+    if (next.includes(user.username)) addCoins(1);
     else removeCoins(1);
-    await updateCloudPostLikes(post.id, next ? 1 : -1).catch(() => {});
+    await updateCloudPostLikedBy(post.id, next).catch(() => {});
   };
 
   return (

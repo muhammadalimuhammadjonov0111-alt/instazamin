@@ -25,6 +25,7 @@ export interface CloudPost {
   video_url?: string | null;
   type?: string | null;
   likes_count?: number | null;
+  liked_by?: string[] | null;
   created_at: string;
   user_id?: string | null;
 }
@@ -321,4 +322,14 @@ export async function saveCloudProfile(profile: CloudProfile, oldUsername?: stri
     await supabase.from('profiles').delete().eq('username', oldUsername);
   }
   return true;
+}
+
+/** Like holatini Supabase'da saqlaydi: liked_by massivi + likes_count. */
+export async function updateCloudPostLikedBy(id: string, likedBy: string[]): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase
+    .from('posts')
+    .update({ liked_by: likedBy, likes_count: likedBy.length })
+    .eq('id', id);
+  if (error) console.error('Like yangilash xatosi:', error.message);
 }

@@ -7,7 +7,7 @@ import {
   fetchCloudComments,
   subscribeCloudComments,
   sendCloudNotification,
-  updateCloudPostLikes,
+  updateCloudPostLikedBy,
   type CloudMessage,
   type CloudPost,
 } from '../lib/cloud';
@@ -24,8 +24,11 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     /^data:video/.test(media) ||
     /\.(mp4|webm|mov|ogg)(\?|$)/i.test(media);
 
-  const [liked, setLiked] = useState(false);
-  const [likes, setLikes] = useState(post.likes_count ?? 0);
+  const initialLikedBy = Array.isArray(post.liked_by) ? post.liked_by : [];
+  const [likedBy, setLikedBy] = useState<string[]>(initialLikedBy);
+  const [liked, setLiked] = useState(() => !!user && initialLikedBy.includes(user.username));
+  const [likes, setLikes] = useState(post.likes_count ?? initialLikedBy.length);
+  const [heartKey, setHeartKey] = useState(0);
   const [comments, setComments] = useState<CloudMessage[]>([]);
   const [text, setText] = useState('');
   const cardRef = useRef<HTMLElement>(null);
@@ -71,15 +74,26 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
   }, [post.id]);
 
   const toggleLike = async () => {
-    const next = !liked;
-    setLiked(next);
-    setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
-    if (next) addCoins(1);
+    if (!user) return;
+    // 1 foydalanuvchi = 1 like: ro'yxatda bo'lsa olib tashlaymiz, bo'lmasa qo'shamiz
+    const next = likedBy.includes(user.username)
+      ? likedBy.filter((u) => u !== user.username)
+      : [...likedBy, user.username];
+    setLikedBy(next);
+    setLiked(next.includes(user.username));
+    setLikes(next.length);
+    if (next.includes(user.username)) addCoins(1);
     else removeCoins(1);
-    await updateCloudPostLikes(post.id, next ? 1 : -1).catch(() => {});
-    if (next && user) {
+    await updateCloudPostLikedBy(post.id, next).catch(() => {});
+    if (next.includes(user.username)) {
       await sendCloudNotification(post.username, user.username, 'like', `${user.username} postingizni yoqtirdi`).catch(() => {});
     }
+  };
+
+  const onDoubleTap = () => {
+    setHeartKey((k) => k + 1);
+    // Allaqachon like bosilgan bo'lsa - faqat animatsiya, son o'zgarmaydi
+    if (!liked) toggleLike();
   };
 
   const submit = async (e: FormEvent) => {
@@ -113,11 +127,21 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
       </header>
 
       {media && (
-        <div className="cloud-media">
+        <div className="cloud-media" onDoubleClick={onDoubleTap}>
           {isVideo ? (
             <video src={media} controls playsInline preload="metadata" />
           ) : (
             <img src={media} alt="" draggable={false} loading="lazy" />
+          )}
+          {heartKey > 0 && (
+            <div key={heartKey} className="heart-pop show">
+              <Heart fill="currentColor" strokeWidth={0} />
+              <span className="heart-sparks">
+                {Array.from({ length: 8 }, (_, i) => (
+                  <i key={i} style={{ '--i': i } as React.CSSProperties} />
+                ))}
+              </span>
+            </div>
           )}
         </div>
       )}
