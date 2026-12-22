@@ -156,6 +156,18 @@ export async function fetchCloudMessages(a: string, b: string): Promise<CloudMes
 }
 
 /** Menga kelayotgan xabarlarni real vaqtda tinglash. */
+/** Menga kelgan xabarlar (oxirgi xabar vaqtini aniqlash uchun). */
+export async function fetchIncomingMessages(username: string): Promise<CloudMessage[]> {
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('receiver_username', username)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  return (data as CloudMessage[]) || [];
+}
+
 export function subscribeCloudMessages(
   username: string,
   onNew: (message: CloudMessage) => void

@@ -7,7 +7,8 @@ import { useRealtime } from '../context/RealtimeContext';
 import { useToast } from '../context/ToastContext';
 import { useLang } from '../lib/useLanguage';
 import { usePresence } from '../lib/usePresence';
-import { resetCloudUnread } from '../lib/useCloudUnread';
+import { fetchIncomingMessages } from '../lib/cloud';
+import { isUnreadFrom, markConversationRead, useReadMap } from '../lib/useReadState';
 import type { Conversation, Note } from '../types';
 import { fetchProfiles, type CloudProfile } from '../lib/cloud';
 import { Avatar } from '../components/Avatar';
@@ -50,6 +51,24 @@ export default function Direct() {
   const { showToast } = useToast();
   const { t } = useLang();
   const onlineUsers = usePresence(user?.username);
+  useReadMap();
+  const [cloudLast, setCloudLast] = useState<Record<string, string>>({});
+
+  // Har bir bulut foydalanuvchisidan kelgan oxirgi xabar vaqti.
+  useEffect(() => {
+    if (!user) return;
+    fetchIncomingMessages(user.username)
+      .then((list) => {
+        const last: Record<string, string> = {};
+        for (const m of list) if (!last[m.sender_username]) last[m.sender_username] = m.created_at;
+        setCloudLast(last);
+      })
+      .catch(() => {});
+  }, [user]);
+
+  useEffect(() => {
+    if (cloudPartner) markConversationRead(cloudPartner.username);
+  }, [cloudPartner]);
 
   const load = useCallback(async () => {
     const [c, n] = await Promise.all([
@@ -67,21 +86,9 @@ export default function Direct() {
 
   // Xabarlar bo'limiga kirilganda bildirishnoma soni tozalanadi.
   useEffect(() => {
-    resetCloudUnread();
     document.body.classList.add('direct-open');
-    // Barcha suhbatlarni o'qilgan deb belgilaymiz - "Xabarlar 12" badge yo'qoladi.
-    api<{ conversations: Conversation[] }>('/conversations')
-      .then(async (d) => {
-        await Promise.all(
-          d.conversations.map((c) =>
-            api(`/conversations/${c.id}/read`, { method: 'POST' }).catch(() => {})
-          )
-        );
-        refreshUnread();
-      })
-      .catch(() => {});
     return () => document.body.classList.remove('direct-open');
-  }, [refreshUnread]);
+  }, []);
 
   // Supabase profiles jadvalidagi barcha foydalanuvchilar + ?cloud= parametri.
   useEffect(() => {
@@ -208,7 +215,7 @@ export default function Direct() {
               {filteredCloud.map((p) => (
                 <button
                   type="button"
-                  className={`conv-item${cloudPartner?.username === p.username ? ' active' : ''}`}
+                  className={`conv-item${cloudPartner?.username === p.username ? ' active' : ''}${isUnreadFrom(p.username, cloudLast[p.username]) ? ' unread' : ''}`}
                   key={`cloud-${p.username}`}
                   onClick={() => {
                     setCloudPartner(p);
@@ -228,6 +235,9 @@ export default function Direct() {
                   <span className="cloud-tag">
                     <Cloud />
                   </span>
+                  {isUnreadFrom(p.username, cloudLast[p.username]) && (
+                    <span className="unread-dot" aria-label="O'qilmagan xabar" />
+                  )}
                 </button>
               ))}
             </div>

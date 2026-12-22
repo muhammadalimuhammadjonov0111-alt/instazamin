@@ -433,3 +433,20 @@
 
 .cc-online-dot { width: 8px; height: 8px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 8px rgba(46,204,113,.9); animation: dot-pulse 2s ease-in-out infinite; flex-shrink: 0; }
 .cc-user span { color: #34d399; }
+
+.cc-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+.cc-who:hover { background: var(--card-2); }
