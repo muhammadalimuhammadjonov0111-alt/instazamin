@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Menu, MessageCircle } from 'lucide-react';
 import { useRealtime } from '../context/RealtimeContext';
+import { useCloudUnread } from '../lib/useCloudUnread';
 import { MoreMenu } from './MoreMenu';
 import '../styles/mobile-header.css';
 
 /** Telefon uchun yuqori header: logo + bildirishnoma, xabar va menyu. */
 export function MobileHeader() {
   const { unread, notifUnread } = useRealtime();
+  const cloudUnread = useCloudUnread();
+  const totalUnread = unread + cloudUnread;
   const [moreOpen, setMoreOpen] = useState(false);
 
   return (
@@ -22,7 +25,7 @@ export function MobileHeader() {
         </Link>
         <Link to="/direct" className="mh-btn" aria-label="Xabarlar">
           <MessageCircle />
-          {unread > 0 && <span className="mh-badge">{unread > 9 ? '9+' : unread}</span>}
+          {totalUnread > 0 && <span className="mh-badge">{totalUnread > 9 ? '9+' : totalUnread}</span>}
         </Link>
         <button
           type="button"

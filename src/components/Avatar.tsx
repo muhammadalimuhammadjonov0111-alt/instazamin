@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import '../styles/avatar.css';
 import type { User } from '../types';
 
@@ -18,10 +19,21 @@ function hueFor(username: string): number {
 /** Foydalanuvchi avatari. Rasm bo'lmasa, ismning birinchi harfi bilan rangli doira. */
 export function Avatar({ user, size = 'sm', online = false }: AvatarProps) {
   const cls = `avatar avatar-${size}`;
+  const [failed, setFailed] = useState(false);
+
+  // Avatar manzili o'zgarsa, qaytadan urinib ko'ramiz.
+  useEffect(() => setFailed(false), [user.avatar]);
+
   return (
     <span className={`avatar-wrap${user.is_premium ? ' premium' : ''}`}>
-      {user.avatar ? (
-        <img className={cls} src={user.avatar} alt={user.username} draggable={false} />
+      {user.avatar && !failed ? (
+        <img
+          className={cls}
+          src={user.avatar}
+          alt={user.username}
+          draggable={false}
+          onError={() => setFailed(true)}
+        />
       ) : (
         <span
           className={`${cls} avatar-letter`}

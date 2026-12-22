@@ -107,6 +107,12 @@ const uz: Dict = {
   'stories.yours': 'Storyingiz',
   'stories.live': 'JONLI',
   'stories.audio': 'Audio xona',
+  'notes.write': 'Eslatma yozish',
+  'cloud.users': 'Bulutdagi foydalanuvchilar',
+  'chat.placeholder': 'Xabar yozing...',
+  'search.placeholder': 'Qidirish...',
+  'status.online': 'Faol (Online)',
+  'status.offline': 'Oflayn',
 };
 
 const kz: Dict = {
@@ -198,6 +204,12 @@ const kz: Dict = {
   'stories.yours': 'Сіздің әңгімеңіз',
   'stories.live': 'ТІКЕЛЕЙ',
   'stories.audio': 'Аудио бөлме',
+  'notes.write': 'Ескертпе жазу',
+  'cloud.users': 'Бұлттағы пайдаланушылар',
+  'chat.placeholder': 'Хабар жазыңыз...',
+  'search.placeholder': 'Іздеу...',
+  'status.online': 'Белсенді (Online)',
+  'status.offline': 'Офлайн',
 };
 
 const ru: Dict = {
@@ -289,6 +301,12 @@ const ru: Dict = {
   'stories.yours': 'Ваша история',
   'stories.live': 'В ЭФИРЕ',
   'stories.audio': 'Аудиокомната',
+  'notes.write': 'Написать заметку',
+  'cloud.users': 'Пользователи в облаке',
+  'chat.placeholder': 'Напишите сообщение...',
+  'search.placeholder': 'Поиск...',
+  'status.online': 'Активен (Online)',
+  'status.offline': 'Офлайн',
 };
 
 const en: Dict = {
@@ -380,6 +398,12 @@ const en: Dict = {
   'stories.yours': 'Your story',
   'stories.live': 'LIVE',
   'stories.audio': 'Audio room',
+  'notes.write': 'Write a note',
+  'cloud.users': 'Users in the cloud',
+  'chat.placeholder': 'Write a message...',
+  'search.placeholder': 'Search...',
+  'status.online': 'Active (Online)',
+  'status.offline': 'Offline',
 };
 
 export const translations: Record<Lang, Dict> = { uz, kz, ru, en };

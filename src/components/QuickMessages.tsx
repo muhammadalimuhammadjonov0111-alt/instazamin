@@ -5,6 +5,7 @@ import { sendCloudMessage, subscribeCloudMessages } from '../lib/cloud';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useToast } from '../context/ToastContext';
+import { useLang } from '../lib/useLanguage';
 import type { Conversation, Message } from '../types';
 import { Avatar } from './Avatar';
 import { StickerView } from './Stickers';
@@ -15,6 +16,7 @@ export function QuickMessages() {
   const { user } = useAuth();
   const { unread, lastEvent } = useRealtime();
   const { showToast } = useToast();
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -172,7 +174,7 @@ export function QuickMessages() {
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Xabar yozing..."
+              placeholder={t('chat.placeholder')}
               maxLength={2000}
               aria-label="Xabar"
             />

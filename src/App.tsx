@@ -16,6 +16,7 @@ import { Confetti } from './components/Confetti';
 import { MillionaireWatcher } from './components/MillionGoal';
 import { DailyBonus } from './components/DailyBonus';
 import { CoinGrants } from './components/CoinGrants';
+import { CloudNotifications } from './components/CloudNotifications';
 import { PressBounce } from './components/PressBounce';
 import { AmbientOrbs } from './components/AmbientOrbs';
 import { Starfield } from './components/Starfield';
@@ -131,6 +132,7 @@ export default function App() {
               <MillionaireWatcher />
               <DailyBonus />
               <CoinGrants />
+              <CloudNotifications />
               <PressBounce />
               <Routes>
                 <Route path="/auth" element={<Auth />} />

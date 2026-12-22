@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useToast } from '../context/ToastContext';
 import { useMarket } from '../lib/useMarket';
+import { useLang } from '../lib/useLanguage';
 import { sendCloudMessage, subscribeCloudMessages } from '../lib/cloud';
 import { compressImage } from '../lib/media';
 import type { Conversation, Message, Post } from '../types';
@@ -40,6 +41,7 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
   const { lastEvent, refreshUnread } = useRealtime();
   const { showToast } = useToast();
   const { theme: chatTheme } = useMarket();
+  const { t } = useLang();
 
   const load = useCallback(async () => {
     const data = await api<{ conversation: Conversation; messages: Message[] }>(
@@ -286,7 +288,7 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
                   </span>
                 ) : (
                   <span className={`chat-status${conversation.online ? ' online' : ' muted'}`}>
-                    {conversation.online ? 'Faol (Online)' : 'Oflayn'}
+                    {conversation.online ? t('status.online') : t('status.offline')}
                   </span>
                 )}
               </div>
@@ -399,7 +401,7 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Xabar yozing..."
+            placeholder={t('chat.placeholder')}
             autoComplete="off"
             maxLength={2000}
           />

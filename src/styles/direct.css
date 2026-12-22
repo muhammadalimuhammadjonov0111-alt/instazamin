@@ -212,3 +212,39 @@
 .cloud-users-title svg { width: 11px; height: 11px; color: #38bdf8; }
 .cloud-tag { color: #38bdf8; display: flex; flex-shrink: 0; }
 .cloud-tag svg { width: 14px; height: 14px; }
+
+/* qidiruv qatori tepada qotib turadi */
+.direct-search {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-soft);
+}
+
+/* ============ to'liq ekran qulfi ============ */
+body.direct-open { overflow: hidden; height: 100dvh; }
+body.direct-open .app-main { min-height: 0; height: 100dvh; padding: 0; }
+
+.direct-layout.direct-layout {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+.direct-list { overflow: hidden; min-height: 0; }
+.direct-head,
+.notes-row,
+.direct-search { flex-shrink: 0; }
+.conv-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 90px;
+  overscroll-behavior: contain;
+}
+.direct-chat { min-height: 0; overflow: hidden; }
+
+/* lokal chat oynasi ham xuddi shunday */
+.direct-chat .chat { height: 100%; max-height: 100%; min-height: 0; }
+.direct-chat .chat-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.direct-chat .chat-head,
+.direct-chat .chat-form { flex-shrink: 0; }

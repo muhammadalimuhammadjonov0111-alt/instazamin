@@ -41,10 +41,32 @@ export async function upsertProfile(profile: CloudProfile): Promise<void> {
   await supabase.from('profiles').upsert(profile, { onConflict: 'username' });
 }
 
+export async function fetchCloudProfile(username: string): Promise<CloudProfile | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.from('profiles').select('*').eq('username', username).maybeSingle();
+  return (data as CloudProfile) || null;
+}
+
+export async function fetchCloudPostsByUsername(username: string): Promise<CloudPost[]> {
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('posts')
+    .select('*')
+    .eq('username', username)
+    .order('created_at', { ascending: false })
+    .limit(60);
+  return (data as CloudPost[]) || [];
+}
+
 export async function fetchProfiles(): Promise<CloudProfile[]> {
   if (!supabase) return [];
   const { data } = await supabase.from('profiles').select('*').order('username').limit(200);
   return (data as CloudProfile[]) || [];
+}
+
+/** Unikal kanal nomi - bir xil kanalga qayta .on() qo'shilmasin. */
+function uniqueChannel(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 /* ---------------- posts ---------------- */
@@ -88,7 +110,7 @@ export async function fetchCloudPosts(): Promise<CloudPost[]> {
 export function subscribeCloudPosts(onNew: (post: CloudPost) => void): () => void {
   if (!supabase) return () => {};
   const channel = supabase
-    .channel('cloud-posts')
+    .channel(uniqueChannel('cloud-posts'))
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (payload) => {
       onNew(payload.new as CloudPost);
     })
@@ -140,7 +162,7 @@ export function subscribeCloudMessages(
 ): () => void {
   if (!supabase) return () => {};
   const channel = supabase
-    .channel(`cloud-messages-${username}`)
+    .channel(uniqueChannel(`cloud-messages-${username}`))
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_username=eq.${username}` },

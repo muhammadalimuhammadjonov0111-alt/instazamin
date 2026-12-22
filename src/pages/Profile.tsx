@@ -21,11 +21,41 @@ import { ProfileDashboard } from '../components/ProfileDashboard';
 import { useFrames } from '../lib/useFrames';
 import { useSpotlight } from '../lib/useSpotlight';
 import { useLang } from '../lib/useLanguage';
+import { fetchCloudPostsByUsername, fetchCloudProfile, type CloudPost } from '../lib/cloud';
 import '../styles/spotlight.css';
 import { QRModal } from '../components/QRModal';
 import { ShareLinkModal } from '../components/ShareLinkModal';
 import { Crown, Heart, Link2, Lock, MessageCircle, Play, QrCode, Send, Share2, Trophy } from 'lucide-react';
 import '../styles/profile.css';
+
+/** Supabase postini ilova Post tipiga aylantiradi. */
+function hashId(value: string): number {
+  let h = 0;
+  for (const ch of value) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return -(h % 1000000000) - 1;
+}
+function mapCloudToPost(c: CloudPost): Post {
+  return {
+    id: hashId(c.id),
+    kind: c.media_type === 'video' ? 'reel' : 'post',
+    caption: c.caption || '',
+    location: '',
+    created_at: c.created_at,
+    archived: false,
+    user_id: -1,
+    username: c.username,
+    name: '',
+    avatar: '',
+    likes: c.likes_count ?? 0,
+    comments: 0,
+    liked: false,
+    saved: false,
+    media: c.media_url
+      ? [{ url: c.media_url, type: c.media_type === 'video' ? 'video' : 'image' }]
+      : [],
+    recentComments: [],
+  };
+}
 
 /** Profil sahifasi: ma'lumotlar, highlights, tablar, postlar grid'i. */
 export default function Profile() {
@@ -52,19 +82,57 @@ export default function Profile() {
 
   const load = useCallback(async () => {
     if (!target) return;
-    const data = await api<ProfileData>(`/users/${encodeURIComponent(target)}`);
-    setProfile(data);
-    const activeTab: ProfileTab = !data.isMe && tab === 'saved' ? 'posts' : tab;
-    if (activeTab !== tab) setTab(activeTab);
-    const [postsData, highlightsData] = await Promise.all([
-      api<{ posts: Post[] }>(`/users/${encodeURIComponent(target)}/posts?tab=${activeTab}`),
-      api<{ highlights: Highlight[] }>(`/users/${encodeURIComponent(target)}/highlights`).catch(() => ({
-        highlights: [],
-      })),
-    ]);
-    setPosts(postsData.posts);
-    setHighlights(highlightsData.highlights);
-  }, [target, tab]);
+    try {
+      const data = await api<ProfileData>(`/users/${encodeURIComponent(target)}`);
+      setProfile(data);
+      const activeTab: ProfileTab = !data.isMe && tab === 'saved' ? 'posts' : tab;
+      if (activeTab !== tab) setTab(activeTab);
+      const [postsData, highlightsData] = await Promise.all([
+        api<{ posts: Post[] }>(`/users/${encodeURIComponent(target)}/posts?tab=${activeTab}`),
+        api<{ highlights: Highlight[] }>(`/users/${encodeURIComponent(target)}/highlights`).catch(() => ({
+          highlights: [],
+        })),
+      ]);
+      setPosts(postsData.posts);
+      setHighlights(highlightsData.highlights);
+    } catch {
+      // Lokal server yo'q (masalan Vercel) - Supabase va localStorage'dan yuklaymiz
+      try {
+        const cloud = await fetchCloudProfile(target);
+        const cloudPosts = await fetchCloudPostsByUsername(target);
+        const activeTab: ProfileTab = tab;
+        const list =
+          activeTab === 'reels'
+            ? cloudPosts.filter((c) => c.media_type === 'video')
+            : activeTab === 'saved'
+              ? []
+              : cloudPosts;
+        setProfile({
+          user: {
+            id: -1,
+            username: target,
+            name: cloud?.full_name || '',
+            bio: cloud?.bio || '',
+            avatar: cloud?.avatar_url || '',
+          },
+          stats: { posts: cloudPosts.length, followers: 0, following: 0 },
+          isFollowing: false,
+          isMe: target === me?.username,
+        });
+        setPosts(list.map(mapCloudToPost));
+        setHighlights([]);
+      } catch {
+        setProfile({
+          user: { id: -1, username: target, avatar: '', name: '', bio: '' },
+          stats: { posts: 0, followers: 0, following: 0 },
+          isFollowing: false,
+          isMe: target === me?.username,
+        });
+        setPosts([]);
+        setHighlights([]);
+      }
+    }
+  }, [target, tab, me?.username]);
 
   useEffect(() => {
     load().catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));

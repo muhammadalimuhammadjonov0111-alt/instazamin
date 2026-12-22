@@ -205,3 +205,12 @@ video {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* Telefon: sahifa yon tomonga qimirlamaydi */
+html,
+body,
+#root,
+.app {
+  max-width: 100vw;
+  overflow-x: hidden;
+}

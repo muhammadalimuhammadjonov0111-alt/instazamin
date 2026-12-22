@@ -9,6 +9,7 @@ import { MediaThumb } from '../components/MediaThumb';
 import { UserRow } from '../components/UserRow';
 import { matchesInterests } from '../lib/useInterests';
 import { fetchProfiles, type CloudProfile } from '../lib/cloud';
+import { useLang } from '../lib/useLanguage';
 import { Avatar } from '../components/Avatar';
 import '../styles/explore.css';
 
@@ -31,6 +32,7 @@ export default function Explore() {
   });
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { t } = useLang();
   const [cloudProfiles, setCloudProfiles] = useState<CloudProfile[]>([]);
 
   useEffect(() => {
@@ -109,11 +111,22 @@ export default function Explore() {
     <>
       <h2 className="page-title">Qidiruv</h2>
 
-      <button type="button" className="search-trigger" onClick={() => setDrawerOpen(true)}>
-        <Search />
-        <span>{query || 'Odamlarni qidiring...'}</span>
-        <kbd>Ctrl K</kbd>
-      </button>
+      <div className="explore-search-bar">
+        <div className="search-inline">
+          <Search />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('search.placeholder')}
+            aria-label={t('search.placeholder')}
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} aria-label="Tozalash">
+              <X />
+            </button>
+          )}
+        </div>
+      </div>
 
       {!query && recent.length > 0 && (
         <div className="recent-searches">

@@ -5,6 +5,9 @@ import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useToast } from '../context/ToastContext';
+import { useLang } from '../lib/useLanguage';
+import { usePresence } from '../lib/usePresence';
+import { resetCloudUnread } from '../lib/useCloudUnread';
 import type { Conversation, Note } from '../types';
 import { fetchProfiles, type CloudProfile } from '../lib/cloud';
 import { Avatar } from '../components/Avatar';
@@ -45,6 +48,8 @@ export default function Direct() {
   const { user } = useAuth();
   const { refreshUnread, lastEvent } = useRealtime();
   const { showToast } = useToast();
+  const { t } = useLang();
+  const onlineUsers = usePresence(user?.username);
 
   const load = useCallback(async () => {
     const [c, n] = await Promise.all([
@@ -59,6 +64,13 @@ export default function Direct() {
   useEffect(() => {
     load().catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
   }, [load, showToast]);
+
+  // Xabarlar bo'limiga kirilganda bildirishnoma soni tozalanadi.
+  useEffect(() => {
+    resetCloudUnread();
+    document.body.classList.add('direct-open');
+    return () => document.body.classList.remove('direct-open');
+  }, []);
 
   // Supabase profiles jadvalidagi barcha foydalanuvchilar + ?cloud= parametri.
   useEffect(() => {
@@ -136,7 +148,7 @@ export default function Direct() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Qidirish..."
+            placeholder={t('search.placeholder')}
             aria-label="Suhbatlarni qidirish"
           />
           {query && (
@@ -180,7 +192,7 @@ export default function Direct() {
           {filteredCloud.length > 0 && (
             <div className="cloud-users">
               <p className="cloud-users-title">
-                <Cloud /> Bulutdagi foydalanuvchilar
+                <Cloud /> {t('cloud.users')}
               </p>
               {filteredCloud.map((p) => (
                 <button
@@ -193,7 +205,11 @@ export default function Direct() {
                     setShowChatMobile(true);
                   }}
                 >
-                  <Avatar user={{ username: p.username, avatar: p.avatar_url || '' }} size="md" />
+                  <Avatar
+                    user={{ username: p.username, avatar: p.avatar_url || '' }}
+                    size="md"
+                    online={onlineUsers.includes(p.username)}
+                  />
                   <div className="conv-mid">
                     <b>{p.username}</b>
                     <span className="muted">{p.full_name || 'InstaZamin foydalanuvchisi'}</span>

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Coins, Flame, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useLang } from '../lib/useLanguage';
+import { useCloudUnread } from '../lib/useCloudUnread';
 import { useCoins } from '../lib/useCoins';
 import { getStreakDay } from '../lib/useDailyBonus';
 import { Avatar } from './Avatar';
@@ -45,6 +46,8 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { user } = useAuth();
   const { t } = useLang();
   const balance = useCoins();
+  const cloudUnread = useCloudUnread();
+  const totalUnread = unread + cloudUnread;
   const streak = getStreakDay();
   const [moreOpen, setMoreOpen] = useState(false);
   const [wheelOpen, setWheelOpen] = useState(false);
@@ -94,7 +97,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                   )}
                 </span>
                 <span className="nav-label">{t(labelKey)}</span>
-                {badge && unread > 0 && <span className="badge">{unread > 99 ? '99+' : unread}</span>}
+                {badge && totalUnread > 0 && <span className="badge">{totalUnread > 99 ? '99+' : totalUnread}</span>}
               </>
             )}
           </NavLink>

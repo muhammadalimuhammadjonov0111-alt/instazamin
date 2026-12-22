@@ -131,27 +131,38 @@ ${picked.join(' ')}`);
         showToast('Story joylandi', 'success');
       } else {
         const processed = await Promise.all(media.map((m) => processImage(m, filter, ratio)));
-        const data = await api<{ post: Post; pioneer?: boolean }>('/posts', {
-          method: 'POST',
-          body: {
-            media: processed,
+        try {
+          const data = await api<{ post: Post; pioneer?: boolean }>('/posts', {
+            method: 'POST',
+            body: {
+              media: processed,
+              caption,
+              location,
+              music,
+              capsule: capsule ? 30 : 0,
+              kind: tab === 'reel' ? 'reel' : 'post',
+            },
+          });
+          notifyPostCreated(data.post);
+          if (data.pioneer) {
+            localStorage.setItem('instazamin_pioneer', user?.username || '');
+            addCoins(100);
+            window.dispatchEvent(new CustomEvent('iz:confetti'));
+            showToast('Birinchi muallif! +100 ZaminCoin', 'success');
+          }
+        } catch {
+          // Lokal server yo'q (Vercel) - to'g'ridan-to'g'ri Supabase'ga joylaymiz
+          const cloudMedia = processed[0];
+          if (!cloudMedia) throw new Error('Media tayyor emas');
+          if (cloudMedia.length > 1200000)
+            throw new Error('Fayl juda katta - kichikroq rasm yoki video tanlang');
+          const cloud = await createCloudPost({
+            username: user?.username || 'anonim',
             caption,
-            location,
-            music,
-            capsule: capsule ? 30 : 0,
-            kind: tab === 'reel' ? 'reel' : 'post',
-          },
-        });
-        notifyPostCreated(data.post);
-        const cloudMedia = processed[0];
-        if (user && cloudMedia && cloudMedia.startsWith('data:image') && cloudMedia.length < 900000) {
-          createCloudPost({ username: user.username, caption, media_url: cloudMedia }).catch(() => {});
-        }
-        if (data.pioneer) {
-          localStorage.setItem('instazamin_pioneer', user?.username || '');
-          addCoins(100);
-          window.dispatchEvent(new CustomEvent('iz:confetti'));
-          showToast('Birinchi muallif! +100 ZaminCoin', 'success');
+            media_url: cloudMedia,
+          });
+          if (!cloud) throw new Error("Bulutga ulanish imkoni yo'q");
+          showToast('Post bulutga joylandi', 'success');
         }
         addCoins(isDoubleCoins() ? 20 : 10);
         refreshQuestCounters();
