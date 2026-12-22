@@ -21,7 +21,13 @@ const PROFILE_KEY = 'instazamin_profile';
 
 function readProfile(): User | null {
   try {
-    return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') as User | null;
+    // Keshda eski ma'lumot bo'lsa ham admin huquqi saqlanadi.
+    if (profile && profile.username?.toLowerCase() === 'admin') {
+      profile.is_admin = true;
+      profile.is_verified = true;
+    }
+    return profile;
   } catch {
     return null;
   }
@@ -44,12 +50,16 @@ function idFromUsername(username: string): number {
 
 /** Supabase profiles qatorini ilova User tipiga aylantiradi. */
 function profileToUser(profile: CloudProfile): User {
+  const isAdmin = profile.username.toLowerCase() === 'admin';
   return {
     id: idFromUsername(profile.username),
     username: profile.username,
     name: profile.full_name || '',
     bio: profile.bio || '',
     avatar: profile.avatar_url || '',
+    is_admin: isAdmin,
+    is_verified: isAdmin,
+    is_premium: isAdmin,
   };
 }
 

@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Lightbulb,
+  Cloud,
   Megaphone,
   MessageSquare,
   Search,
@@ -35,6 +36,7 @@ const navItems = [
   { to: '/admin/announcements', label: "E'lonlar", icon: Megaphone },
   { to: '/admin/sponsor', label: 'Rasmiy post', icon: Send },
   { to: '/admin/backup', label: 'Zaxira', icon: Database },
+  { to: '/admin/cloud', label: 'Bulut boshqaruvi', icon: Cloud },
 ];
 
 /** Admin panelning alohida tuzilmasi: o'z sidebar'i va global qidiruvi bilan. */

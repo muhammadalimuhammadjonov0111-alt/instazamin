@@ -333,3 +333,26 @@ export async function updateCloudPostLikedBy(id: string, likedBy: string[]): Pro
     .eq('id', id);
   if (error) console.error('Like yangilash xatosi:', error.message);
 }
+
+/* ---------------- admin amallari ---------------- */
+
+/** Admin: foydalanuvchiga tanga berish. */
+export async function grantCloudCoins(username: string, amount: number): Promise<boolean> {
+  if (!supabase || !amount) return false;
+  const { data } = await supabase.from('profiles').select('zamin_coins').eq('username', username).single();
+  const current = Number((data as { zamin_coins: number | null } | null)?.zamin_coins || 0);
+  const { error } = await supabase
+    .from('profiles')
+    .update({ zamin_coins: Math.max(0, current + amount) })
+    .eq('username', username);
+  if (error) console.error('Tanga berish xatosi:', error.message);
+  return !error;
+}
+
+/** Admin: postni o'chirish. */
+export async function deleteCloudPost(id: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.from('posts').delete().eq('id', id);
+  if (error) console.error("Post o'chirish xatosi:", error.message);
+  return !error;
+}

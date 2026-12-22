@@ -47,6 +47,7 @@ import AdminComments from './pages/admin/Comments';
 import AdminReports from './pages/admin/Reports';
 import AdminSupport from './pages/admin/Support';
 import AdminWishes from './pages/admin/Wishes';
+import AdminCloud from './pages/admin/CloudPanel';
 import AdminAnnouncements from './pages/admin/Announcements';
 import AdminSponsor from './pages/admin/Sponsor';
 import AdminBackup from './pages/admin/Backup';
@@ -159,6 +160,7 @@ export default function App() {
                   <Route path="reports" element={<AdminReports />} />
                   <Route path="support" element={<AdminSupport />} />
                   <Route path="wishes" element={<AdminWishes />} />
+                  <Route path="cloud" element={<AdminCloud />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
                   <Route path="sponsor" element={<AdminSponsor />} />
                   <Route path="backup" element={<AdminBackup />} />
