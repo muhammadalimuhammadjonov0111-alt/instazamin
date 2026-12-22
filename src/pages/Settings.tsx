@@ -14,6 +14,7 @@ import { WishButton } from '../components/WishTicket';
 import { MillionGoal } from '../components/MillionGoal';
 import { INTERESTS, useInterests } from '../lib/useInterests';
 import { InterestPicker } from '../components/InterestPicker';
+import { InstallApp } from '../components/InstallApp';
 import { StarfieldToggle } from '../components/StarfieldToggle';
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
@@ -209,7 +210,15 @@ export default function Settings() {
       </div>
 
       <div className="card settings-card">
-        <h3>Ko'rinish</h3>
+        <h3>Ilova</h3>
+        <p className="muted small">
+          InstaZamin&apos;ni telefoningizga o&apos;rnating - manzil qatorisiz ilovadek ishlaydi.
+        </p>
+        <InstallApp />
+      </div>
+
+      <div className="card settings-card">
+        <h3>{t('settings.appearance')}</h3>
         <div className="theme-toggle theme-toggle-4">
           {THEMES.map((t) => {
             const Icon = THEME_ICONS[t.key] ?? Sparkles;

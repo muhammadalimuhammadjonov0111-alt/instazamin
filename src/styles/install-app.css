@@ -1,0 +1,98 @@
+/* ============ PWA o'rnatish ============ */
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 11px;
+  border: 1px solid rgba(225, 48, 108, 0.4);
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.16), rgba(168, 85, 247, 0.1));
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  transition: transform 0.15s var(--spring), box-shadow 0.2s, border-color 0.2s;
+}
+.install-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 10px 28px -14px rgba(225, 48, 108, 0.7);
+  transform: translateY(-1px);
+}
+.install-btn:active { transform: scale(0.96); }
+.install-btn svg { width: 16px; height: 16px; }
+
+.install-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #34d399;
+  font-weight: 700;
+  font-size: 13px;
+}
+.install-done svg { width: 15px; height: 15px; }
+
+.install-guide { max-width: 400px; }
+.ig-head { display: flex; align-items: center; gap: 11px; }
+.ig-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(225, 48, 108, 0.18), rgba(168, 85, 247, 0.12));
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.ig-icon svg { width: 19px; height: 19px; }
+.ig-head h3 { font-size: 16px; }
+.ig-close {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ig-close:hover { background: var(--card-2); color: var(--text); }
+.ig-close svg { width: 17px; height: 17px; }
+
+.ig-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: step;
+}
+.ig-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.ig-steps li::before {
+  content: counter(step);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gradient);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ig-steps li svg { width: 15px; height: 15px; color: var(--accent); flex-shrink: 0; }
+.install-guide .btn-primary { align-self: flex-end; }
