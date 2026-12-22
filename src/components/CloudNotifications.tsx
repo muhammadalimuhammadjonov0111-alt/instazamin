@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { subscribeCloudMessages } from '../lib/cloud';
-import { bumpCloudUnread } from '../lib/useCloudUnread';
+import { parseCloudNotification, subscribeCloudMessages, subscribeCloudNotifications } from '../lib/cloud';
+import { bumpCloudNotifUnread, bumpCloudUnread } from '../lib/useCloudUnread';
 
 /** Mayin ikki tonli xabar ovozi (Web Audio). */
 function playPing() {
@@ -57,6 +57,17 @@ export function CloudNotifications() {
       showToast(`${m.sender_username}: ${preview}`, 'success');
       playPing();
       bumpCloudUnread();
+    });
+  }, [user, showToast]);
+
+  // Like / izoh / obuna bildirishnomalari (bulutdan)
+  useEffect(() => {
+    if (!user) return;
+    return subscribeCloudNotifications(user.username, (m) => {
+      const notif = parseCloudNotification(m);
+      if (!notif) return;
+      bumpCloudNotifUnread();
+      showToast(notif.text, 'success');
     });
   }, [user, showToast]);
 

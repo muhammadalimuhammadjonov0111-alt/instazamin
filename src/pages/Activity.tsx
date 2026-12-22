@@ -6,6 +6,14 @@ import { useToast } from '../context/ToastContext';
 import { timeAgo } from '../lib/format';
 import type { Notification } from '../types';
 import { Avatar } from '../components/Avatar';
+import { useAuth } from '../context/AuthContext';
+import {
+  fetchCloudNotifications,
+  parseCloudNotification,
+  subscribeCloudNotifications,
+  type CloudNotification,
+} from '../lib/cloud';
+import { resetCloudNotifUnread } from '../lib/useCloudUnread';
 import '../styles/activity.css';
 
 /** Server vaqti (UTC, "YYYY-MM-DD HH:MM:SS") -> millisekund. */
@@ -26,6 +34,29 @@ function kindIcon(type: string) {
 export default function Activity() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const [cloud, setCloud] = useState<CloudNotification[]>([]);
+
+  // Bulutdagi bildirishnomalar (like / izoh / obuna) real vaqtda
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    fetchCloudNotifications(user.username)
+      .then((list) => {
+        if (!alive) return;
+        setCloud(list.map(parseCloudNotification).filter((n): n is CloudNotification => !!n));
+      })
+      .catch(() => {});
+    const unsubscribe = subscribeCloudNotifications(user.username, (m) => {
+      const notif = parseCloudNotification(m);
+      if (notif) setCloud((cs) => [notif, ...cs]);
+    });
+    resetCloudNotifUnread();
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, [user]);
   const { refreshNotifUnread } = useRealtime();
 
   useEffect(() => {
@@ -36,7 +67,7 @@ export default function Activity() {
           .then(() => refreshNotifUnread())
           .catch(() => {});
       })
-      .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
+      .catch(() => {});
   }, [showToast, refreshNotifUnread]);
 
   const groups = useMemo(() => {
@@ -69,6 +100,28 @@ export default function Activity() {
         <h2 className="page-title">Bildirishnomalar</h2>
         {unread > 0 && <span className="badge activity-badge">{unread} yangi</span>}
       </div>
+
+      {cloud.length > 0 && (
+        <section className="activity-group">
+          <h3 className="activity-group-title">Bulut</h3>
+          <div className="card activity-list">
+            {cloud.map((n) => (
+              <div className="activity-item" key={`cloud-${n.id}`}>
+                <div className="activity-avatar">
+                  <span className="cloud-avatar">{n.from.charAt(0).toUpperCase()}</span>
+                  <span className="activity-kind kind-like">
+                    <Heart />
+                  </span>
+                </div>
+                <div className="activity-text">
+                  <span>{n.text}</span>
+                  <span className="time muted">{timeAgo(n.created_at)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {groups.map((group) => (
         <section className="activity-group" key={group.title}>

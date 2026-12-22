@@ -31,3 +31,31 @@ export function useCloudUnread(): number {
   }, []);
   return count;
 }
+
+const NKEY = 'instazamin_cloud_notif_unread';
+const NEVENT = 'iz:cloud-notif';
+
+export function getCloudNotifUnread(): number {
+  return Number(localStorage.getItem(NKEY) || 0);
+}
+export function bumpCloudNotifUnread(): void {
+  localStorage.setItem(NKEY, String(getCloudNotifUnread() + 1));
+  window.dispatchEvent(new Event(NEVENT));
+}
+export function resetCloudNotifUnread(): void {
+  localStorage.removeItem(NKEY);
+  window.dispatchEvent(new Event(NEVENT));
+}
+export function useCloudNotifUnread(): number {
+  const [count, setCount] = useState(getCloudNotifUnread);
+  useEffect(() => {
+    const sync = () => setCount(getCloudNotifUnread());
+    window.addEventListener(NEVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(NEVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+  return count;
+}

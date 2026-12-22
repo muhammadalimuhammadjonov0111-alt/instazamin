@@ -246,3 +246,58 @@ export async function fetchCloudStats(): Promise<{ posts: number; reels: number 
   ]);
   return { posts: all.count || 0, reels: videos.count || 0 };
 }
+
+/* ---------------- bildirishnomalar ---------------- */
+
+export interface CloudNotification {
+  id: number;
+  from: string;
+  type: string;
+  text: string;
+  created_at: string;
+}
+
+/** Boshqa foydalanuvchiga bildirishnoma yuboradi (receiver = "notif:<username>"). */
+export async function sendCloudNotification(to: string, from: string, type: string, text: string): Promise<void> {
+  if (!supabase || !to || !from || to === from) return;
+  await supabase.from('messages').insert({
+    sender_username: from,
+    receiver_username: `notif:${to}`,
+    text: JSON.stringify({ type, text, from }),
+  });
+}
+
+export function parseCloudNotification(m: CloudMessage): CloudNotification | null {
+  try {
+    const d = JSON.parse(m.text);
+    return { id: m.id, from: m.sender_username, type: d.type || 'info', text: d.text || '', created_at: m.created_at };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchCloudNotifications(username: string): Promise<CloudMessage[]> {
+  if (!supabase) return [];
+  const { data } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('receiver_username', `notif:${username}`)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  return (data as CloudMessage[]) || [];
+}
+
+export function subscribeCloudNotifications(username: string, onNew: (m: CloudMessage) => void): () => void {
+  if (!supabase) return () => {};
+  const channel = supabase
+    .channel(uniqueChannel(`cloud-notifs-${username}`))
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_username=eq.notif:${username}` },
+      (payload) => onNew(payload.new as CloudMessage)
+    )
+    .subscribe();
+  return () => {
+    supabase?.removeChannel(channel);
+  };
+}

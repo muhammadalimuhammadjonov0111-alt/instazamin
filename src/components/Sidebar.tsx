@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Coins, Flame, Sparkles } from 'lucide-react'
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useLang } from '../lib/useLanguage';
-import { useCloudUnread } from '../lib/useCloudUnread';
+import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
 import { useCoins } from '../lib/useCoins';
 import { getStreakDay } from '../lib/useDailyBonus';
 import { Avatar } from './Avatar';
@@ -47,6 +47,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { t } = useLang();
   const balance = useCoins();
   const cloudUnread = useCloudUnread();
+  const cloudNotifUnread = useCloudNotifUnread();
   const totalUnread = unread + cloudUnread;
   const streak = getStreakDay();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -93,7 +94,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                     Icon && <Icon className={`nav-icon nav-icon-${anim}`} active={isActive} />
                   )}
                   {to === '/activity' && (
-                    <span className={`nav-live-dot${notifUnread > 0 ? ' hot' : ''}`} />
+                    <span className={`nav-live-dot${notifUnread > 0 || cloudNotifUnread > 0 ? ' hot' : ''}`} />
                   )}
                 </span>
                 <span className="nav-label">{t(labelKey)}</span>

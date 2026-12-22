@@ -6,6 +6,7 @@ import {
   addCloudComment,
   fetchCloudComments,
   subscribeCloudComments,
+  sendCloudNotification,
   updateCloudPostLikes,
   type CloudMessage,
   type CloudPost,
@@ -73,6 +74,9 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     if (next) addCoins(1);
     else removeCoins(1);
     await updateCloudPostLikes(post.id, next ? 1 : -1).catch(() => {});
+    if (next && user) {
+      await sendCloudNotification(post.username, user.username, 'like', `${user.username} postingizni yoqtirdi`).catch(() => {});
+    }
   };
 
   const submit = async (e: FormEvent) => {
@@ -89,6 +93,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     };
     setComments((cs) => [...cs, optimistic]);
     await addCloudComment(post.id, user.username, value).catch(() => {});
+    await sendCloudNotification(post.username, user.username, 'comment', `${user.username} izoh qoldirdi: ${value}`).catch(() => {});
   };
 
   return (

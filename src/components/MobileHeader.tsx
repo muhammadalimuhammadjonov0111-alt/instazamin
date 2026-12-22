@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Menu, MessageCircle } from 'lucide-react';
 import { useRealtime } from '../context/RealtimeContext';
-import { useCloudUnread } from '../lib/useCloudUnread';
+import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
 import { MoreMenu } from './MoreMenu';
 import '../styles/mobile-header.css';
 
@@ -10,6 +10,7 @@ import '../styles/mobile-header.css';
 export function MobileHeader() {
   const { unread, notifUnread } = useRealtime();
   const cloudUnread = useCloudUnread();
+  const cloudNotifUnread = useCloudNotifUnread();
   const totalUnread = unread + cloudUnread;
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -21,7 +22,7 @@ export function MobileHeader() {
       <div className="mobile-actions">
         <Link to="/activity" className="mh-btn" aria-label="Bildirishnomalar">
           <Heart />
-          {notifUnread > 0 && <span className="heartbeat-dot" />}
+          {(notifUnread > 0 || cloudNotifUnread > 0) && <span className="heartbeat-dot" />}
         </Link>
         <Link to="/direct" className="mh-btn" aria-label="Xabarlar">
           <MessageCircle />
