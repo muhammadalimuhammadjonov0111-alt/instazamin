@@ -27,6 +27,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLang } from '../lib/useLanguage';
+import { usePresence } from '../lib/usePresence';
 import {
   fetchCloudMessages,
   fetchProfiles,
@@ -140,6 +141,8 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
   const timerRef = useRef<number | null>(null);
   const secondsRef = useRef(0);
   const me = user?.username || '';
+  const onlineUsers = usePresence(me);
+  const partnerOnline = onlineUsers.includes(partner.username);
 
   // Mobil ekranda chat ochilganda pastki menyuni yashirib turamiz.
   useEffect(() => {
@@ -373,8 +376,9 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
         <Avatar user={{ username: partner.username, avatar: partner.avatar_url || '' }} size="sm" />
         <div className="cc-user">
           <b>{partner.full_name || partner.username}</b>
-          <span>@{partner.username}</span>
+          <span>{partnerOnline ? 'Online' : '@' + partner.username}</span>
         </div>
+        {partnerOnline && <span className="cc-online-dot" aria-label="Online" />}
         <span className="cc-cloud">
           <Cloud /> Bulut
         </span>

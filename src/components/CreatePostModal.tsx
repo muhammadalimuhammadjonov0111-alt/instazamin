@@ -144,6 +144,13 @@ ${picked.join(' ')}`);
             },
           });
           notifyPostCreated(data.post);
+          // Boshqa akkauntlarda ham ko'rinsin - bulutga nusxa
+          compressToLimit(processed[0])
+            .then(async (compressed) => {
+              const url = (await uploadMedia(compressed, 'posts')) ?? compressed;
+              await createCloudPost({ username: user?.username || 'anonim', caption, media_url: url });
+            })
+            .catch(() => {});
           if (data.pioneer) {
             localStorage.setItem('instazamin_pioneer', user?.username || '');
             addCoins(100);

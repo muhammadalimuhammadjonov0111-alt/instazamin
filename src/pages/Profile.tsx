@@ -64,7 +64,16 @@ export default function Profile() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [profile, setProfile] = useState<ProfileData | null>(() =>
+    me
+      ? {
+          user: me,
+          stats: { posts: 0, followers: 0, following: 0 },
+          isFollowing: false,
+          isMe: !username || username === me.username,
+        }
+      : null
+  );
   const [tab, setTab] = useState<ProfileTab>(() => (searchParams.get('tab') === 'saved' ? 'saved' : 'posts'));
   const [posts, setPosts] = useState<Post[]>([]);
   const [highlights, setHighlights] = useState<Highlight[]>([]);

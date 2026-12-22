@@ -69,8 +69,19 @@ export default function Direct() {
   useEffect(() => {
     resetCloudUnread();
     document.body.classList.add('direct-open');
+    // Barcha suhbatlarni o'qilgan deb belgilaymiz - "Xabarlar 12" badge yo'qoladi.
+    api<{ conversations: Conversation[] }>('/conversations')
+      .then(async (d) => {
+        await Promise.all(
+          d.conversations.map((c) =>
+            api(`/conversations/${c.id}/read`, { method: 'POST' }).catch(() => {})
+          )
+        );
+        refreshUnread();
+      })
+      .catch(() => {});
     return () => document.body.classList.remove('direct-open');
-  }, []);
+  }, [refreshUnread]);
 
   // Supabase profiles jadvalidagi barcha foydalanuvchilar + ?cloud= parametri.
   useEffect(() => {
