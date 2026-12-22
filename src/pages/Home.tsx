@@ -29,15 +29,21 @@ export default function Home() {
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
-    const [feed, stories] = await Promise.all([
-      api<{ posts: Post[] }>('/feed'),
-      api<{ groups: StoryGroup[] }>('/stories'),
-    ]);
-    setPosts(feed.posts);
-    setGroups(stories.groups);
+    // Supabase postlari lokal serverdan mustaqil yuklanadi.
     fetchCloudPosts()
       .then(setCloudPosts)
       .catch(() => {});
+    try {
+      const [feed, stories] = await Promise.all([
+        api<{ posts: Post[] }>('/feed'),
+        api<{ groups: StoryGroup[] }>('/stories'),
+      ]);
+      setPosts(feed.posts);
+      setGroups(stories.groups);
+    } catch {
+      // Lokal server yo'q (masalan Vercel) - bulutli postlar yetarli.
+      setPosts([]);
+    }
   }, []);
 
   useEffect(() => {

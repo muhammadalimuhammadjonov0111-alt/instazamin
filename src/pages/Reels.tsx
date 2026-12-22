@@ -11,6 +11,8 @@ import { CommentsSection } from '../components/CommentsSection';
 import { Modal } from '../components/Modal';
 import { ShareModal } from '../components/ShareModal';
 import { WatchParty } from '../components/WatchParty';
+import { CloudReelCard } from '../components/CloudReelCard';
+import { fetchCloudPosts, type CloudPost } from '../lib/cloud';
 import { LiveCounters } from '../components/LiveCounters';
 import { getViewedIds, markViewed } from '../lib/useViewed';
 import { matchesInterests } from '../lib/useInterests';
@@ -30,6 +32,14 @@ export default function Reels() {
   const [following, setFollowing] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState<Record<number, boolean>>({});
   const [viewedIds, setViewedIds] = useState<Set<string | number>>(() => new Set(getViewedIds()));
+  const [cloudReels, setCloudReels] = useState<CloudPost[]>([]);
+
+  // Supabase'dagi video postlar ham Reels'da ko'rinadi.
+  useEffect(() => {
+    fetchCloudPosts()
+      .then((list) => setCloudReels(list.filter((c) => c.media_type === 'video')))
+      .catch(() => {});
+  }, []);
   const [burst, setBurst] = useState<Record<number, number>>({});
   const { showToast } = useToast();
   const feedRef = useRef<HTMLDivElement>(null);
@@ -103,7 +113,7 @@ export default function Reels() {
 
         <div className="reels-feed" ref={feedRef}>
           {loading && <SkeletonReel />}
-          {!loading && posts.length === 0 && (
+          {!loading && posts.length === 0 && cloudReels.length === 0 && (
             <div className="home-empty card">
               <h3>Hali Reels joylanmagan</h3>
               <p className="muted">Birinchi bo'lib video yoki rasm joylang!</p>
@@ -112,6 +122,9 @@ export default function Reels() {
               </Link>
             </div>
           )}
+          {cloudReels.map((c) => (
+            <CloudReelCard key={c.id} post={c} />
+          ))}
           {[...posts]
             .sort(
               (a, b) =>

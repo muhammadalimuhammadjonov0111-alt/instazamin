@@ -18,8 +18,11 @@ import '../styles/cloud-post.css';
 /** Supabase bulutidan kelgan post (boshqa shahardagi foydalanuvchi). */
 export function CloudPostCard({ post }: { post: CloudPost }) {
   const { user } = useAuth();
-  const media = post.media_url || '';
-  const isVideo = /^data:video/.test(media) || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(media);
+  const media = post.media_url || post.image || post.video_url || '';
+  const isVideo =
+    (post.media_type || post.type) === 'video' ||
+    /^data:video/.test(media) ||
+    /\.(mp4|webm|mov|ogg)(\?|$)/i.test(media);
 
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(post.likes_count ?? 0);

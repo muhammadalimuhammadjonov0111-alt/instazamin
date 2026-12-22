@@ -21,6 +21,9 @@ export interface CloudPost {
   caption: string | null;
   media_url: string | null;
   media_type?: string | null;
+  image?: string | null;
+  video_url?: string | null;
+  type?: string | null;
   likes_count?: number | null;
   created_at: string;
   user_id?: string | null;
@@ -88,9 +91,13 @@ export async function createCloudPost(post: {
   media_url: string;
 }): Promise<CloudPost | null> {
   if (!supabase) return null;
+  const mediaType =
+    /^data:video/.test(post.media_url) || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(post.media_url)
+      ? 'video'
+      : 'image';
   const { data } = await supabase
     .from('posts')
-    .insert({ ...post, user_id: cloudUserId(post.username) })
+    .insert({ ...post, media_type: mediaType, user_id: cloudUserId(post.username) })
     .select()
     .single();
   return (data as CloudPost) || null;
