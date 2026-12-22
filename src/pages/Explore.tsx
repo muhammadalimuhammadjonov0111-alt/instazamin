@@ -67,22 +67,10 @@ export default function Explore() {
     return () => window.removeEventListener('keydown', onKey);
   }, [drawerOpen]);
 
+  // Qidiruv faqat Supabase profiles jadvalidan (bulut bo'limida ko'rsatiladi).
   useEffect(() => {
-    const q = query.trim();
-    if (!q) {
-      setResults(null);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      try {
-        const data = await api<{ users: User[] }>(`/search?q=${encodeURIComponent(q)}`);
-        setResults(data.users);
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Xatolik');
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query, showToast]);
+    setResults(null);
+  }, [query]);
 
   const saveRecent = (q: string) => {
     if (!q) return;

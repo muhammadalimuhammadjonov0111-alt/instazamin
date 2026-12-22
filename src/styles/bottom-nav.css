@@ -93,3 +93,20 @@
     height: calc(100dvh - 88px);
   }
 }
+
+/* markaziy "+" boshqa ikonkalar bilan bir xil o'lchamda */
+.bottom-nav .icon-create,
+.bottom-nav .icon-create:hover,
+.bottom-nav .icon-create:active,
+.bottom-nav .icon-create.active {
+  width: 46px;
+  height: 46px;
+  margin-top: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+  transform: none;
+}
+.bottom-nav .icon-create svg { width: 24px; height: 24px; stroke-width: 2; }
+.bottom-nav .icon-create:hover svg { transform: rotate(90deg) scale(1.1); }

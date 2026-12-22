@@ -19,11 +19,11 @@ import { useToast } from '../context/ToastContext';
 import { useUI } from '../context/UIContext';
 import { useAuth } from '../context/AuthContext';
 import { MUSIC_TRACKS, POST_FILTERS } from '../data/mockData';
-import { processImage, type AspectRatio } from '../lib/media';
+import { compressToLimit, processImage, type AspectRatio } from '../lib/media';
 import { addCoins } from '../lib/useCoins';
 import { refreshQuestCounters } from '../lib/useQuests';
 import { isDoubleCoins } from '../lib/useMarket';
-import { createCloudPost } from '../lib/cloud';
+import { createCloudPost, uploadMedia } from '../lib/cloud';
 import type { Post } from '../types';
 import { CreateUploader } from './CreateUploader';
 import { DrawCanvas } from './DrawCanvas';
@@ -152,10 +152,10 @@ ${picked.join(' ')}`);
           }
         } catch {
           // Lokal server yo'q (Vercel) - to'g'ridan-to'g'ri Supabase'ga joylaymiz
-          const cloudMedia = processed[0];
+          let cloudMedia = processed[0];
           if (!cloudMedia) throw new Error('Media tayyor emas');
-          if (cloudMedia.length > 1200000)
-            throw new Error('Fayl juda katta - kichikroq rasm yoki video tanlang');
+          // Avval Storage'ga, bo'lmasa siqilgan dataURL
+          cloudMedia = (await uploadMedia(cloudMedia, 'posts')) ?? (await compressToLimit(cloudMedia));
           const cloud = await createCloudPost({
             username: user?.username || 'anonim',
             caption,

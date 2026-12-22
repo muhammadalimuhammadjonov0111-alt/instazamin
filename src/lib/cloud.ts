@@ -173,3 +173,21 @@ export function subscribeCloudMessages(
     supabase?.removeChannel(channel);
   };
 }
+
+/** Media'ni Supabase Storage'ga yuklaydi (media bucket bo'lsa); aks holda null. */
+export async function uploadMedia(dataUrl: string, folder = 'posts'): Promise<string | null> {
+  if (!supabase) return null;
+  try {
+    const match = /^data:([^;]+);base64,(.+)$/.exec(dataUrl);
+    if (!match) return null;
+    const mime = match[1];
+    const ext = (mime.split('/')[1] || 'bin').replace('jpeg', 'jpg').split('+')[0];
+    const bytes = Uint8Array.from(atob(match[2]), (ch) => ch.charCodeAt(0));
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage.from('media').upload(path, bytes, { contentType: mime });
+    if (error) return null;
+    return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
+  } catch {
+    return null;
+  }
+}
