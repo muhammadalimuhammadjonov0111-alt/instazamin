@@ -7,18 +7,20 @@ interface Props {
 }
 interface State {
   error: Error | null;
+  stack: string;
 }
 
 /** Kutilmagan xatolik bo'lsa bo'sh ekran o'rniga tushunarli xabar ko'rsatadi. */
 export class ErrorBoundary extends Component<Props, State> {
-  state: State = { error: null };
+  state: State = { error: null, stack: '' };
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): Partial<State> {
     return { error };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Ilova xatosi:', error, info);
+    this.setState({ stack: info.componentStack || '' });
   }
 
   private clearCache = () => {
@@ -43,6 +45,12 @@ export class ErrorBoundary extends Component<Props, State> {
         <h1>Nimadir xato ketdi</h1>
         <p>Sahifani qayta yuklash yoki keshni tozalash yordam beradi.</p>
         <pre>{String(this.state.error.message).slice(0, 200)}</pre>
+        {this.state.stack && (
+          <details className="es-stack">
+            <summary>Qaysi komponentda?</summary>
+            <pre>{this.state.stack.slice(0, 1200)}</pre>
+          </details>
+        )}
         <div className="es-actions">
           <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
             <RefreshCw /> Qayta yuklash

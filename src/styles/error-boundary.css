@@ -39,3 +39,7 @@
 .es-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
 .es-actions button { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
 .es-actions svg { width: 14px; height: 14px; }
+
+.es-stack { max-width: 90vw; text-align: left; }
+.es-stack summary { cursor: pointer; font-size: 12px; color: #9a9aa8; margin-bottom: 6px; }
+.es-stack pre { white-space: pre-wrap; font-size: 10.5px; line-height: 1.5; }

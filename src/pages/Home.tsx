@@ -39,8 +39,8 @@ export default function Home() {
         api<{ posts: Post[] }>('/feed'),
         api<{ groups: StoryGroup[] }>('/stories'),
       ]);
-      setPosts(feed.posts);
-      setGroups(stories.groups);
+      setPosts(Array.isArray(feed?.posts) ? feed.posts : []);
+      setGroups(Array.isArray(stories?.groups) ? stories.groups : []);
     } catch {
       // Lokal server yo'q (masalan Vercel) - bulutli postlar yetarli.
       setPosts([]);
@@ -73,7 +73,7 @@ export default function Home() {
   // Create modaldan yangi post kelganda lentaning eng tepasiga qo'shamiz.
   useEffect(() => {
     if (!createdPost) return;
-    setPosts((ps) => [createdPost, ...ps.filter((p) => p.id !== createdPost.id)]);
+    setPosts((ps) => [createdPost, ...(Array.isArray(ps) ? ps : []).filter((p) => p.id !== createdPost.id)]);
     clearCreatedPost();
   }, [createdPost, clearCreatedPost]);
 

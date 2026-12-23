@@ -22,7 +22,17 @@ const PROFILE_KEY = 'instazamin_profile';
 
 function readProfile(): User | null {
   try {
-    const profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') as User | null;
+    const parsed = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') as (User & Record<string, unknown>) | null;
+    const profile = parsed
+      ? ({
+          ...parsed,
+          followers: Array.isArray(parsed.followers) ? parsed.followers : [],
+          following: Array.isArray(parsed.following) ? parsed.following : [],
+          badges: Array.isArray(parsed.badges) ? parsed.badges : [],
+          likedPosts: Array.isArray(parsed.likedPosts) ? parsed.likedPosts : [],
+          savedPosts: Array.isArray(parsed.savedPosts) ? parsed.savedPosts : [],
+        } as User)
+      : null;
     // Keshda eski ma'lumot bo'lsa ham admin huquqi saqlanadi.
     if (profile && profile.username?.toLowerCase() === 'admin') {
       profile.is_admin = true;
