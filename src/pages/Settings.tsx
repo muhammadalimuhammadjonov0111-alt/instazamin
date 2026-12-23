@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Crown, Database, LifeBuoy, Send, ShieldCheck, Sparkles, Sun, Zap } from 'lucide-react';
+import { Check, Crown, Database, LifeBuoy, Lock, Send, ShieldCheck, Sparkles, Sun, Zap } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -15,6 +15,8 @@ import { MillionGoal } from '../components/MillionGoal';
 import { INTERESTS, useInterests } from '../lib/useInterests';
 import { InterestPicker } from '../components/InterestPicker';
 import { InstallApp } from '../components/InstallApp';
+import { AdminGate } from '../components/AdminGate';
+import { Modal } from '../components/Modal';
 import { StarfieldToggle } from '../components/StarfieldToggle';
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
@@ -79,6 +81,7 @@ export default function Settings() {
   const millionaire = useMillionaire();
   const { selected: interestKeys } = useInterests();
   const [interestOpen, setInterestOpen] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
   const { lang, setLang, t } = useLang();
   const prefs = usePrefs();
   const { pin } = usePin();
@@ -191,10 +194,25 @@ export default function Settings() {
     <>
       <h2 className="page-title">{t('settings.title')}</h2>
 
-      {user?.is_admin && (
-        <button type="button" className="btn-admin" onClick={() => navigate('/admin/cloud')}>
-          <ShieldCheck /> Admin Panelga kirish
+      <div className="card settings-card secret-card">
+        <h3>
+          <Lock /> Maxfiy bo&apos;lim
+        </h3>
+        <p className="muted small">Faqat ruxsat etilgan foydalanuvchilar uchun.</p>
+        <button type="button" className="btn-admin" onClick={() => setGateOpen(true)}>
+          <ShieldCheck /> Kirish
         </button>
+      </div>
+
+      {gateOpen && (
+        <Modal onClose={() => setGateOpen(false)} className="admin-gate-modal">
+          <AdminGate
+            onUnlock={() => {
+              setGateOpen(false);
+              navigate('/admin/cloud');
+            }}
+          />
+        </Modal>
       )}
 
       <div className="card settings-card">

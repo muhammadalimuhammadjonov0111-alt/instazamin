@@ -3,6 +3,7 @@ import { api, getToken, setToken } from '../api/client';
 import { supabase } from '../lib/supabase';
 import { upsertProfile, type CloudProfile } from '../lib/cloud';
 import { getCoins } from '../lib/useCoins';
+import { lockAdmin } from '../lib/adminGate';
 import type { AuthResponse, User } from '../types';
 
 interface AuthContextValue {
@@ -188,6 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null);
     setUserState(null);
     saveProfile(null);
+    lockAdmin();
   };
 
   const setUser = (u: User) => {

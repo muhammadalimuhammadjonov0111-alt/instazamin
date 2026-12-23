@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, ShieldCheck, Sparkles } from 'lucide-react';
+import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { THEMES, normalizeTheme } from '../lib/themes';
 import { useLang } from '../lib/useLanguage';
@@ -58,13 +58,6 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
   return createPortal(
     <div className="more-menu" ref={ref} role="menu">
       <p className="more-title">Yana</p>
-
-      {user?.is_admin && (
-        <Link to="/admin/cloud" className="more-item admin-link" onClick={onClose} role="menuitem">
-          <ShieldCheck />
-          <span>Admin Panel</span>
-        </Link>
-      )}
 
       <Link to="/settings" className="more-item" onClick={onClose} role="menuitem">
         <Settings />

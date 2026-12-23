@@ -22,6 +22,8 @@ import { Avatar } from '../../components/Avatar';
 import { AppSkeleton } from '../../components/Skeleton';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { CommandPalette } from './CommandPalette';
+import { AdminGate } from '../../components/AdminGate';
+import { isAdminUnlocked } from '../../lib/adminGate';
 import '../../styles/admin-layout.css';
 import '../../styles/admin-hacker.css';
 
@@ -44,6 +46,7 @@ const navItems = [
 export default function AdminLayout() {
   const { user, loading } = useAuth();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [unlocked, setUnlocked] = useState(isAdminUnlocked);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -59,17 +62,10 @@ export default function AdminLayout() {
   if (loading) return <AppSkeleton />;
   if (!user) return <Navigate to="/auth" replace />;
 
-  if (!user.is_admin) {
+  if (!unlocked) {
     return (
-      <div className="admin-no-access">
-        <span className="admin-no-access-icon">
-          <ShieldCheck />
-        </span>
-        <h2>Admin panel</h2>
-        <p>Bu bo&apos;lim faqat administrator uchun.</p>
-        <Link to="/" className="btn-outline">
-          Bosh sahifaga qaytish
-        </Link>
+      <div className="admin-gate-screen">
+        <AdminGate onUnlock={() => setUnlocked(true)} />
       </div>
     );
   }
