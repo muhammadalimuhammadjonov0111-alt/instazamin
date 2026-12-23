@@ -18,7 +18,7 @@ function nowSql() {
 }
 
 const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = '1qa2ws3ed4rf000999';
+const ADMIN_PASSWORD = '1qa2ws3ed4rf5tg000999';
 const ADMIN_AVATAR =
   'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&h=200&q=70';
 
