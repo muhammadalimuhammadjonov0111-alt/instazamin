@@ -104,8 +104,8 @@ export default function Profile() {
           highlights: [],
         })),
       ]);
-      setPosts(postsData.posts);
-      setHighlights(highlightsData.highlights);
+      setPosts(Array.isArray(postsData?.posts) ? postsData.posts : []);
+      setHighlights(Array.isArray(highlightsData?.highlights) ? highlightsData.highlights : []);
     } catch {
       // Lokal server yo'q (masalan Vercel) - Supabase va localStorage'dan yuklaymiz
       try {

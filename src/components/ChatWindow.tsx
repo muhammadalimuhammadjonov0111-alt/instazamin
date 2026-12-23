@@ -48,7 +48,7 @@ export function ChatWindow({ conversationId, onBack }: ChatWindowProps) {
       `/conversations/${conversationId}/messages`
     );
     setConversation(data.conversation);
-    setMessages(data.messages);
+    setMessages(Array.isArray(data?.messages) ? data.messages : []);
     await api(`/conversations/${conversationId}/read`, { method: 'POST' }).catch(() => {});
     refreshUnread();
   }, [conversationId, refreshUnread]);

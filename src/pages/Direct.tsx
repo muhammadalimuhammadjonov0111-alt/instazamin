@@ -84,8 +84,8 @@ export default function Direct() {
       api<{ conversations: Conversation[] }>('/conversations'),
       api<{ notes: Note[] }>('/notes'),
     ]);
-    setConversations(c.conversations);
-    setNotes(n.notes);
+    setConversations(Array.isArray(c?.conversations) ? c.conversations : []);
+    setNotes(Array.isArray(n?.notes) ? n.notes : []);
     refreshUnread();
   }, [refreshUnread]);
 

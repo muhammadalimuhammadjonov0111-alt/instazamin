@@ -62,7 +62,7 @@ export default function Activity() {
   useEffect(() => {
     api<{ notifications: Notification[] }>('/notifications')
       .then((data) => {
-        setNotifications(data.notifications);
+        setNotifications(Array.isArray(data?.notifications) ? data.notifications : []);
         api('/notifications/read', { method: 'POST' })
           .then(() => refreshNotifUnread())
           .catch(() => {});

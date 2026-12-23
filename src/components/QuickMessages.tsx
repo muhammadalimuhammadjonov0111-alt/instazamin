@@ -29,7 +29,7 @@ export function QuickMessages() {
     if (!open) return;
     api<{ conversations: Conversation[] }>('/conversations')
       .then((d) => {
-        setConversations(d.conversations);
+        setConversations(Array.isArray(d?.conversations) ? d.conversations : []);
         setSelected((prev) => prev ?? d.conversations[0]?.id ?? null);
       })
       .catch(() => {});
@@ -38,7 +38,7 @@ export function QuickMessages() {
   useEffect(() => {
     if (!selected) return;
     api<{ messages: Message[] }>(`/conversations/${selected}/messages`)
-      .then((d) => setMessages(d.messages.slice(-40)))
+      .then((d) => setMessages(Array.isArray(d?.messages) ? d.messages.slice(-40) : []))
       .catch(() => {});
   }, [selected]);
 

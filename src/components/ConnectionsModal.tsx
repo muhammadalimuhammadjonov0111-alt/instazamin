@@ -19,7 +19,7 @@ export function ConnectionsModal({ userId, type, onClose }: ConnectionsModalProp
 
   useEffect(() => {
     api<{ users: (User & { isFollowing: boolean; isMe: boolean })[] }>(`/users/${userId}/${type}`)
-      .then((data) => setUsers(data.users))
+      .then((data) => setUsers(Array.isArray(data?.users) ? data.users : []))
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
   }, [userId, type, showToast]);
 

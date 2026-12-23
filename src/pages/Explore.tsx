@@ -45,7 +45,7 @@ export default function Explore() {
     api<{ posts: Post[] }>('/explore')
       .then((d) =>
         setPosts(
-          [...d.posts].sort(
+          [...(Array.isArray(d?.posts) ? d.posts : [])].sort(
             (a, b) =>
               Number(matchesInterests(`${b.caption} ${b.location}`)) -
               Number(matchesInterests(`${a.caption} ${a.location}`))

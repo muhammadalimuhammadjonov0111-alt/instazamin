@@ -46,7 +46,7 @@ export default function Reels() {
 
   useEffect(() => {
     api<{ posts: Post[] }>('/reels')
-      .then((d) => setPosts(d.posts))
+      .then((d) => setPosts(Array.isArray(d?.posts) ? d.posts : []))
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'))
       .finally(() => setLoading(false));
   }, [showToast]);
