@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, Sparkles } from 'lucide-react';
+import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, Snowflake, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { THEMES, normalizeTheme } from '../lib/themes';
 import { useLang } from '../lib/useLanguage';
 import { useCoins } from '../lib/useCoins';
 import { useStarfield } from '../lib/useStarfield';
 import { CoinShop } from './CoinShop';
+import { SnowToggle } from './NewYearSnow';
 import '../styles/more-menu.css';
 
 interface MoreMenuProps {
@@ -81,6 +82,12 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
             />
           ))}
         </div>
+      </div>
+
+      <div className="more-item more-static">
+        <Snowflake />
+        <span>Qor yog&apos;ishi</span>
+        <SnowToggle />
       </div>
 
       <button type="button" className="more-item" onClick={() => setShopOpen(true)} role="menuitem">

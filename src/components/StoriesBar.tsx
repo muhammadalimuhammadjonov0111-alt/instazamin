@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { useLang } from '../lib/useLanguage';
+import { useCloseFriends } from '../lib/useCloseFriends';
 import { Mic, Plus } from 'lucide-react';
 import type { StoryGroup } from '../types';
 import { Avatar } from './Avatar';
@@ -71,6 +72,7 @@ const LIVES: LiveItem[] = [
 export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const { t } = useLang();
+  const { friends: closeFriends } = useCloseFriends();
   const [live, setLive] = useState<LiveItem | null>(null);
   const [audio, setAudio] = useState<AudioRoom | null>(null);
 
@@ -130,7 +132,7 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
         const unseen = g.stories.some((s) => !s.seen);
         return (
           <button type="button" className="story-item" key={g.user.id} onClick={() => onOpen(i)}>
-            <span className={`story-ring ${unseen ? 'unseen' : 'seen'}`}>
+            <span className={`story-ring ${unseen ? 'unseen' : 'seen'}${closeFriends.includes(g.user.username) ? ' close' : ''}`}>
               <Avatar user={g.user} size="md" />
             </span>
             <span className="story-name">{g.user.username}</span>

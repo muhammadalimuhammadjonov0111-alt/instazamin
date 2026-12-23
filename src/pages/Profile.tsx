@@ -21,11 +21,12 @@ import { ProfileDashboard } from '../components/ProfileDashboard';
 import { useFrames } from '../lib/useFrames';
 import { useSpotlight } from '../lib/useSpotlight';
 import { useLang } from '../lib/useLanguage';
+import { usePins } from '../lib/usePins';
 import { fetchCloudPostsByUsername, fetchCloudProfile, type CloudPost } from '../lib/cloud';
 import '../styles/spotlight.css';
 import { QRModal } from '../components/QRModal';
 import { ShareLinkModal } from '../components/ShareLinkModal';
-import { Crown, Heart, Link2, Lock, MessageCircle, Play, QrCode, Send, Share2, Trophy } from 'lucide-react';
+import { Crown, Heart, Link2, Lock, MessageCircle, Pin, Play, QrCode, Send, Share2, Trophy } from 'lucide-react';
 import '../styles/profile.css';
 
 /** Supabase postini ilova Post tipiga aylantiradi. */
@@ -151,6 +152,7 @@ export default function Profile() {
 
   const { user, stats, isFollowing, isMe } = profile;
   const isPioneer = !!user.username && localStorage.getItem('instazamin_pioneer') === user.username;
+  const { pins, toggle } = usePins(user.username);
 
   const toggleFollow = async () => {
     try {
@@ -332,24 +334,55 @@ export default function Profile() {
 
       {posts.length > 0 ? (
         <div className="grid">
-          {posts.map((p) => (
-            <button type="button" className="thumb" key={p.id} onClick={() => setSelected(p)} title={p.caption}>
-              <MediaThumb media={p.media[0]} />
-              <span className="thumb-overlay">
-                <span>
-                  <Heart fill="currentColor" /> {p.likes}
-                </span>
-                <span>
-                  <MessageCircle fill="currentColor" /> {p.comments}
-                </span>
-              </span>
-              {p.media[0]?.type === 'video' && (
-                <span className="video-mark">
-                  <Play />
-                </span>
-              )}
-            </button>
-          ))}
+          {[...posts]
+            .sort((a, b) => Number(pins.includes(String(b.id))) - Number(pins.includes(String(a.id))))
+            .map((p) => {
+              const pinned = pins.includes(String(p.id));
+              return (
+                <button type="button" className="thumb" key={p.id} onClick={() => setSelected(p)} title={p.caption}>
+                  <MediaThumb media={p.media[0]} />
+                  <span className="thumb-overlay">
+                    <span>
+                      <Heart fill="currentColor" /> {p.likes}
+                    </span>
+                    <span>
+                      <MessageCircle fill="currentColor" /> {p.comments}
+                    </span>
+                  </span>
+                  {pinned && (
+                    <span className="pin-badge">
+                      <Pin />
+                    </span>
+                  )}
+                  {isMe && (
+                    <span
+                      className="thumb-pin"
+                      role="button"
+                      tabIndex={0}
+                      title="Profil tepasiga qadash"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const res = toggle(p.id);
+                        if (!res.ok) showToast("Ko'pi bilan 3 ta post qadash mumkin", 'error');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.stopPropagation();
+                          toggle(p.id);
+                        }
+                      }}
+                    >
+                      <Pin />
+                    </span>
+                  )}
+                  {p.media[0]?.type === 'video' && (
+                    <span className="video-mark">
+                      <Play />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
         </div>
       ) : null}
       </div>

@@ -1,0 +1,190 @@
+/* ============ Aurora Borealis & Winter Magic ============ */
+
+/* ---- Shimol yog'dusi ---- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.aurora-band {
+  position: absolute;
+  width: 140%;
+  height: 62%;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.26;
+  will-change: transform, opacity;
+}
+.a1 {
+  top: -12%;
+  left: -20%;
+  background: linear-gradient(120deg, transparent, #34d399, #38bdf8, transparent);
+  animation: aurora-a 18s ease-in-out infinite;
+}
+.a2 {
+  top: 6%;
+  left: -10%;
+  background: linear-gradient(90deg, transparent, #a855f7, #22d3ee, transparent);
+  animation: aurora-b 24s ease-in-out infinite;
+}
+.a3 {
+  top: 32%;
+  left: -30%;
+  background: linear-gradient(60deg, transparent, #22d3ee, #34d399, transparent);
+  animation: aurora-c 30s ease-in-out infinite;
+}
+@keyframes aurora-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(1) rotate(-4deg); opacity: 0.18; }
+  50% { transform: translate3d(8%, 4%, 0) scaleY(1.2) rotate(4deg); opacity: 0.36; }
+}
+@keyframes aurora-b {
+  0%, 100% { transform: translate3d(4%, 0, 0) scaleY(1.1) rotate(3deg); opacity: 0.3; }
+  50% { transform: translate3d(-6%, 6%, 0) scaleY(0.92) rotate(-5deg); opacity: 0.14; }
+}
+@keyframes aurora-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scaleY(0.95) rotate(-2deg); opacity: 0.2; }
+  50% { transform: translate3d(-8%, -4%, 0) scaleY(1.18) rotate(5deg); opacity: 0.32; }
+}
+
+/* ---- sehrli iz ---- */
+.magic-spark {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1500;
+  box-shadow: 0 0 8px currentColor;
+  animation: magic-fade 0.7s ease-out forwards;
+  will-change: transform, opacity;
+}
+@keyframes magic-fade {
+  to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+/* ---- yangi yil taymeri ---- */
+.ny-countdown {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: linear-gradient(120deg, rgba(220, 39, 67, 0.14), rgba(245, 179, 1, 0.1) 50%, rgba(56, 189, 248, 0.12));
+  border: 1px solid rgba(186, 230, 253, 0.25);
+  box-shadow: 0 8px 32px rgba(56, 189, 248, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: slide-up 0.4s ease both;
+}
+.nyc-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #ffd75e, #ff4d8d);
+  color: #3a0d1a;
+  flex-shrink: 0;
+  animation: fx-float 3s ease-in-out infinite;
+}
+.nyc-icon svg { width: 15px; height: 15px; }
+.nyc-title { font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px; white-space: nowrap; }
+.nyc-units { display: flex; align-items: center; gap: 9px; flex: 1; justify-content: center; }
+.nyc-units span { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.nyc-units b {
+  font-family: ui-monospace, 'JetBrains Mono', monospace;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 12px rgba(147, 197, 253, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+.nyc-units small { font-size: 8.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.nyc-fire { color: #ffd75e; display: flex; animation: nyc-fire 1.4s ease-in-out infinite; }
+.nyc-fire svg { width: 16px; height: 16px; }
+@keyframes nyc-fire {
+  0%, 100% { transform: scale(1) rotate(0); opacity: 0.85; }
+  50% { transform: scale(1.25) rotate(12deg); opacity: 1; }
+}
+
+/* ============ VisionOS / Cinematic 3D Glass ============ */
+.modal.modal,
+.post.post,
+.stories-panel.stories-panel,
+.admin-card.admin-card,
+.more-menu.more-menu,
+.rp-suggestions.rp-suggestions,
+.quest-card.quest-card,
+.profile.profile,
+.ny-countdown.ny-countdown {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 17, 26, 0.78) 100%);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+/* media orqasida ambient cinema nur */
+.post-media-wrap,
+.cloud-media,
+.reel-video-wrap {
+  border-radius: 20px;
+  box-shadow:
+    0 15px 45px -10px rgba(99, 102, 241, 0.35),
+    0 0 30px rgba(236, 72, 153, 0.2);
+  transition: transform 0.4s var(--spring), box-shadow 0.4s ease;
+}
+.post-media-wrap { overflow: hidden; }
+.post-media-wrap:hover,
+.cloud-media:hover {
+  transform: scale(1.01);
+  box-shadow:
+    0 18px 52px -10px rgba(99, 102, 241, 0.45),
+    0 0 38px rgba(236, 72, 153, 0.28);
+}
+
+/* gradient tugmalarda yaltiroq shu'la */
+.btn-primary,
+.btn-admin,
+.mini-wheel,
+.ny-gift,
+.install-btn,
+.quest-claim {
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after,
+.btn-admin::after,
+.mini-wheel::after,
+.ny-gift::after,
+.install-btn::after,
+.quest-claim::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  animation: shimmer-sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shimmer-sweep {
+  0%, 60% { left: -60%; }
+  100% { left: 130%; }
+}
+
+/* stories halqasi hover'da nur sochadi */
+.story-item:hover .story-ring.unseen::before {
+  filter: drop-shadow(0 0 8px rgba(255, 215, 94, 0.65));
+}
+
+/* yulduzlar biroz yorqinroq */
+.starfield i { box-shadow: 0 0 7px rgba(255, 255, 255, 0.95); }

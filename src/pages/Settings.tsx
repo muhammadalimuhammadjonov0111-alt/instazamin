@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Crown, Database, LifeBuoy, Lock, Send, ShieldCheck, Sparkles, Sun, Zap } from 'lucide-react';
+import { Check, Crown, Database, LifeBuoy, Lock, Send, ShieldCheck, Sparkles, Star, Sun, Zap } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -15,6 +15,9 @@ import { MillionGoal } from '../components/MillionGoal';
 import { INTERESTS, useInterests } from '../lib/useInterests';
 import { InterestPicker } from '../components/InterestPicker';
 import { InstallApp } from '../components/InstallApp';
+import { SnowToggle } from '../components/NewYearSnow';
+import { useCloseFriends } from '../lib/useCloseFriends';
+import { fetchProfiles, type CloudProfile } from '../lib/cloud';
 import { AdminGate } from '../components/AdminGate';
 import { Modal } from '../components/Modal';
 import { StarfieldToggle } from '../components/StarfieldToggle';
@@ -81,6 +84,8 @@ export default function Settings() {
   const millionaire = useMillionaire();
   const { selected: interestKeys } = useInterests();
   const [interestOpen, setInterestOpen] = useState(false);
+  const [cloudUsers, setCloudUsers] = useState<CloudProfile[]>([]);
+  const { friends: closeFriends, toggle: toggleCloseFriend } = useCloseFriends();
   const [gateOpen, setGateOpen] = useState(false);
   const { lang, setLang, t } = useLang();
   const prefs = usePrefs();
@@ -97,6 +102,9 @@ export default function Settings() {
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
     api<{ tickets: SupportTicket[] }>('/tickets')
       .then((d) => setTickets(d.tickets))
+      .catch(() => {});
+    fetchProfiles()
+      .then(setCloudUsers)
       .catch(() => {});
     api<{ users: User[] }>('/blocks')
       .then((d) => setBlocked(d.users))
@@ -243,6 +251,13 @@ export default function Settings() {
 
       <div className="card settings-card">
         <h3>{t('settings.appearance')}</h3>
+        <div className="settings-row">
+          <div className="settings-row-info">
+            <b>Qor yog&apos;ishi</b>
+            <p className="muted small">Mayin bayram qor parchalari</p>
+          </div>
+          <SnowToggle />
+        </div>
         <div className="theme-toggle theme-toggle-4">
           {THEMES.map((t) => {
             const Icon = THEME_ICONS[t.key] ?? Sparkles;
@@ -416,6 +431,29 @@ export default function Settings() {
         ) : (
           <p className="muted">Arxiv bo'sh</p>
         )}
+      </div>
+
+      <div className="card settings-card">
+        <h3>Yaqin do&apos;stlar</h3>
+        <p className="muted small">Yashil yulduzcha bilan belgilang - ularning storylari yashil halqada ko'rinadi.</p>
+        <div className="close-friends-list">
+          {cloudUsers.map((u) => {
+            const isClose = closeFriends.includes(u.username);
+            return (
+              <button
+                key={u.username}
+                type="button"
+                className={'cf-row' + (isClose ? ' on' : '')}
+                onClick={() => toggleCloseFriend(u.username)}
+              >
+                <Avatar user={{ username: u.username, avatar: u.avatar_url || '' }} size="sm" />
+                <span className="cf-name">{u.username}</span>
+                <Star className="cf-star" fill={isClose ? 'currentColor' : 'none'} />
+              </button>
+            );
+          })}
+          {cloudUsers.length === 0 && <p className="muted small">Foydalanuvchilar yuklanmoqda...</p>}
+        </div>
       </div>
 
       <div className="card settings-card">

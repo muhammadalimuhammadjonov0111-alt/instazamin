@@ -68,6 +68,11 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         <img src="/mock/logo.jpg" alt="" className="side-logo-img" />
         <span className="side-logo-text">InstaZamin</span>
         <SideSparkle className="side-logo-star" />
+        <svg className="santa-hat" viewBox="0 0 40 32" aria-hidden="true">
+          <path d="M5 26C9 9 27 2 35 11l1 14z" fill="#dc2743" />
+          <rect x="3" y="24" width="35" height="7" rx="3.5" fill="#fff" />
+          <circle cx="36" cy="10" r="5" fill="#fff" />
+        </svg>
       </Link>
 
       <div className="side-network">

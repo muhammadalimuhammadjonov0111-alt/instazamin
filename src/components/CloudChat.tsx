@@ -29,10 +29,11 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLang } from '../lib/useLanguage';
 import { usePresence } from '../lib/usePresence';
-import { markConversationRead } from '../lib/useReadState';
+import { markConversationRead, markReadId } from '../lib/useReadState';
 import { resetCloudUnread } from '../lib/useCloudUnread';
 import {
   fetchCloudMessages,
+  markCloudMessagesRead,
   fetchProfiles,
   sendCloudMessage,
   subscribeCloudMessages,
@@ -41,6 +42,7 @@ import {
 } from '../lib/cloud';
 import { supabase } from '../lib/supabase';
 import { GIFS } from '../data/gifs';
+import { maybeFireworks } from '../lib/fireworks';
 import { Avatar } from './Avatar';
 import '../styles/cloud-chat.css';
 
@@ -162,6 +164,7 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
       .catch(() => {});
     return subscribeCloudMessages(me, (m) => {
       if (m.sender_username !== partner.username) return;
+      maybeFireworks(m.text);
       setMessages((ms) => (ms.some((x) => x.id === m.id) ? ms : [...ms, m]));
     });
   }, [me, partner.username]);
@@ -173,8 +176,11 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
   // Chat ochilganda (va yangi xabar kelganda) o'qilgan deb belgilanadi.
   useEffect(() => {
     markConversationRead(partner.username);
+    const maxId = messages.reduce((max, m) => Math.max(max, m.id), 0);
+    markReadId(me, partner.username, maxId);
+    if (maxId) markCloudMessagesRead(me, partner.username).catch(() => {});
     resetCloudUnread();
-  }, [partner.username, messages.length]);
+  }, [partner.username, messages.length, me]);
 
   useEffect(
     () => () => {
@@ -199,6 +205,7 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
 
   const pushMessage = (payload: string) => {
     if (!me) return;
+    maybeFireworks(payload);
     appendLocal(payload);
     sendCloudMessage({ sender_username: me, receiver_username: partner.username, text: payload }).catch(
       () => {}

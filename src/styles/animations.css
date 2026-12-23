@@ -2,7 +2,7 @@
 
 /* Sahifalar o'rtasidagi o'tish: fade-in + slide-up */
 .page-enter {
-  animation: page-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: page-in 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 @keyframes page-in {
   from { opacity: 0; transform: translateY(14px); }

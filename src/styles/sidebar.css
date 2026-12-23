@@ -630,3 +630,28 @@
 /* gorizontal skroll yo'q */
 .sidebar { overflow-x: hidden; overflow-y: auto; }
 .nav-link:hover { transform: translateX(3px) scale(1.01); }
+
+/* ═══════════ gorizontal skrollni butunlay yo'q qilish ═══════════ */
+.sidebar,
+.sidebar .side-nav,
+.sidebar nav,
+.sidebar ul {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+  height: 0 !important;
+}
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 4px; }
+
+/* hover'da hech qanday siljish yo'q - faqat rang va yorug'lik */
+.nav-link:hover,
+.app-compact .nav-link:hover {
+  transform: none !important;
+}
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}

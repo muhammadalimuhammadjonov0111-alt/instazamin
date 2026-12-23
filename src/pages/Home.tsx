@@ -10,6 +10,7 @@ import { fetchCloudPosts, subscribeCloudPosts } from '../lib/cloud';
 import { CloudPostCard } from '../components/CloudPostCard';
 import { PostCard } from '../components/PostCard';
 import { LiveCounters } from '../components/LiveCounters';
+import { NewYearCountdown } from '../components/WinterMagic';
 import { SkeletonPost } from '../components/Skeleton';
 import { StoriesBar } from '../components/StoriesBar';
 import { StoryCreator } from '../components/StoryCreator';
@@ -80,6 +81,8 @@ export default function Home() {
 
   return (
     <>
+      <NewYearCountdown />
+
       <div className="stories-panel card">
         <StoriesBar groups={groups} onOpen={setStoryIndex} onAdd={() => setCreating(true)} />
       </div>

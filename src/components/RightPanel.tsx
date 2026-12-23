@@ -9,6 +9,7 @@ import { FrameRing } from './FrameRing';
 import { useFrames } from '../lib/useFrames';
 import { useLang } from '../lib/useLanguage';
 import { QuestCard } from './QuestCard';
+import { NewYearGift } from './NewYearGift';
 import '../styles/right-panel.css';
 
 /** O'ng panelda doim ko'rinib turadigan o'zbekcha profillar. */
@@ -103,6 +104,8 @@ export function RightPanel() {
           </div>
         ))}
       </div>
+
+      <NewYearGift />
 
       <QuestCard />
 

@@ -1,0 +1,114 @@
+/* ============ Yangi Yil 2027: Royal Gold, Emerald & Winter Frost ============ */
+:root {
+  --ny-gold: #fbbf24;
+  --ny-ruby: #ef4444;
+  --ny-emerald: #10b981;
+  --ny-frost: #bae6fd;
+}
+
+/* asosiy gradient tugmalar va aktiv bandlar */
+.btn-primary,
+.nav-link.active,
+.admin-nav-link.active,
+.quest-claim,
+.mini-wheel,
+.install-btn,
+.ny-gift {
+  background-image: linear-gradient(135deg, var(--ny-gold), var(--ny-ruby) 50%, var(--ny-emerald)) !important;
+  color: #1a1200 !important;
+}
+
+/* kartochka hoshiyalari - oltin qirra */
+.post.post,
+.stories-banner,
+.quest-card.quest-card,
+.ny-countdown.ny-countdown {
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+/* ---- 3D rang-barang garland ---- */
+.ny-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  z-index: 60;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 12px, #ef4444 0 4px, transparent 5px) 0 0 / 40px 20px repeat-x,
+    radial-gradient(circle at 12px 12px, #fbbf24 0 4px, transparent 5px) 14px 0 / 40px 20px repeat-x,
+    radial-gradient(circle at 12px 12px, #10b981 0 4px, transparent 5px) 27px 0 / 40px 20px repeat-x;
+  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8));
+  animation: garland-twinkle 2.2s ease-in-out infinite;
+}
+@keyframes garland-twinkle {
+  0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.5)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.95)); }
+}
+
+/* ---- taymer - oltin-qizil ---- */
+.ny-countdown {
+  background: linear-gradient(120deg, rgba(251, 191, 36, 0.16), rgba(239, 68, 68, 0.12) 50%, rgba(16, 185, 129, 0.12)) !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+}
+.nyc-units b {
+  color: #fde68a !important;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.7) !important;
+}
+.nyc-icon {
+  background: linear-gradient(135deg, #fbbf24, #ef4444) !important;
+  color: #2a0b00 !important;
+}
+.ny-gift { border-color: rgba(251, 191, 36, 0.55) !important; }
+
+/* ---- Santa qalpoqchasi: hamma ko'rilmagan story halqalari ustida ---- */
+.story-ring.unseen { position: relative; }
+.story-ring.unseen::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: -3px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 12px solid #ef4444;
+  transform: rotate(18deg);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  z-index: 3;
+  animation: santa-bob 3s ease-in-out infinite;
+}
+
+/* joriy foydalanuvchi avatari ustida ham */
+.nav-avatar { position: relative; }
+.nav-avatar::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-bottom: 10px solid #ef4444;
+  transform: rotate(18deg);
+  z-index: 4;
+}
+
+
+/* global qatlamlar ustun turishi */
+.ny-garland { height: 28px !important; z-index: 9999 !important; }
+.ny-snow { z-index: 9998 !important; }
+.ny-gift-compact {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.ny-gift-compact svg { width: 14px; height: 14px; }

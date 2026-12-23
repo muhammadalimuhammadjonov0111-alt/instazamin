@@ -136,3 +136,7 @@
 }
 .more-item.admin-link span { font-weight: 800; }
 .more-item.admin-link:hover { background: linear-gradient(90deg, rgba(245, 179, 1, 0.22), rgba(220, 39, 67, 0.14)); }
+
+.more-static { cursor: default; }
+.more-static:hover { background: var(--card-2); }
+.more-static .snow-toggle { margin-left: auto; width: 28px; height: 28px; }

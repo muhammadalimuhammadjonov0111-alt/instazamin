@@ -1,5 +1,5 @@
 /* InstaZamin service worker - tezkor va oddiy kesh */
-const CACHE = 'instazamin-v1';
+const CACHE = 'instazamin-v2';
 const ASSETS = ['/', '/manifest.json', '/mock/logo.jpg'];
 
 self.addEventListener('install', (event) => {
@@ -27,6 +27,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // API va Supabase so'rovlari keshlanmaydi
   if (url.pathname.startsWith('/api') || url.hostname.includes('supabase')) return;
+
+  // Sahifa (HTML) har doim tarmoqdan - yangi versiya darhol ko'rinadi
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match('/')));
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then(

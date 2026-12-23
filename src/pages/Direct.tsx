@@ -8,7 +8,7 @@ import { useToast } from '../context/ToastContext';
 import { useLang } from '../lib/useLanguage';
 import { usePresence } from '../lib/usePresence';
 import { fetchIncomingMessages } from '../lib/cloud';
-import { isUnreadFrom, markConversationRead, useReadMap } from '../lib/useReadState';
+import { getReadId, isUnreadFrom, markConversationRead, useReadMap } from '../lib/useReadState';
 import type { Conversation, Note } from '../types';
 import { fetchProfiles, type CloudProfile } from '../lib/cloud';
 import { Avatar } from '../components/Avatar';
@@ -53,6 +53,7 @@ export default function Direct() {
   const onlineUsers = usePresence(user?.username);
   useReadMap();
   const [cloudLast, setCloudLast] = useState<Record<string, string>>({});
+  const [cloudUnreadId, setCloudUnreadId] = useState<Record<string, number>>({});
 
   // Har bir bulut foydalanuvchisidan kelgan oxirgi xabar vaqti.
   useEffect(() => {
@@ -60,8 +61,16 @@ export default function Direct() {
     fetchIncomingMessages(user.username)
       .then((list) => {
         const last: Record<string, string> = {};
-        for (const m of list) if (!last[m.sender_username]) last[m.sender_username] = m.created_at;
+        const unread: Record<string, number> = {};
+        for (const m of list) {
+          if (!last[m.sender_username]) last[m.sender_username] = m.created_at;
+          // faqat is_read === false o'qilmagan hisoblanadi (null/true - o'qilgan)
+          if ((m as { is_read?: boolean | null }).is_read === false) {
+            unread[m.sender_username] = Math.max(unread[m.sender_username] || 0, m.id);
+          }
+        }
         setCloudLast(last);
+        setCloudUnreadId(unread);
       })
       .catch(() => {});
   }, [user]);
@@ -235,7 +244,8 @@ export default function Direct() {
                   <span className="cloud-tag">
                     <Cloud />
                   </span>
-                  {isUnreadFrom(p.username, cloudLast[p.username]) && (
+                  {((cloudUnreadId[p.username] || 0) > getReadId(user?.username || '', p.username) ||
+                    (!cloudUnreadId[p.username] && isUnreadFrom(p.username, cloudLast[p.username]))) && (
                     <span className="unread-dot" aria-label="O'qilmagan xabar" />
                   )}
                 </button>

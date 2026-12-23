@@ -378,3 +378,15 @@ export async function deleteCloudMessage(id: number): Promise<boolean> {
   if (error) console.error("Xabar o'chirish xatosi:", error.message);
   return !error;
 }
+
+/** Suhbatdagi kelgan xabarlarni bazada o'qilgan deb belgilaydi. */
+export async function markCloudMessagesRead(me: string, partner: string): Promise<void> {
+  if (!supabase || !me || !partner) return;
+  const { error } = await supabase
+    .from('messages')
+    .update({ is_read: true })
+    .eq('receiver_username', me)
+    .eq('sender_username', partner)
+    .or('is_read.is.null,is_read.eq.false');
+  if (error) console.error("O'qilgan belgilash xatosi:", error.message);
+}

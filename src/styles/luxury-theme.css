@@ -1,0 +1,74 @@
+/* ============ 2026 Next-Gen 3D Liquid Glass & Cyber-Luxury ============ */
+
+body {
+  background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #090a12 45%, #05060a 100%) !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  color: #eef2ff;
+}
+
+/* neon mesh sharlari - mavjud .orb elementlarini qayta bo'yash */
+.orb {
+  filter: blur(110px) !important;
+  opacity: 0.35 !important;
+}
+.orb-purple { background: #7c3aed !important; }
+.orb-blue { background: #0284c7 !important; }
+.orb-pink { background: #db2777 !important; }
+
+/* ---- 3D liquid glass yuzalar ---- */
+.sidebar.sidebar,
+.post.post,
+.modal.modal,
+.stories-panel.stories-panel,
+.more-menu.more-menu,
+.quest-card.quest-card,
+.ny-countdown.ny-countdown,
+.rp-suggestions.rp-suggestions {
+  background: linear-gradient(145deg, rgba(30, 34, 54, 0.65) 0%, rgba(12, 14, 24, 0.85) 100%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.32) !important;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ---- 3D cinema post ---- */
+.post.post { border-radius: 22px !important; overflow: hidden; }
+.post-media-wrap,
+.cloud-media,
+.reel-video-wrap {
+  border-radius: 22px !important;
+  box-shadow: 0 20px 40px -15px rgba(124, 58, 237, 0.45) !important;
+}
+
+/* ---- harakat tugmalari: shisha kapsulalar ---- */
+.post-actions .icon-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 7px;
+  transition: transform 0.2s var(--spring), box-shadow 0.2s, background 0.2s;
+}
+.post-actions .icon-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px rgba(236, 72, 153, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---- stories halqalari ---- */
+.story-ring.unseen::before {
+  background: conic-gradient(from 0deg, #f59e0b, #ec4899, #8b5cf6, #06b6d4, #f59e0b) !important;
+}
+.story-ring { padding: 3px !important; }
+
+/* ---- gradient sarlavhalar ---- */
+.logo,
+.profile-username,
+.admin-main h1 {
+  background-image: linear-gradient(90deg, #ffffff, #fbbf24 45%, #93c5fd) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}

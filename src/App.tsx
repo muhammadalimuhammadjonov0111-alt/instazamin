@@ -8,6 +8,7 @@ import { Sidebar } from './components/Sidebar';
 import { BottomNav } from './components/BottomNav';
 import { MobileHeader } from './components/MobileHeader';
 import { QuickMessages } from './components/QuickMessages';
+import { NewYearSnow } from './components/NewYearSnow';
 import { RightPanel } from './components/RightPanel';
 import { CreatePostModal } from './components/CreatePostModal';
 import { ClickRipple } from './components/ClickRipple';
@@ -20,6 +21,7 @@ import { CloudNotifications } from './components/CloudNotifications';
 import { PressBounce } from './components/PressBounce';
 import { AmbientOrbs } from './components/AmbientOrbs';
 import { Starfield } from './components/Starfield';
+import { Aurora, MagicTrail } from './components/WinterMagic';
 import { ScrollProgress } from './components/ScrollProgress';
 import { FaceUnlock } from './components/FaceUnlock';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -124,6 +126,10 @@ export default function App() {
             <PinLock />
             <AmbientOrbs />
             <Starfield />
+            <div className="ny-garland" aria-hidden="true" />
+            <NewYearSnow />
+            <Aurora />
+            <MagicTrail />
             <ScrollProgress />
             {!unlocked && <FaceUnlock onDone={() => setUnlocked(true)} />}
             <BrowserRouter>
