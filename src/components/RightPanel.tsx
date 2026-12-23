@@ -66,7 +66,7 @@ export function RightPanel() {
         </Link>
         <div className="rp-me-text">
           <b>
-            <Link to="/profile">{user.username}</Link>
+            <Link to="/profile">{user?.username}</Link>
             {user.is_verified ? <VerifiedBadge size={11} /> : null}
           </b>
           <span>{user.name || 'InstaZamin foydalanuvchisi'}</span>
@@ -83,12 +83,12 @@ export function RightPanel() {
         </div>
         {people.map((u) => (
           <div className="rp-person" key={u.id}>
-            <Link to={`/profile/${u.username}`}>
+            <Link to={`/profile/${u?.username}`}>
               <Avatar user={u} size="sm" />
             </Link>
             <div className="rp-person-info">
-              <Link className="rp-username" to={`/profile/${u.username}`}>
-                {u.username}
+              <Link className="rp-username" to={`/profile/${u?.username}`}>
+                {u?.username}
                 {u.is_verified ? <VerifiedBadge size={11} /> : null}
               </Link>
               <span>{u.name || 'Tavsiya etiladi'}</span>

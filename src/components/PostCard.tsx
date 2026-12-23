@@ -262,7 +262,7 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
   return (
     <article className="post card" ref={setArticleRef}>
       <header className="post-head">
-        <Link to={`/profile/${post.username}`}>
+        <Link to={`/profile/${post.username ?? 'foydalanuvchi'}`}>
           <Avatar
             user={post.user_id === user?.id && user ? { ...post, avatar: user.avatar } : post}
             size="sm"
@@ -270,7 +270,7 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
         </Link>
         <div className="post-user">
           <span className="post-name-line">
-            <Link className="username" to={`/profile/${post.username}`}>
+            <Link className="username" to={`/profile/${post.username ?? 'foydalanuvchi'}`}>
               {post.username}
             </Link>
             <RoleBadge role={post.role} />
@@ -494,7 +494,7 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
         )}
         {post.caption && (
           <p className="caption">
-            <b>{post.username}</b>
+            <b>{post.username ?? 'foydalanuvchi'}</b>
             {post.caption}
           </p>
         )}
@@ -505,13 +505,13 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
         )}
         {post.recentComments?.map((c) => (
           <p className="caption recent-comment" key={c.id}>
-            <b>{c.username}</b>
+            <b>{c.username ?? 'foydalanuvchi'}</b>
             {c.text}
           </p>
         ))}
         {extraComments.map((c) => (
           <p className="caption recent-comment" key={`x-${c.id}`}>
-            <b>{c.username}</b>
+            <b>{c.username ?? 'foydalanuvchi'}</b>
             {c.text}
           </p>
         ))}

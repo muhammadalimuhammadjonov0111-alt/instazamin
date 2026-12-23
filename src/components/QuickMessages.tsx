@@ -112,7 +112,7 @@ export function QuickMessages() {
           <span className="msg-pill-avatars">
             {friends.map((c) => (
               <span className="msg-pill-avatar" key={c.id}>
-                <Avatar user={c.user} size="sm" />
+                <Avatar user={c.user ?? { username: '?', avatar: '' }} size="sm" />
                 {c.online && <i className="msg-pill-online" />}
               </span>
             ))}
@@ -139,7 +139,7 @@ export function QuickMessages() {
                 type="button"
                 className={`qc-friend${selected === c.id ? ' active' : ''}`}
                 onClick={() => setSelected(c.id)}
-                title={c.user.username}
+                title={c.user?.username || 'foydalanuvchi'}
               >
                 <Avatar user={c.user} size="sm" online={c.online} />
               </button>
@@ -147,7 +147,7 @@ export function QuickMessages() {
           </div>
 
           <div className="qc-messages" ref={listRef}>
-            {current && <p className="qc-with">@{current.user.username} bilan suhbat</p>}
+            {current && <p className="qc-with">@{current.user?.username || 'foydalanuvchi'} bilan suhbat</p>}
             {messages.map((m) => (
               <div key={m.id} className={`qc-msg${m.sender_id === user?.id ? ' mine' : ''}`}>
                 {m.sticker ? (

@@ -143,7 +143,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
       <header className="cloud-head">
         <Avatar user={{ username: post.username, avatar: authorAvatar }} size="sm" />
         <div className="cloud-user">
-          <b>{post.username}</b>
+          <b>{post.username || 'foydalanuvchi'}</b>
           <span className="time">{timeAgo(post.created_at)}</span>
         </div>
         <span className="cloud-chip">
@@ -173,7 +173,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
 
       {post.caption && (
         <p className="cloud-caption">
-          <b>{post.username}</b> {post.caption}
+          <b>{post.username || 'foydalanuvchi'}</b> {post.caption}
         </p>
       )}
 
