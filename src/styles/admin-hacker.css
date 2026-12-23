@@ -1,0 +1,237 @@
+/* ============ Admin: Hacker / Cyber terminal tema ============ */
+.admin-shell {
+  --hack: #22d3ee;
+  --hack-soft: rgba(34, 211, 238, 0.16);
+  --hack-green: #4ade80;
+  background:
+    radial-gradient(620px 420px at 10% 0%, rgba(34, 211, 238, 0.09), transparent 62%),
+    radial-gradient(620px 420px at 100% 100%, rgba(168, 85, 247, 0.09), transparent 62%),
+    #05080a;
+  position: relative;
+}
+.admin-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 25%, transparent 80%);
+}
+.admin-shell::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  opacity: 0.35;
+}
+
+/* sidebar */
+.admin-sidebar {
+  background: rgba(5, 9, 11, 0.92) !important;
+  border-right: 1px solid rgba(34, 211, 238, 0.18) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: inset -20px 0 40px -30px rgba(34, 211, 238, 0.5);
+}
+.admin-logo {
+  font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Code', monospace;
+  letter-spacing: -0.3px;
+  background: linear-gradient(90deg, #67e8f9, #4ade80);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(34, 211, 238, 0.35);
+}
+.admin-logo span {
+  background: linear-gradient(135deg, #22d3ee, #4ade80);
+  -webkit-text-fill-color: #04121a;
+  color: #04121a;
+}
+.admin-nav-link {
+  font-family: ui-monospace, 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+.admin-nav-link:hover {
+  background: rgba(34, 211, 238, 0.06);
+  color: #a5f3fc;
+  border-color: rgba(34, 211, 238, 0.18);
+}
+.admin-nav-link.active {
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.16), rgba(34, 211, 238, 0.02)) !important;
+  color: #a5f3fc !important;
+  border-color: rgba(34, 211, 238, 0.25);
+  box-shadow: inset 0 0 22px rgba(34, 211, 238, 0.08);
+}
+.admin-nav-link.active svg {
+  color: var(--hack) !important;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.85));
+}
+.admin-back {
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+  border-color: rgba(34, 211, 238, 0.2);
+  color: #a5f3fc;
+}
+.admin-me {
+  background: rgba(8, 14, 16, 0.8);
+  border-color: rgba(34, 211, 238, 0.16);
+  font-family: ui-monospace, monospace;
+}
+.admin-search-trigger {
+  font-family: ui-monospace, monospace;
+  background: rgba(5, 9, 11, 0.8);
+  border-color: rgba(34, 211, 238, 0.16);
+  color: #6b8a90;
+}
+.admin-search-trigger:hover { border-color: var(--hack); color: #a5f3fc; }
+
+/* asosiy qism */
+.admin-main { position: relative; z-index: 1; }
+.admin-main h1 {
+  font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Code', monospace;
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  color: #e0f7fa;
+}
+.admin-main h1::after {
+  content: '_';
+  color: var(--hack);
+  margin-left: 2px;
+  animation: hack-blink 1.2s steps(2) infinite;
+}
+@keyframes hack-blink {
+  50% { opacity: 0; }
+}
+.admin-page-head p,
+.admin-head p {
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+  color: #5f7a80;
+}
+
+/* terminal chizig'i */
+.admin-terminal {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: ui-monospace, 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: #4ade80;
+  background: rgba(5, 9, 11, 0.7);
+  border: 1px solid rgba(34, 211, 238, 0.14);
+  border-radius: 6px;
+  padding: 7px 12px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.admin-terminal .term-prompt { color: #4ade80; }
+.admin-terminal .term-path { color: #22d3ee; }
+.admin-terminal .term-cmd { color: #94a3b8; }
+.admin-terminal .term-cursor {
+  width: 7px;
+  height: 13px;
+  background: #4ade80;
+  display: inline-block;
+  animation: hack-blink 1s steps(2) infinite;
+}
+
+/* kartochkalar - burchagi kesilgan terminal bloklari */
+.admin-card,
+.dash-card,
+.wish-stat,
+.ac-stat {
+  border-radius: 3px;
+  position: relative;
+  background: rgba(7, 13, 15, 0.78);
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  transition: border-color 0.2s, box-shadow 0.25s, transform 0.2s var(--spring);
+}
+.admin-card:hover,
+.dash-card:hover,
+.wish-stat:hover,
+.ac-stat:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+  box-shadow: 0 0 30px -12px rgba(34, 211, 238, 0.5);
+}
+.admin-card::before,
+.dash-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 2px;
+  background: var(--hack);
+  box-shadow: 0 0 10px var(--hack);
+}
+
+/* raqamlar - terminal uslubi */
+.dash-value,
+.dash-tile b,
+.ac-stat b,
+.wish-stat b,
+.arcade-score,
+.admin-stat b {
+  font-family: ui-monospace, 'JetBrains Mono', monospace !important;
+  color: #67e8f9 !important;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+}
+.dash-growth.up { color: #4ade80; background: rgba(74, 222, 128, 0.12); }
+.dash-growth.down { color: #ff4d6d; background: rgba(255, 77, 109, 0.12); }
+
+/* tugmalar va tablar */
+.admin-chip {
+  font-family: ui-monospace, monospace;
+  color: #4ade80 !important;
+  background: rgba(74, 222, 128, 0.1) !important;
+  border: 1px solid rgba(74, 222, 128, 0.3) !important;
+  border-radius: 5px !important;
+}
+.admin-refresh,
+.admin-tab,
+.market-tab,
+.boost-btn,
+.content-btn,
+.wac-actions button {
+  font-family: ui-monospace, monospace;
+  border-radius: 5px;
+}
+.admin-refresh {
+  border-color: rgba(34, 211, 238, 0.3);
+  color: #a5f3fc;
+}
+.admin-refresh:hover { border-color: var(--hack); box-shadow: 0 0 18px -6px rgba(34, 211, 238, 0.7); }
+.admin-tabs { background: rgba(5, 9, 11, 0.8); border-color: rgba(34, 211, 238, 0.16); border-radius: 6px; }
+.admin-tab.active {
+  background: rgba(34, 211, 238, 0.14);
+  color: #a5f3fc;
+  box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.1);
+}
+
+/* jadvallar va qatorlar */
+.users-head {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 1px;
+  background: rgba(5, 9, 11, 0.85);
+  color: #5f7a80;
+}
+.users-row:hover,
+.admin-row:hover,
+.comment-row:hover {
+  background: rgba(34, 211, 238, 0.05);
+}
+.admin-search input,
+.ac-input {
+  font-family: ui-monospace, monospace;
+}

@@ -86,3 +86,14 @@
 .pin-key svg { width: 20px; height: 20px; }
 .pin-hint { display: inline-flex; align-items: center; gap: 4px; margin-top: 18px; }
 .pin-hint svg { width: 12px; height: 12px; }
+
+.pin-forgot {
+  margin-top: 16px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  padding: 6px;
+}
+.pin-forgot:hover { color: var(--text); }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Delete, Lock, ShieldCheck } from 'lucide-react';
-import { unlock, usePin } from '../lib/usePin';
+import { setPin, unlock, usePin } from '../lib/usePin';
+import { setToken } from '../api/client';
 import '../styles/pin-lock.css';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
@@ -67,6 +68,20 @@ export function PinLock() {
       <p className="pin-hint muted small">
         <ShieldCheck /> PIN faqat shu qurilmada saqlanadi
       </p>
+
+      <button
+        type="button"
+        className="pin-forgot"
+        onClick={() => {
+          if (!window.confirm('PIN-kodni unutdingizmi? Qulf olib tashlanadi va hisobdan chiqasiz.')) return;
+          setPin('');
+          setToken(null);
+          localStorage.removeItem('instazamin_profile');
+          window.location.reload();
+        }}
+      >
+        PIN esdan chiqdi? Qulfni olib tashlash
+      </button>
     </div>
   );
 }

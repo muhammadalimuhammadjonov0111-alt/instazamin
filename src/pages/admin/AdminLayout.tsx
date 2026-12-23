@@ -23,6 +23,7 @@ import { AppSkeleton } from '../../components/Skeleton';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { CommandPalette } from './CommandPalette';
 import '../../styles/admin-layout.css';
+import '../../styles/admin-hacker.css';
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -113,6 +114,11 @@ export default function AdminLayout() {
       </aside>
 
       <main className="admin-main">
+        <div className="admin-terminal" aria-hidden="true">
+          <span className="term-prompt">root@instazamin</span>:<span className="term-path">~</span> 
+          <span className="term-cmd">access --admin --secure</span>
+          <span className="term-cursor" />
+        </div>
         <Outlet />
       </main>
 
