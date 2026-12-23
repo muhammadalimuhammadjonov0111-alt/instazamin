@@ -35,9 +35,12 @@ export function QuestCard() {
   const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
 
   const valueOf = (key: string) => {
-    if (key === 'like') return Math.min(3, counters.liked);
-    if (key === 'save') return Math.min(2, counters.saved);
-    if (key === 'post') return Math.min(1, counters.postsToday);
+    const liked = Number(counters?.liked || 0);
+    const saved = Number(counters?.saved || 0);
+    const postsToday = Number(counters?.postsToday || 0);
+    if (key === 'like') return Math.min(3, liked);
+    if (key === 'save') return Math.min(2, saved);
+    if (key === 'post') return Math.min(1, postsToday);
     return 0;
   };
 

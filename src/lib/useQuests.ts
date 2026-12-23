@@ -93,8 +93,12 @@ export function useQuestCounters(): QuestCounters {
 
   const load = useCallback(async () => {
     try {
-      const d = await api<QuestCounters>('/me/counters');
-      setCounters(d);
+      const d = await api<Partial<QuestCounters>>('/me/counters');
+      setCounters({
+        liked: Number(d?.liked || 0),
+        saved: Number(d?.saved || 0),
+        postsToday: Number(d?.postsToday || 0),
+      });
     } catch {
       /* jim */
     }

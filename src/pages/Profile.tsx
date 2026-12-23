@@ -94,6 +94,7 @@ export default function Profile() {
     if (!target) return;
     try {
       const data = await api<ProfileData>(`/users/${encodeURIComponent(target)}`);
+      if (!data?.user) throw new Error('Profil topilmadi');
       setProfile(data);
       const activeTab: ProfileTab = !data.isMe && tab === 'saved' ? 'posts' : tab;
       if (activeTab !== tab) setTab(activeTab);
@@ -148,7 +149,7 @@ export default function Profile() {
     load().catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
   }, [load, showToast]);
 
-  if (!profile) return <SkeletonProfile />;
+  if (!profile?.user) return <SkeletonProfile />;
 
   const { user, stats, isFollowing, isMe } = profile;
   const isPioneer = !!user.username && localStorage.getItem('instazamin_pioneer') === user.username;
