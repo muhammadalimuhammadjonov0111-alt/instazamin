@@ -150,7 +150,7 @@ export default function Dashboard() {
                     <div className="dash-recent-info">
                       <b>
                         {u.username}
-                        {u.is_verified ? <VerifiedBadge size={11} /> : null}
+                        {u?.is_verified ? <VerifiedBadge size={11} /> : null}
                       </b>
                       <span className="muted">{u.name || 'Ismsiz'}</span>
                     </div>

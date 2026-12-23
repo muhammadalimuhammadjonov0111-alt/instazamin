@@ -200,7 +200,7 @@ export default function Profile() {
           <div className="profile-head">
             <h2 className="profile-username">
               {user.username}
-              {user.is_verified ? <VerifiedBadge size={16} /> : null}
+              {user?.is_verified ? <VerifiedBadge size={16} /> : null}
               {user.is_premium ? <Crown className="premium-badge" size={16} /> : null}
               {user.is_private ? <Lock className="private-lock" size={15} /> : null}
               <RoleBadge role={user.role} />

@@ -179,7 +179,7 @@ export default function Users() {
                   <div>
                     <b>
                       {u.username}
-                      {u.is_verified ? <VerifiedBadge size={12} /> : null}
+                      {u?.is_verified ? <VerifiedBadge size={12} /> : null}
                     </b>
                     <span className="muted">{u.name || 'Ismsiz'}</span>
                   </div>
@@ -196,7 +196,7 @@ export default function Users() {
                       <ShieldCheck /> Admin
                     </span>
                   )}
-                  {u.is_verified && (
+                  {u?.is_verified && (
                     <span className="admin-chip chip-blue">
                       <BadgeCheck /> Verified
                     </span>
@@ -228,8 +228,8 @@ export default function Users() {
                   </button>
                   <button
                     type="button"
-                    className={`ua-btn verify${u.is_verified ? ' on' : ''}`}
-                    title={u.is_verified ? 'Verified belgisini olib tashlash' : 'Verified belgisi berish'}
+                    className={`ua-btn verify${u?.is_verified ? ' on' : ''}`}
+                    title={u?.is_verified ? 'Verified belgisini olib tashlash' : 'Verified belgisi berish'}
                     disabled={!!busy[`verify-${u.id}`]}
                     onClick={() => toggle(u.id, 'verify')}
                   >

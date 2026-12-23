@@ -269,7 +269,7 @@ export default function Analytics() {
                     <div className="rank-info">
                       <b>
                         {u.username}
-                        {u.is_verified ? <VerifiedBadge size={11} /> : null}
+                        {u?.is_verified ? <VerifiedBadge size={11} /> : null}
                         <RoleBadge role={u.role} />
                       </b>
                       <span className="muted">{u.name || 'Ismsiz'}</span>

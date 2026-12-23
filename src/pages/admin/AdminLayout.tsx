@@ -101,7 +101,7 @@ export default function AdminLayout() {
             <div>
               <b>
                 {user.username}
-                {user.is_verified ? <VerifiedBadge size={12} /> : null}
+                {user?.is_verified ? <VerifiedBadge size={12} /> : null}
               </b>
               <span>Administrator</span>
             </div>
