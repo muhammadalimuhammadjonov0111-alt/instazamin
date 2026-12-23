@@ -145,3 +145,23 @@
 .storage-meter i { display: block; height: 100%; border-radius: inherit; background: var(--gradient); transition: width 0.5s var(--spring); }
 .settings-card .btn-outline { display: inline-flex; align-items: center; gap: 6px; }
 .settings-card .btn-outline svg { width: 14px; height: 14px; }
+
+/* Admin Panelga kirish */
+.btn-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  margin-bottom: 14px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 179, 1, 0.4);
+  background: linear-gradient(135deg, rgba(245, 179, 1, 0.16), rgba(220, 39, 67, 0.1));
+  color: var(--text);
+  font-weight: 800;
+  font-size: 13px;
+  transition: transform 0.15s var(--spring), box-shadow 0.2s;
+}
+.btn-admin:hover { box-shadow: 0 10px 26px -14px rgba(245, 179, 1, 0.8); transform: translateY(-1px); }
+.btn-admin:active { transform: scale(0.96); }
+.btn-admin svg { width: 16px; height: 16px; color: #ffd75e; }

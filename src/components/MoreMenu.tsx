@@ -59,6 +59,13 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
     <div className="more-menu" ref={ref} role="menu">
       <p className="more-title">Yana</p>
 
+      {user?.is_admin && (
+        <Link to="/admin/cloud" className="more-item admin-link" onClick={onClose} role="menuitem">
+          <ShieldCheck />
+          <span>Admin Panel</span>
+        </Link>
+      )}
+
       <Link to="/settings" className="more-item" onClick={onClose} role="menuitem">
         <Settings />
         <span>{t('nav.settings')}</span>
@@ -113,13 +120,6 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
         <span>{t('more.premium')}</span>
         {user?.is_premium && <span className="more-tag">Faol</span>}
       </Link>
-
-      {user?.is_admin && (
-        <Link to="/admin" className="more-item" onClick={onClose} role="menuitem">
-          <ShieldCheck />
-          <span>Admin panel</span>
-        </Link>
-      )}
 
       <div className="more-sep" />
 

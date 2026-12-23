@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Crown, Database, LifeBuoy, Send, Sparkles, Sun, Zap } from 'lucide-react';
+import { Check, Crown, Database, LifeBuoy, Send, ShieldCheck, Sparkles, Sun, Zap } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -190,6 +190,12 @@ export default function Settings() {
   return (
     <>
       <h2 className="page-title">{t('settings.title')}</h2>
+
+      {user?.is_admin && (
+        <button type="button" className="btn-admin" onClick={() => navigate('/admin/cloud')}>
+          <ShieldCheck /> Admin Panelga kirish
+        </button>
+      )}
 
       <div className="card settings-card">
         <h3>{t('settings.language')}</h3>
