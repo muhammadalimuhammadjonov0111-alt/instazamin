@@ -1,0 +1,124 @@
+/* ============ 2027 Royal Luxury 3D Glass & Gold ============ */
+
+body {
+  background: radial-gradient(circle at 20% 10%, #171c3a 0%, #090b14 55%, #05060a 100%) !important;
+}
+
+/* Mesh glow - mavjud fon sharlari oltin-zumrad-binafsha */
+.orb {
+  filter: blur(110px) !important;
+  opacity: 0.32 !important;
+}
+.orb-purple { background: #7c3aed !important; }
+.orb-blue { background: #10b981 !important; }
+.orb-pink { background: #d4af37 !important; }
+
+/* 3D Liquid Glass & Gold */
+.post.post,
+.modal.modal,
+.sidebar.sidebar,
+.stories-panel.stories-panel,
+.more-menu.more-menu,
+.quest-panel,
+.quest-card.quest-card,
+.ny-countdown.ny-countdown,
+.rp-suggestions.rp-suggestions,
+.profile.profile,
+.admin-card.admin-card {
+  background: linear-gradient(155deg, rgba(28, 33, 54, 0.72) 0%, rgba(10, 12, 22, 0.88) 100%) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.35) !important;
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Ambient cinema glow + 20px radius */
+.post-media-wrap,
+.cloud-media,
+.reel-video-wrap {
+  border-radius: 20px !important;
+  box-shadow:
+    0 20px 45px -12px rgba(212, 175, 55, 0.25),
+    0 0 34px rgba(124, 58, 237, 0.18) !important;
+  transition: transform 0.4s var(--spring), box-shadow 0.4s ease;
+}
+.post-media-wrap:hover,
+.cloud-media:hover {
+  transform: scale(1.01);
+  box-shadow:
+    0 24px 55px -12px rgba(212, 175, 55, 0.35),
+    0 0 42px rgba(124, 58, 237, 0.26) !important;
+}
+
+/* Shampan-oltin gradient tugmalar + shimmer + prujina */
+.btn-primary,
+.btn-admin,
+.mini-wheel,
+.install-btn,
+.quest-claim,
+.ny-gift {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, #f7e7a1, #d4af37 45%, #a855f7 100%) !important;
+  color: #1a1200 !important;
+  transition: transform 0.14s var(--spring), box-shadow 0.2s;
+}
+.btn-primary::after,
+.btn-admin::after,
+.mini-wheel::after,
+.install-btn::after,
+.quest-claim::after,
+.ny-gift::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  animation: royal-shimmer 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes royal-shimmer {
+  0%, 60% { left: -60%; }
+  100% { left: 130%; }
+}
+.btn-primary:active,
+.btn-admin:active,
+.mini-wheel:active,
+.install-btn:active,
+.quest-claim:active,
+.ny-gift:active {
+  transform: scale(0.96);
+}
+
+/* Aktiv menyu - oltin shisha */
+.nav-link.active {
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), rgba(168, 85, 247, 0.1)) !important;
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  box-shadow: 0 8px 24px -6px rgba(212, 175, 55, 0.35) !important;
+}
+.nav-link.active svg {
+  filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.8)) !important;
+}
+
+/* Oltin sarlavha gradienti */
+.logo,
+.profile-username,
+.admin-main h1 {
+  background-image: linear-gradient(90deg, #f7e7a1, #d4af37 45%, #c084fc) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Qat'iy tartib: gorizontal skroll yo'q, chat 100dvh */
+.sidebar { overflow-x: hidden !important; }
+.direct-layout { height: 100dvh; max-height: 100dvh; overflow: hidden; }
+.cc-head,
+.cc-form { flex-shrink: 0; }
+.cc-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }

@@ -9,6 +9,7 @@ import './styles/layers.css';
 import './styles/luxury-theme.css';
 import './styles/new-year-2027.css';
 import './styles/royal-winter.css';
+import './styles/royal-luxury.css';
 
 const savedTheme = localStorage.getItem('theme');
 // PWA service worker - faqat productionda (dev'da kesh muammolari bo'lmasligi uchun)
