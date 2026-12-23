@@ -130,12 +130,13 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
       ))}
       {groups.map((g, i) => {
         const unseen = g.stories.some((s) => !s.seen);
+        const owner = g.user ?? { id: i, username: 'foydalanuvchi', avatar: '' };
         return (
-          <button type="button" className="story-item" key={g.user.id} onClick={() => onOpen(i)}>
-            <span className={`story-ring ${unseen ? 'unseen' : 'seen'}${closeFriends.includes(g.user.username) ? ' close' : ''}`}>
-              <Avatar user={g.user} size="md" />
+          <button type="button" className="story-item" key={owner.id} onClick={() => onOpen(i)}>
+            <span className={`story-ring ${unseen ? 'unseen' : 'seen'}${closeFriends.includes(owner.username) ? ' close' : ''}`}>
+              <Avatar user={owner} size="md" />
             </span>
-            <span className="story-name">{g.user.username}</span>
+            <span className="story-name">{owner.username}</span>
           </button>
         );
       })}

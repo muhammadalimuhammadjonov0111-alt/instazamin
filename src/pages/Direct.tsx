@@ -121,7 +121,7 @@ export default function Direct() {
   // Chat avtomatik ochiq turadi (demo uchun birinchi navbatda @uzb_cars).
   useEffect(() => {
     if (selectedId !== null || conversations.length === 0) return;
-    const preferred = conversations.find((c) => c.user.username === 'uzb_cars');
+    const preferred = conversations.find((c) => (c.user?.username || 'foydalanuvchi') === 'uzb_cars');
     const meaningful = conversations.find((c) => (c.lastText || '').trim().length > 3);
     setSelectedId((preferred ?? meaningful ?? conversations[0]).id);
   }, [conversations, selectedId]);
@@ -136,8 +136,8 @@ export default function Direct() {
   const filtered = q
     ? conversations.filter(
         (c) =>
-          c.user.username.toLowerCase().includes(q) ||
-          (c.user.name || '').toLowerCase().includes(q) ||
+          (c.user?.username || 'foydalanuvchi').toLowerCase().includes(q) ||
+          ((c.user?.name || '') || '').toLowerCase().includes(q) ||
           (c.lastText || '').toLowerCase().includes(q)
       )
     : conversations;
@@ -196,10 +196,10 @@ export default function Direct() {
                 setShowChatMobile(true);
               }}
             >
-              <Avatar user={c.user} size="md" online={c.online} />
+              <Avatar user={c.user ?? { username: '?', avatar: '' }} size="md" online={c.online} />
               <div className="conv-mid">
                 <b>
-                  {c.user.username}
+                  {(c.user?.username || 'foydalanuvchi')}
                   {!!c.streak && (
                     <span className="conv-streak">
                       <Flame /> {c.streak}

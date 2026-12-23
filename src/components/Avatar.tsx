@@ -20,26 +20,30 @@ function hueFor(username: string): number {
 export function Avatar({ user, size = 'sm', online = false }: AvatarProps) {
   const cls = `avatar avatar-${size}`;
   const [failed, setFailed] = useState(false);
+  // user har doim bo'lmasligi mumkin - xavfsiz qiymatlar
+  const username = user?.username || '?';
+  const avatar = user?.avatar || '';
+  const isPremium = !!(user as { is_premium?: boolean } | undefined)?.is_premium;
 
   // Avatar manzili o'zgarsa, qaytadan urinib ko'ramiz.
-  useEffect(() => setFailed(false), [user.avatar]);
+  useEffect(() => setFailed(false), [avatar]);
 
   return (
-    <span className={`avatar-wrap${user.is_premium ? ' premium' : ''}`}>
-      {user.avatar && !failed ? (
+    <span className={`avatar-wrap${isPremium ? ' premium' : ''}`}>
+      {avatar && !failed ? (
         <img
           className={cls}
-          src={user.avatar}
-          alt={user.username}
+          src={avatar}
+          alt={username}
           draggable={false}
           onError={() => setFailed(true)}
         />
       ) : (
         <span
           className={`${cls} avatar-letter`}
-          style={{ background: `hsl(${hueFor(user.username)} 55% 34%)` }}
+          style={{ background: `hsl(${hueFor(username)} 55% 34%)` }}
         >
-          {user.username.charAt(0).toUpperCase()}
+          {username.charAt(0).toUpperCase()}
         </span>
       )}
       {online && <span className="online-dot" />}
