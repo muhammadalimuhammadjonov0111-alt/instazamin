@@ -47,9 +47,15 @@ export function ProfileDashboard({ username }: { username: string }) {
 
   if (!data) return null;
 
-  const max = Math.max(...data.growth.map((g) => g.value), 1);
-  const points = data.growth
-    .map((g, i) => `${(i / Math.max(1, data.growth.length - 1)) * 300},${80 - (g.value / max) * 68}`)
+  // API qismiy javob bersa ham yiqilmaymiz
+  const growth = Array.isArray(data.growth) ? data.growth : [];
+  const topPosts = Array.isArray(data.topPosts) ? data.topPosts : [];
+  const views = Number(data.views || 0);
+  const visits = Number(data.visits || 0);
+  const followers = Number(data.followers || 0);
+  const max = Math.max(...growth.map((g) => Number(g.value) || 0), 1);
+  const points = growth
+    .map((g, i) => `${(i / Math.max(1, growth.length - 1)) * 300},${80 - ((Number(g.value) || 0) / max) * 68}`)
     .join(' ');
 
   return (
@@ -60,7 +66,7 @@ export function ProfileDashboard({ username }: { username: string }) {
         </span>
         <span className="dp-text">
           <b>{t('profile.dashboard')}</b>
-          <span>{t('profile.dashSub')} +{data.views.toLocaleString()} {t('profile.reach')}</span>
+          <span>{t('profile.dashSub')} +{views.toLocaleString()} {t('profile.reach')}</span>
         </span>
         <ChevronRight />
       </button>
@@ -83,17 +89,17 @@ export function ProfileDashboard({ username }: { username: string }) {
           <div className="dash-tiles">
             <div className="dash-tile">
               <Eye />
-              <b>{data.views.toLocaleString()}</b>
+              <b>{views.toLocaleString()}</b>
               <span>{t('dash.views')}</span>
             </div>
             <div className="dash-tile">
               <UserRound />
-              <b>{data.visits.toLocaleString()}</b>
+              <b>{visits.toLocaleString()}</b>
               <span>{t('dash.visits')}</span>
             </div>
             <div className="dash-tile">
               <Users />
-              <b>{data.followers.toLocaleString()}</b>
+              <b>{followers.toLocaleString()}</b>
               <span>{t('dash.followers')}</span>
             </div>
           </div>
@@ -121,7 +127,7 @@ export function ProfileDashboard({ username }: { username: string }) {
               />
             </svg>
             <div className="dash-days">
-              {data.growth.map((g, i) => (
+              {growth.map((g, i) => (
                 <span key={`${g.label}-${i}`}>{g.label}</span>
               ))}
             </div>
@@ -131,7 +137,7 @@ export function ProfileDashboard({ username }: { username: string }) {
             <div className="dash-block-head">
               <b>{t('dash.topPosts')}</b>
             </div>
-            {data.topPosts.map((p, i) => (
+            {topPosts.map((p, i) => (
               <div className="dash-top-item" key={p.id}>
                 <span className="dash-top-rank">{i + 1}</span>
                 <span className="dash-top-thumb">
@@ -146,7 +152,7 @@ export function ProfileDashboard({ username }: { username: string }) {
                 </span>
               </div>
             ))}
-            {data.topPosts.length === 0 && <p className="muted small">Hali post yo&apos;q</p>}
+            {topPosts.length === 0 && <p className="muted small">Hali post yo&apos;q</p>}
           </section>
         </Modal>
       )}
