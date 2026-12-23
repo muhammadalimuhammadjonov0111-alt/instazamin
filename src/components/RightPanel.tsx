@@ -69,7 +69,7 @@ export function RightPanel() {
             <Link to="/profile">{user?.username}</Link>
             {user?.is_verified ? <VerifiedBadge size={11} /> : null}
           </b>
-          <span>{user.name || 'InstaZamin foydalanuvchisi'}</span>
+          <span>{user?.name || 'InstaZamin foydalanuvchisi'}</span>
         </div>
         <Link to="/settings" className="rp-switch">
           {t('rp.switch')}
@@ -91,7 +91,7 @@ export function RightPanel() {
                 {u?.username}
                 {u?.is_verified ? <VerifiedBadge size={11} /> : null}
               </Link>
-              <span>{u.name || 'Tavsiya etiladi'}</span>
+              <span>{u?.name || 'Tavsiya etiladi'}</span>
             </div>
             <button
               type="button"
