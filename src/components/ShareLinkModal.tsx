@@ -21,7 +21,7 @@ export function ShareLinkModal({ link, title = 'Havolani ulashish', onClose }: S
 
   useEffect(() => {
     api<{ conversations: Conversation[] }>('/conversations')
-      .then((d) => setConversations(d.conversations))
+      .then((d) => setConversations(Array.isArray(d?.conversations) ? d.conversations : []))
       .catch(() => {});
   }, []);
 

@@ -36,7 +36,7 @@ export default function Support() {
   const load = useCallback(async () => {
     try {
       const d = await api<{ tickets: Ticket[]; stats: { open: number; answered: number } }>('/admin/support');
-      setTickets(d.tickets);
+      setTickets(Array.isArray(d?.tickets) ? d.tickets : []);
       setStats(d.stats);
       setError('');
     } catch (err) {

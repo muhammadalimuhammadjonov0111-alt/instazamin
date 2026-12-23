@@ -37,7 +37,7 @@ export default function Wishes() {
   const load = useCallback(async () => {
     try {
       const d = await api<{ wishes: Wish[]; stats: typeof stats }>('/admin/wishes');
-      setWishes(d.wishes);
+      setWishes(Array.isArray(d?.wishes) ? d.wishes : []);
       setStats(d.stats);
       setError('');
     } catch (err) {

@@ -36,7 +36,7 @@ export default function Comments() {
       const d = await api<{ comments: AdminComment[]; commentsDisabled: boolean }>(
         `/admin/comments?q=${encodeURIComponent(query)}`
       );
-      setComments(d.comments);
+      setComments(Array.isArray(d?.comments) ? d.comments : []);
       setDisabled(d.commentsDisabled);
       setError('');
     } catch (err) {

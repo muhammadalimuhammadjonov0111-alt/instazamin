@@ -56,7 +56,7 @@ export default function Users() {
       const d = await api<{ users: AdminUser[]; stats: UsersStats }>(
         `/admin/users?q=${encodeURIComponent(query)}`
       );
-      setUsers(d.users);
+      setUsers(Array.isArray(d?.users) ? d.users : []);
       setStats(d.stats);
       setError('');
     } catch (err) {

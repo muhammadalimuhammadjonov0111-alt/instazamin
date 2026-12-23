@@ -19,7 +19,7 @@ export function ShareModal({ postId, onClose }: ShareModalProps) {
 
   useEffect(() => {
     api<{ conversations: Conversation[] }>('/conversations')
-      .then((data) => setConversations(data.conversations))
+      .then((data) => setConversations(Array.isArray(data?.conversations) ? data.conversations : []))
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
   }, [showToast]);
 

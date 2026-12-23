@@ -42,7 +42,7 @@ export default function Reports() {
       const d = await api<{ reports: AdminReport[]; stats: { open: number; resolved: number } }>(
         `/admin/reports?status=${filter === 'all' ? '' : filter}`
       );
-      setReports(d.reports);
+      setReports(Array.isArray(d?.reports) ? d.reports : []);
       setStats(d.stats);
       setError('');
     } catch (err) {

@@ -129,7 +129,7 @@ export default function Settings() {
       setTText('');
       showToast('Murojaat yuborildi');
       const d = await api<{ tickets: SupportTicket[] }>('/tickets');
-      setTickets(d.tickets);
+      setTickets(Array.isArray(d?.tickets) ? d.tickets : []);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Xatolik');
     } finally {

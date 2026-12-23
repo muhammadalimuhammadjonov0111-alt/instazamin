@@ -27,7 +27,7 @@ export default function Announcements() {
   const load = useCallback(async () => {
     try {
       const d = await api<{ announcements: Announcement[] }>('/admin/announcements');
-      setHistory(d.announcements);
+      setHistory(Array.isArray(d?.announcements) ? d.announcements : []);
     } catch {
       /* tarix yuklanmasa ham e'lon yuborish ishlayveradi */
     } finally {

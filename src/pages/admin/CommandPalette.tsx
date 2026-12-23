@@ -79,8 +79,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       }
       api<{ users: PaletteUser[]; posts: PalettePost[] }>(`/admin/search?q=${encodeURIComponent(q.trim())}`)
         .then((d) => {
-          setUsers(d.users);
-          setPosts(d.posts);
+          setUsers(Array.isArray(d?.users) ? d.users : []);
+          setPosts(Array.isArray(d?.posts) ? d.posts : []);
         })
         .catch(() => {});
     }, 200);

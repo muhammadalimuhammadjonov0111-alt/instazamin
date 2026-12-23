@@ -32,7 +32,7 @@ export function CommentsSection({ postId }: CommentsSectionProps) {
   const load = async () => {
     try {
       const data = await api<{ comments: Comment[] }>(`/posts/${postId}/comments`);
-      setComments(data.comments);
+      setComments(Array.isArray(data?.comments) ? data.comments : []);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Xatolik', 'error');
     }

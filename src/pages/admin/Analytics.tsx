@@ -65,10 +65,10 @@ export default function Analytics() {
     setLoading(true);
     setError('');
     try {
-      const d = await api<{ topPosts: TopPost[]; topUsers: TopUser[]; days: Day[] }>('/admin/analytics');
-      setTopPosts(d.topPosts);
-      setTopUsers(d.topUsers);
-      setDays(d.days);
+      const d = await api<{ topPosts?: TopPost[]; topUsers?: TopUser[]; days?: Day[] }>('/admin/analytics');
+      setTopPosts(d.topPosts ?? []);
+      setTopUsers(d.topUsers ?? []);
+      setDays(d.days ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Texnik nosozlik');
     } finally {

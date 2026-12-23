@@ -60,8 +60,8 @@ export default function Dashboard() {
     try {
       const d = await api<{ stats: DashStat[]; days: Day[]; recentUsers: RecentUser[] }>('/admin/dashboard');
       setStats(d.stats);
-      setDays(d.days);
-      setRecent(d.recentUsers);
+      setDays(Array.isArray(d?.days) ? d.days : []);
+      setRecent(Array.isArray(d?.recentUsers) ? d.recentUsers : []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Texnik nosozlik');
     } finally {

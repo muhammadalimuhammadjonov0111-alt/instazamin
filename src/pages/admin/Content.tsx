@@ -63,7 +63,7 @@ export default function Content() {
       const d = await api<{ posts: AdminPost[]; stats: ContentStats }>(
         `/admin/posts?q=${encodeURIComponent(query)}&kind=${kindFilter === 'all' ? '' : kindFilter}`
       );
-      setPosts(d.posts);
+      setPosts(Array.isArray(d?.posts) ? d.posts : []);
       setStats(d.stats);
       setError('');
     } catch (err) {

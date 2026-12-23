@@ -26,7 +26,9 @@ export async function api<T>(path: string, { method = 'GET', body }: RequestOpti
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-  const data = (await res.json().catch(() => ({}))) as { error?: string };
+  const isJson = res.headers.get('content-type')?.includes('application/json');
+  const data = isJson ? ((await res.json().catch(() => ({}))) as { error?: string }) : {};
   if (!res.ok) throw new Error(data.error || "Ulanishda xatolik. Internetni tekshirib, qayta urinib ko'ring.");
+  if (!isJson) throw new Error("Server javobi noto'g'ri: API topilmadi (HTML qaytdi).");
   return data as T;
 }
