@@ -40,8 +40,8 @@ export default function Premium() {
   useEffect(() => {
     api<{ premium: boolean; benefits: Benefit[] }>('/premium')
       .then((d) => {
-        setPremium(d.premium);
-        setBenefits(d.benefits);
+        setPremium(!!d?.premium);
+        setBenefits(Array.isArray(d?.benefits) ? d.benefits : []);
       })
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
   }, [showToast]);

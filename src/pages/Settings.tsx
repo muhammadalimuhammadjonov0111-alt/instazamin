@@ -98,16 +98,16 @@ export default function Settings() {
 
   useEffect(() => {
     api<{ posts: Post[] }>('/archive')
-      .then((d) => setArchive(d.posts))
+      .then((d) => setArchive(Array.isArray(d?.posts) ? d.posts : []))
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
     api<{ tickets: SupportTicket[] }>('/tickets')
-      .then((d) => setTickets(d.tickets))
+      .then((d) => setTickets(Array.isArray(d?.tickets) ? d.tickets : []))
       .catch(() => {});
     fetchProfiles()
-      .then(setCloudUsers)
+      .then((list) => setCloudUsers(Array.isArray(list) ? list : []))
       .catch(() => {});
     api<{ users: User[] }>('/blocks')
-      .then((d) => setBlocked(d.users))
+      .then((d) => setBlocked(Array.isArray(d?.users) ? d.users : []))
       .catch(() => {});
   }, [showToast]);
 

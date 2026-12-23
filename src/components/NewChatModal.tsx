@@ -25,7 +25,7 @@ export function NewChatModal({ onClose, onOpen }: NewChatModalProps) {
         const data = q.trim()
           ? await api<{ users: User[] }>(`/search?q=${encodeURIComponent(q.trim())}`)
           : await api<{ users: User[] }>('/suggested');
-        setUsers(data.users);
+        setUsers(Array.isArray(data?.users) ? data.users : []);
       } catch {
         /* jim */
       }
@@ -69,7 +69,7 @@ export function NewChatModal({ onClose, onOpen }: NewChatModalProps) {
       <div className="nc-label">Taklif qilinadi</div>
 
       <div className="nc-list">
-        {users.map((u) => (
+        {(users || []).map((u) => (
           <button type="button" className="nc-user" key={u.id} disabled={busy === u.id} onClick={() => start(u)}>
             <Avatar user={u} size="md" />
             <div className="nc-user-info">
@@ -87,7 +87,7 @@ export function NewChatModal({ onClose, onOpen }: NewChatModalProps) {
             </span>
           </button>
         ))}
-        {users.length === 0 && (
+        {(users || []).length === 0 && (
           <p className="nc-empty">
             <UserRound /> Hech kim topilmadi
           </p>
