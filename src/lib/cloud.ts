@@ -356,3 +356,25 @@ export async function deleteCloudPost(id: string): Promise<boolean> {
   if (error) console.error("Post o'chirish xatosi:", error.message);
   return !error;
 }
+
+/* ---------------- avatar keshi va izohlarni o'chirish ---------------- */
+
+let avatarCache: Record<string, string> | null = null;
+
+/** Barcha profillarning avatar manzillari (bir marta yuklanadi). */
+export async function getProfileAvatarMap(force = false): Promise<Record<string, string>> {
+  if (avatarCache && !force) return avatarCache;
+  const list = await fetchProfiles();
+  const map: Record<string, string> = {};
+  for (const p of list) map[p.username] = p.avatar_url || '';
+  avatarCache = map;
+  return map;
+}
+
+/** Izoh/xabarni o'chirish (o'ziniki bo'lsa). */
+export async function deleteCloudMessage(id: number): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.from('messages').delete().eq('id', id);
+  if (error) console.error("Xabar o'chirish xatosi:", error.message);
+  return !error;
+}

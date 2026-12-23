@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Cloud, Heart, MessageCircle, Send } from 'lucide-react';
+import { BadgeCheck, Cloud, Heart, MessageCircle, Reply, Send, Trash2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { timeAgo } from '../lib/format';
 import {
   addCloudComment,
+  deleteCloudMessage,
   fetchCloudComments,
-  subscribeCloudComments,
+  getProfileAvatarMap,
   sendCloudNotification,
+  subscribeCloudComments,
   updateCloudPostLikedBy,
   type CloudMessage,
   type CloudPost,
 } from '../lib/cloud';
 import { addCoins, removeCoins } from '../lib/useCoins';
 import { markViewed } from '../lib/useViewed';
+import { Avatar } from './Avatar';
 import '../styles/cloud-post.css';
 
 /** Supabase bulutidan kelgan post (boshqa shahardagi foydalanuvchi). */
@@ -31,9 +34,36 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
   const [heartKey, setHeartKey] = useState(0);
   const [comments, setComments] = useState<CloudMessage[]>([]);
   const [text, setText] = useState('');
+  const [replyTo, setReplyTo] = useState<CloudMessage | null>(null);
+  const [commentLikes, setCommentLikes] = useState<Record<number, boolean>>({});
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
   const cardRef = useRef<HTMLElement>(null);
 
-  // Ekranga chiqqanda "ko'rildi" deb belgilanadi (hisoblagich uchun).
+  // Muallif avatarlari - profiles jadvalidan (keshlangan).
+  useEffect(() => {
+    getProfileAvatarMap()
+      .then(setAvatars)
+      .catch(() => {});
+  }, []);
+
+  // Izohlar real vaqtda yangilanadi.
+  useEffect(() => {
+    let alive = true;
+    fetchCloudComments(post.id)
+      .then((list) => {
+        if (alive) setComments(list);
+      })
+      .catch(() => {});
+    const unsubscribe = subscribeCloudComments(post.id, (m) => {
+      setComments((cs) => (cs.some((x) => x.id === m.id) ? cs : [...cs, m]));
+    });
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
+  }, [post.id]);
+
+  // Ko'rilganini belgilash (jami ko'rilganlar hisoblagichi uchun).
   useEffect(() => {
     const el = cardRef.current;
     if (!el) return;
@@ -56,26 +86,8 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     };
   }, [post.id]);
 
-  // Izohlar real vaqtda yangilanadi - hamma akkauntga bir xil ko'rinadi.
-  useEffect(() => {
-    let alive = true;
-    fetchCloudComments(post.id)
-      .then((list) => {
-        if (alive) setComments(list);
-      })
-      .catch(() => {});
-    const unsubscribe = subscribeCloudComments(post.id, (m) => {
-      setComments((cs) => (cs.some((x) => x.id === m.id) ? cs : [...cs, m]));
-    });
-    return () => {
-      alive = false;
-      unsubscribe();
-    };
-  }, [post.id]);
-
   const toggleLike = async () => {
     if (!user) return;
-    // 1 foydalanuvchi = 1 like: ro'yxatda bo'lsa olib tashlaymiz, bo'lmasa qo'shamiz
     const next = likedBy.includes(user.username)
       ? likedBy.filter((u) => u !== user.username)
       : [...likedBy, user.username];
@@ -92,15 +104,16 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
 
   const onDoubleTap = () => {
     setHeartKey((k) => k + 1);
-    // Allaqachon like bosilgan bo'lsa - faqat animatsiya, son o'zgarmaydi
     if (!liked) toggleLike();
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const value = text.trim();
-    if (!value || !user) return;
+    const raw = text.trim();
+    if (!raw || !user) return;
+    const value = replyTo ? `@${replyTo.sender_username} ${raw}` : raw;
     setText('');
+    setReplyTo(null);
     const optimistic: CloudMessage = {
       id: -Date.now(),
       sender_username: user.username,
@@ -113,10 +126,22 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     await sendCloudNotification(post.username, user.username, 'comment', `${user.username} izoh qoldirdi: ${value}`).catch(() => {});
   };
 
+  const removeComment = async (id: number) => {
+    if (id < 0) {
+      setComments((cs) => cs.filter((c) => c.id !== id));
+      return;
+    }
+    const ok = await deleteCloudMessage(id);
+    if (ok) setComments((cs) => cs.filter((c) => c.id !== id));
+  };
+
+  const authorAvatar =
+    post.username === user?.username ? user?.avatar || avatars[post.username] || '' : avatars[post.username] || '';
+
   return (
     <article className="cloud-post card" ref={cardRef}>
       <header className="cloud-head">
-        <span className="cloud-avatar">{post.username.charAt(0).toUpperCase()}</span>
+        <Avatar user={{ username: post.username, avatar: authorAvatar }} size="sm" />
         <div className="cloud-user">
           <b>{post.username}</b>
           <span className="time">{timeAgo(post.created_at)}</span>
@@ -163,11 +188,57 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
 
       {comments.length > 0 && (
         <div className="cloud-comments">
-          {comments.slice(-3).map((c) => (
-            <p key={c.id}>
-              <b>{c.sender_username}</b> {c.text}
-            </p>
-          ))}
+          {comments.slice(-5).map((c) => {
+            const isMine = c.sender_username === user?.username;
+            const commentLiked = !!commentLikes[c.id];
+            return (
+              <div className="cloud-comment" key={c.id}>
+                <Avatar
+                  user={{ username: c.sender_username, avatar: avatars[c.sender_username] || '' }}
+                  size="sm"
+                />
+                <div className="cloud-comment-body">
+                  <div className="cloud-comment-top">
+                    <b>
+                      {c.sender_username}
+                      {c.sender_username === 'admin' && <BadgeCheck className="comment-verified" />}
+                    </b>
+                    <span className="muted">{timeAgo(c.created_at)}</span>
+                  </div>
+                  <p>{c.text}</p>
+                  <div className="cloud-comment-actions">
+                    <button type="button" onClick={() => setReplyTo(c)}>
+                      <Reply /> Javob berish
+                    </button>
+                    <button
+                      type="button"
+                      className={commentLiked ? 'liked' : ''}
+                      onClick={() => setCommentLikes((m) => ({ ...m, [c.id]: !m[c.id] }))}
+                    >
+                      <Heart fill={commentLiked ? 'currentColor' : 'none'} />
+                    </button>
+                    {isMine && (
+                      <button type="button" className="danger" onClick={() => removeComment(c.id)}>
+                        <Trash2 />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {replyTo && (
+        <div className="cloud-reply-chip">
+          <Reply />
+          <span>
+            <b>@{replyTo.sender_username}</b> ga javob
+          </span>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Bekor qilish">
+            <X />
+          </button>
         </div>
       )}
 
