@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, getToken, setToken } from '../api/client';
 import { supabase } from '../lib/supabase';
-import { upsertProfile, type CloudProfile } from '../lib/cloud';
+import { fetchCloudProfile, upsertProfile, type CloudProfile } from '../lib/cloud';
 import { getCoins } from '../lib/useCoins';
 import { lockAdmin } from '../lib/adminGate';
 import type { AuthResponse, User } from '../types';
@@ -89,6 +89,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       zamin_coins: getCoins(),
     }).catch(() => {});
   }, [user]);
+
+  // Ochilishda bulutdagi eng so'nggi avatarni mahalliy holatga olib kelamiz.
+  useEffect(() => {
+    const cached = readProfile();
+    if (!cached?.username) return;
+    let alive = true;
+    fetchCloudProfile(cached.username)
+      .then((cloud) => {
+        if (!alive || !cloud?.avatar_url) return;
+        const merged = { ...cached, avatar: cloud.avatar_url, name: cloud.full_name || cached.name };
+        setUserState(merged);
+        saveProfile(merged);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!getToken()) {

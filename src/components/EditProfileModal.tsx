@@ -3,8 +3,8 @@ import { Camera, Eye, EyeOff, Lock, Save, Upload, UserRound, X } from 'lucide-re
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { compressImage } from '../lib/media';
-import { saveCloudProfile, uploadMedia } from '../lib/cloud';
+import { avatarDataUrl } from '../lib/media';
+import { saveCloudProfile, updatePostsAvatar, uploadMedia } from '../lib/cloud';
 import { getCoins } from '../lib/useCoins';
 import type { User } from '../types';
 import { Avatar } from './Avatar';
@@ -45,7 +45,7 @@ export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalPro
   const pickAvatar = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const data = await compressImage(file, 400, 0.9);
+      const data = await avatarDataUrl(file);
       setAvatar(data);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Rasm yuklanmadi');
@@ -79,6 +79,9 @@ export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalPro
       console.error('Supabase profil xatosi:', err);
       return false;
     });
+
+    // Postlardagi avatarni ham yangilaymiz
+    await updatePostsAvatar(nextUsername, nextAvatar).catch(() => {});
 
     // 2) Lokal backend bo'lsa, uni ham sinxronlaymiz (jim)
     let savedUser: User = {

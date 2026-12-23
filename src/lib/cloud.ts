@@ -390,3 +390,10 @@ export async function markCloudMessagesRead(me: string, partner: string): Promis
     .or('is_read.is.null,is_read.eq.false');
   if (error) console.error("O'qilgan belgilash xatosi:", error.message);
 }
+
+/** Foydalanuvchi postlaridagi avatarni yangilaydi. */
+export async function updatePostsAvatar(username: string, avatarUrl: string): Promise<void> {
+  if (!supabase || !username) return;
+  const { error } = await supabase.from('posts').update({ user_avatar: avatarUrl }).eq('username', username);
+  if (error) console.error('Post avatarlarini yangilash xatosi:', error.message);
+}
