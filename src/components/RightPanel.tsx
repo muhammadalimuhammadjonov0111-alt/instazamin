@@ -32,10 +32,12 @@ export function RightPanel() {
       )
     ).then((rows) => {
       if (!alive) return;
-      setPeople(rows.filter((r): r is { user: User; isFollowing: boolean } => !!r).map((r) => r.user));
-      setFollowing(
-        Object.fromEntries(rows.filter((r): r is { user: User; isFollowing: boolean } => !!r).map((r) => [r.user.id, r.isFollowing]))
+      // user maydoni bo'lmagan javoblar ham bo'lishi mumkin - faqat haqiqiy foydalanuvchilarni olamiz
+      const valid = rows.filter(
+        (r): r is { user: User; isFollowing: boolean } => !!r && !!r.user
       );
+      setPeople(valid.map((r) => r.user));
+      setFollowing(Object.fromEntries(valid.map((r) => [r.user.id, r.isFollowing])));
     });
     return () => {
       alive = false;
@@ -81,9 +83,9 @@ export function RightPanel() {
           <b>{t('rp.forYou')}</b>
           <Link to="/explore">{t('rp.seeAll')}</Link>
         </div>
-        {people.map((u) => (
-          <div className="rp-person" key={u.id}>
-            <Link to={`/profile/${u?.username}`}>
+        {people.filter(Boolean).map((u) => (
+          <div className="rp-person" key={u?.id}>
+            <Link to={`/profile/${u?.username || 'foydalanuvchi'}`}>
               <Avatar user={u} size="sm" />
             </Link>
             <div className="rp-person-info">
