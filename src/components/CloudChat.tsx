@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Cloud,
   Copy,
   Flame,
   Forward,
@@ -96,6 +95,18 @@ function plainText(m: CloudMessage): string {
   return '';
 }
 
+/** Xabar vaqti — HH:MM ko'rinishida. */
+function msgTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** O'zimiz yuborgan xabar o'qilganmi (✓✓) — bazada is_read maydoni bor. */
+function isReadMsg(m: CloudMessage): boolean {
+  return (m as { is_read?: boolean | null }).is_read === true;
+}
+
 const REACTIONS: { emoji: string; Icon: LucideIcon }[] = [
   { emoji: '❤️', Icon: Heart },
   { emoji: '😂', Icon: Laugh },
@@ -165,6 +176,8 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
   const [pendingAudio, setPendingAudio] = useState<{ url: string; duration: number } | null>(null);
   const [replyTo, setReplyTo] = useState<{ id: number; username: string; text: string } | null>(null);
   const [reactionFor, setReactionFor] = useState<number | null>(null);
+  // Faol xabar (mobil bosishda chiqadigan ixcham gorizontal menyu).
+  const [toolsFor, setToolsFor] = useState<number | null>(null);
   const [menuFor, setMenuFor] = useState<CloudMessage | null>(null);
   const [forwardFor, setForwardFor] = useState<CloudMessage | null>(null);
   const [people, setPeople] = useState<CloudProfile[]>([]);
@@ -588,13 +601,12 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
           <Avatar user={{ username: partner.username, avatar: partner.avatar_url || '' }} size="sm" />
           <div className="cc-user">
             <b>{partner.full_name || partner.username}</b>
-            <span>{partnerOnline ? 'Online' : '@' + partner.username}</span>
+            <span className={`cc-status${partnerOnline ? ' on' : ''}`}>
+              <i className="cc-status-dot" aria-hidden="true" />
+              {partnerOnline ? "Online" : "Yaqinda ko'rilgan"}
+            </span>
           </div>
         </button>
-        {partnerOnline && <span className="cc-online-dot" aria-label="Online" />}
-        <span className="cc-cloud">
-          <Cloud /> Bulut
-        </span>
       </header>
 
       {pinnedMsg && (
@@ -611,20 +623,38 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
         {visible.map(({ m, p }) => {
           const mine = m.sender_username === me;
           const EmojiIcon = reactions[m.id] ? reactionIcon(reactions[m.id]) : null;
+          const toolsOpen = toolsFor === m.id && reactionFor !== m.id;
           return (
-            <div className={`cc-row${mine ? ' mine' : ''}`} key={m.id}>
+            <div className={`cc-row${mine ? ' mine' : ''}${toolsOpen ? ' tools-open' : ''}`} key={m.id}>
               <div className="cc-tools">
-                <button type="button" onClick={() => setReactionFor(reactionFor === m.id ? null : m.id)} aria-label="Reaksiya">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToolsFor(null);
+                    setReactionFor(reactionFor === m.id ? null : m.id);
+                  }}
+                  aria-label="Reaksiya"
+                >
                   <Smile />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setReplyTo({ id: m.id, username: m.sender_username, text: plainText(m) })}
+                  onClick={() => {
+                    setToolsFor(null);
+                    setReplyTo({ id: m.id, username: m.sender_username, text: plainText(m) });
+                  }}
                   aria-label="Javob"
                 >
                   <Reply />
                 </button>
-                <button type="button" onClick={() => setMenuFor(m)} aria-label="Ko'proq">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToolsFor(null);
+                    setMenuFor(m);
+                  }}
+                  aria-label="Ko'proq"
+                >
                   <MoreVertical />
                 </button>
               </div>
@@ -635,9 +665,18 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
                   e.preventDefault();
                   setMenuFor(m);
                 }}
+                onClick={() => setToolsFor(toolsOpen ? null : m.id)}
               >
                 {renderContent(m, p)}
                 {translations[m.id] && <span className="cc-translation">{translations[m.id]}</span>}
+                <span className="cc-meta">
+                  <time dateTime={m.created_at}>{msgTime(m.created_at)}</time>
+                  {mine && (
+                    <span className={`cc-ticks${isReadMsg(m) ? ' read' : ''}`} aria-label={isReadMsg(m) ? "O'qilgan" : "O'qilmagan"}>
+                      {isReadMsg(m) ? '✓✓' : '✓'}
+                    </span>
+                  )}
+                </span>
                 {EmojiIcon && (
                   <span className="cc-reaction">
                     <EmojiIcon />

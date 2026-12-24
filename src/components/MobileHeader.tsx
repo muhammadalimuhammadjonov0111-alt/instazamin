@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Menu, MessageCircle } from 'lucide-react';
+import { Heart, Menu, Send } from 'lucide-react';
 import { useRealtime } from '../context/RealtimeContext';
 import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
 import { MoreMenu } from './MoreMenu';
@@ -21,11 +21,11 @@ export function MobileHeader() {
       </Link>
       <div className="mobile-actions">
         <Link to="/activity" className="mh-btn" aria-label="Bildirishnomalar">
-          <Heart />
+          <Heart size={22} strokeWidth={1.8} />
           {(notifUnread > 0 || cloudNotifUnread > 0) && <span className="heartbeat-dot" />}
         </Link>
         <Link to="/direct" className="mh-btn" aria-label="Xabarlar">
-          <MessageCircle />
+          <Send size={22} strokeWidth={1.8} />
           {totalUnread > 0 && <span className="mh-badge">{totalUnread > 9 ? '9+' : totalUnread}</span>}
         </Link>
         <button
@@ -36,7 +36,7 @@ export function MobileHeader() {
           aria-label="Menyu"
           aria-expanded={moreOpen}
         >
-          <Menu />
+          <Menu size={22} strokeWidth={1.8} />
         </button>
       </div>
       {moreOpen && <MoreMenu onClose={() => setMoreOpen(false)} />}

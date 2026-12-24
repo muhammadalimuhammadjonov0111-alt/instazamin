@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Bot, Cloud, Flame, MessageCircle, Search, Sparkles, SquarePen, X } from 'lucide-react';
+import { BadgeCheck, Cloud, Flame, MessageCircle, Search, Sparkles, SquarePen, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
@@ -56,23 +56,29 @@ export default function Direct() {
   const onlineUsers = usePresence(user?.username);
   useReadMap();
   const [cloudLast, setCloudLast] = useState<Record<string, string>>({});
+  const [cloudLastText, setCloudLastText] = useState<Record<string, string>>({});
   const [cloudUnreadId, setCloudUnreadId] = useState<Record<string, number>>({});
 
-  // Har bir bulut foydalanuvchisidan kelgan oxirgi xabar vaqti.
+  // Har bir bulut foydalanuvchisidan kelgan oxirgi xabar vaqti va matni.
   useEffect(() => {
     if (!user) return;
     fetchIncomingMessages(user.username)
       .then((list) => {
         const last: Record<string, string> = {};
+        const lastText: Record<string, string> = {};
         const unread: Record<string, number> = {};
         for (const m of list) {
-          if (!last[m.sender_username]) last[m.sender_username] = m.created_at;
+          if (!last[m.sender_username]) {
+            last[m.sender_username] = m.created_at;
+            lastText[m.sender_username] = m.text;
+          }
           // faqat is_read === false o'qilmagan hisoblanadi (null/true - o'qilgan)
           if ((m as { is_read?: boolean | null }).is_read === false) {
             unread[m.sender_username] = Math.max(unread[m.sender_username] || 0, m.id);
           }
         }
         setCloudLast(last);
+        setCloudLastText(lastText);
         setCloudUnreadId(unread);
       })
       .catch(() => {});
@@ -211,40 +217,47 @@ export default function Direct() {
                 <span className="muted">@zamin_ai · Rasmiy Aqlli Yordamchi</span>
               </div>
               <span className="zamin-ai-tag" aria-hidden="true">
-                <Bot />
+                <Sparkles size={16} />
               </span>
             </button>
           )}
 
-          {filtered.map((c) => (
-            <button
-              type="button"
-              className={`conv-item${c.id === selectedId ? ' active' : ''}`}
-              key={c.id}
-              onClick={() => {
-                setSelectedId(c.id);
-                setAiOpen(false);
-                setShowChatMobile(true);
-              }}
-            >
-              <Avatar user={c.user ?? { username: '?', avatar: '' }} size="md" online={c.online} />
-              <div className="conv-mid">
-                <b>
-                  {(c.user?.username || 'foydalanuvchi')}
-                  {!!c.streak && (
-                    <span className="conv-streak">
-                      <Flame /> {c.streak}
-                    </span>
-                  )}
-                </b>
-                <span className="muted">{c.lastText || 'Suhbatni boshlang'}</span>
-              </div>
-              <div className="conv-right">
-                <span className="conv-time">{convTime(c.lastAt)}</span>
-                {c.unread > 0 && <span className="badge">{c.unread}</span>}
-              </div>
-            </button>
-          ))}
+          {filtered.map((c) => {
+            const uname = c.user?.username || 'foydalanuvchi';
+            const unread = c.unread > 0;
+            return (
+              <button
+                type="button"
+                className={`conv-item${c.id === selectedId ? ' active' : ''}${unread ? ' unread' : ''}`}
+                key={c.id}
+                onClick={() => {
+                  setSelectedId(c.id);
+                  setAiOpen(false);
+                  setShowChatMobile(true);
+                }}
+              >
+                <Avatar user={c.user ?? { username: '?', avatar: '' }} size="md" online={c.online} />
+                <div className="conv-mid">
+                  <b>
+                    {c.user?.name || uname}
+                    {!!c.streak && (
+                      <span className="conv-streak">
+                        <Flame /> {c.streak}
+                      </span>
+                    )}
+                  </b>
+                  {/* oxirgi xabar matni • vaqt (yoki hali xabar bo'lmasa @username) */}
+                  <span className="muted">
+                    {c.lastText ? `${c.lastText} • ${convTime(c.lastAt)}` : `@${uname}`}
+                  </span>
+                </div>
+                <div className="conv-right">
+                  {unread && <span className="badge">{c.unread}</span>}
+                  {unread && <span className="unread-dot" aria-label="O'qilmagan xabar" />}
+                </div>
+              </button>
+            );
+          })}
           {q && filtered.length === 0 && filteredCloud.length === 0 && <p className="empty">Suhbat topilmadi</p>}
 
           {filteredCloud.length > 0 && (
@@ -252,36 +265,44 @@ export default function Direct() {
               <p className="cloud-users-title">
                 <Cloud /> {t('cloud.users')}
               </p>
-              {filteredCloud.map((p) => (
-                <button
-                  type="button"
-                  className={`conv-item${cloudPartner?.username === p.username ? ' active' : ''}${isUnreadFrom(p.username, cloudLast[p.username]) ? ' unread' : ''}`}
-                  key={`cloud-${p.username}`}
-                  onClick={() => {
-                    setCloudPartner(p);
-                    setSelectedId(null);
-                    setAiOpen(false);
-                    setShowChatMobile(true);
-                  }}
-                >
-                  <Avatar
-                    user={{ username: p.username, avatar: p.avatar_url || '' }}
-                    size="md"
-                    online={onlineUsers.includes(p.username)}
-                  />
-                  <div className="conv-mid">
-                    <b>{p.username}</b>
-                    <span className="muted">{p.full_name || 'InstaZamin foydalanuvchisi'}</span>
-                  </div>
-                  <span className="cloud-tag">
-                    <Cloud />
-                  </span>
-                  {((cloudUnreadId[p.username] || 0) > getReadId(user?.username || '', p.username) ||
-                    (!cloudUnreadId[p.username] && isUnreadFrom(p.username, cloudLast[p.username]))) && (
-                    <span className="unread-dot" aria-label="O'qilmagan xabar" />
-                  )}
-                </button>
-              ))}
+              {filteredCloud.map((p) => {
+                const cloudUnread =
+                  (cloudUnreadId[p.username] || 0) > getReadId(user?.username || '', p.username) ||
+                  (!cloudUnreadId[p.username] && isUnreadFrom(p.username, cloudLast[p.username]));
+                const rawLast = cloudLastText[p.username] || '';
+                const lastLine = rawLast
+                  ? rawLast.replace(/\s+/g, ' ').slice(0, 44) + (rawLast.length > 44 ? '…' : '')
+                  : `@${p.username}`;
+                return (
+                  <button
+                    type="button"
+                    className={`conv-item${cloudPartner?.username === p.username ? ' active' : ''}${cloudUnread ? ' unread' : ''}`}
+                    key={`cloud-${p.username}`}
+                    onClick={() => {
+                      setCloudPartner(p);
+                      setSelectedId(null);
+                      setAiOpen(false);
+                      setShowChatMobile(true);
+                    }}
+                  >
+                    <Avatar
+                      user={{ username: p.username, avatar: p.avatar_url || '' }}
+                      size="md"
+                      online={onlineUsers.includes(p.username)}
+                    />
+                    <div className="conv-mid">
+                      <b>{p.full_name || p.username}</b>
+                      <span className="muted">{lastLine}</span>
+                    </div>
+                    <div className="conv-right">
+                      {cloudLast[p.username] && (
+                        <span className="conv-time">{convTime(cloudLast[p.username])}</span>
+                      )}
+                      {cloudUnread && <span className="unread-dot" aria-label="O'qilmagan xabar" />}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

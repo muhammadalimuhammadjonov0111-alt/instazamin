@@ -44,19 +44,27 @@
 .zamin-ai-check { color: #0095f6; flex-shrink: 0; }
 .zamin-ai-row .conv-mid .muted { color: var(--muted); }
 
+/* toza shaffof shisha fonli Sparkles (yashil/fonli eski tugma o'rniga) */
 .zamin-ai-tag {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
   flex-shrink: 0;
-  color: #d4af37;
-  background: rgba(212, 175, 55, 0.12);
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #e2e8f0;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: color 0.15s, border-color 0.15s;
 }
-.zamin-ai-tag svg { width: 14px; height: 14px; }
+.zamin-ai-row:hover .zamin-ai-tag {
+  color: #f7e7a1;
+  border-color: rgba(212, 175, 55, 0.5);
+}
+.zamin-ai-tag svg { width: 16px; height: 16px; }
 
 /* ---- chat oynasi ---- */
 .zai-chat {

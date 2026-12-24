@@ -84,3 +84,28 @@
   .mh-btn:hover { background: transparent; }
   .mh-badge { top: -6px; right: -7px; }
 }
+
+/* ============ 2026 Apple Liquid Glass + Instagram ============ */
+/* Pastga skroll qilganda tepada qotib turuvchi haqiqiy shaffof muz-shisha */
+.mobile-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+  background: rgba(11, 14, 24, 0.52) !important;
+  backdrop-filter: blur(24px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 10px 30px -22px rgba(0, 0, 0, 0.9);
+}
+
+/* nafis ingichka chiziqli zamonaviy ikonkalar */
+.mobile-header .mh-btn svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+.mobile-header .mh-btn {
+  transition: transform 0.18s var(--spring), color 0.18s;
+}
+.mobile-header .mh-btn:hover { color: #ffffff; }
+.mobile-header .mh-btn:active { transform: scale(0.9); }

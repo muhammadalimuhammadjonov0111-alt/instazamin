@@ -10,18 +10,19 @@
     height: 62px;
     padding: 0 14px;
     border-radius: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(20, 20, 28, 0.78);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    /* 2026 Liquid Glass: shaffof muz-shisha kapsula */
+    background: rgba(14, 17, 28, 0.58) !important;
+    backdrop-filter: blur(26px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
     align-items: center;
     justify-content: space-around;
     z-index: 1000;
   }
   [data-theme='light'] .bottom-nav.bottom-nav {
-    background: rgba(255, 255, 255, 0.8);
-    border-color: rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.62) !important;
+    border-color: rgba(0, 0, 0, 0.08) !important;
     box-shadow: 0 14px 35px rgba(0, 0, 0, 0.18);
   }
 
@@ -36,35 +37,46 @@
     border-radius: 50%;
     color: var(--muted);
     background: transparent;
+    border: none;
     transition:
       color 0.2s ease,
       transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  .bottom-nav a svg { width: 23px; height: 23px; }
+  /* nafis ingichka chiziqli zamonaviy ikonkalar */
+  .bottom-nav a svg { width: 22px; height: 22px; stroke-width: 1.8; }
   .bottom-nav a.active {
-    color: #f5b301;
+    color: #ffffff;
     background: transparent;
-    transform: scale(1.15);
+    transform: scale(1.12);
   }
   .bottom-nav a.active svg {
-    stroke-width: 2.2;
-    filter: drop-shadow(0 0 8px rgba(245, 179, 1, 0.75));
+    stroke-width: 1.8;
+    filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.55));
   }
 
-  /* aktiv ikonka ostidagi yonib turuvchi nuqta */
+  /* aktiv ikonka ostidagi kichik yorqin nuqta (4px) */
   .bn-dot {
     position: absolute;
-    bottom: 0;
+    bottom: -1px;
     left: 50%;
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #ffd75e, #ff4d8d);
-    box-shadow: 0 0 8px rgba(255, 120, 160, 0.9);
+    background: linear-gradient(135deg, #ffffff, #ffd75e);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.95);
     transform: translateX(-50%) scale(0);
     transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
   .bottom-nav a.active .bn-dot { transform: translateX(-50%) scale(1); }
+
+  /* profil uchun kichik dumaloq avatar (24x24) */
+  .bottom-nav .bn-avatar { display: flex; width: 24px; height: 24px; }
+  .bottom-nav .bn-avatar .avatar-wrap { width: 24px; height: 24px; }
+  .bottom-nav .bn-avatar .avatar { width: 24px; height: 24px; border-radius: 50%; }
+  .bottom-nav .bn-avatar .avatar.avatar-letter { font-size: 11px; }
+  .bottom-nav a.active .bn-avatar .avatar {
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 0 9px rgba(255, 255, 255, 0.45);
+  }
 
   /* markaziy "Yaratish" tugmasi */
   .bottom-nav .icon-create {
@@ -108,5 +120,10 @@
   box-shadow: none;
   transform: none;
 }
-.bottom-nav .icon-create svg { width: 24px; height: 24px; stroke-width: 2; }
+.bottom-nav .icon-create svg { width: 22px; height: 22px; stroke-width: 1.8; }
 .bottom-nav .icon-create:hover svg { transform: rotate(90deg) scale(1.1); }
+.bottom-nav .icon-create.active { color: #ffffff; transform: none; }
+.bottom-nav .icon-create.active svg {
+  stroke-width: 1.8;
+  filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.55));
+}
