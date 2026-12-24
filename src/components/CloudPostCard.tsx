@@ -13,6 +13,8 @@ import {
   type CloudMessage,
   type CloudPost,
 } from '../lib/cloud';
+import { sendGiftTo } from '../lib/giftFlow';
+import { GiftButton, type GiftDef } from './GiftButton';
 import { addCoins, removeCoins } from '../lib/useCoins';
 import { markViewed } from '../lib/useViewed';
 import { Avatar } from './Avatar';
@@ -85,6 +87,12 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
       if (timer) window.clearTimeout(timer);
     };
   }, [post.id]);
+
+  // Hashamatli hadya yuborish (3D Royal Luxury oyna bilan yetib borish kafolatida).
+  const handleGiftSend = async (gift: GiftDef) => {
+    if (!user?.username) return;
+    await sendGiftTo({ from: user.username, to: post.username, giftName: gift.label, giftCoins: gift.price });
+  };
 
   const toggleLike = async () => {
     if (!user) return;
@@ -178,6 +186,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
       )}
 
       <div className="cloud-actions">
+        <GiftButton className="cloud-gift-btn" onSend={(gift) => void handleGiftSend(gift)} />
         <button type="button" className={`cloud-like${liked ? ' liked' : ''}`} onClick={toggleLike} aria-label="Like">
           <Heart fill={liked ? 'currentColor' : 'none'} /> {likes}
         </button>

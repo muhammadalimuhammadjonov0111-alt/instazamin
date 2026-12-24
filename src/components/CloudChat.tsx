@@ -22,6 +22,7 @@ import {
   Square,
   ThumbsUp,
   Trash2,
+  Video,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -32,18 +33,24 @@ import { usePresence } from '../lib/usePresence';
 import { markConversationRead, markReadId } from '../lib/useReadState';
 import { resetCloudUnread } from '../lib/useCloudUnread';
 import {
+  addProfileCoins,
   fetchCloudMessages,
   markCloudMessagesRead,
   fetchProfiles,
   sendCloudMessage,
   subscribeCloudMessages,
+  parseCloudMessage,
+  uploadMedia,
   type CloudMessage,
   type CloudProfile,
 } from '../lib/cloud';
 import { supabase } from '../lib/supabase';
+import { sendGiftTo } from '../lib/giftFlow';
 import { GIFS } from '../data/gifs';
 import { maybeFireworks } from '../lib/fireworks';
 import { Avatar } from './Avatar';
+import { GiftButton, type GiftDef } from './GiftButton';
+import { RoyalGiftScene } from './RoyalGiftScene';
 import '../styles/cloud-chat.css';
 
 interface CloudChatProps {
@@ -54,7 +61,9 @@ interface CloudChatProps {
 /* ---------- xabar mazmuni ---------- */
 type Payload =
   | { type: 'audio'; url: string; duration?: number }
+  | { type: 'video_note'; url: string }
   | { type: 'gif'; url: string }
+  | { type: 'gift'; gift_name: string; gift_coins: number }
   | { type: 'reaction'; target: number; emoji: string }
   | { type: 'pin'; target: number | null }
   | { type: 'reply'; text: string; replyTo: { id: number; username: string; text: string } };
@@ -69,11 +78,20 @@ function parsePayload(raw: string): Payload | null {
   return null;
 }
 
-function plainText(m: CloudMessage): string {
+/** Xabar matnidan yoki maydonli maydonlarni (msg_type/audio_url/...) parse qiladi. */
+function parseMessage(m: CloudMessage): Payload | null {
   const p = parsePayload(m.text);
+  if (p) return p;
+  return parseCloudMessage(m);
+}
+
+function plainText(m: CloudMessage): string {
+  const p = parseMessage(m);
   if (!p) return m.text;
   if (p.type === 'audio') return 'Ovozli xabar';
+  if (p.type === 'video_note') return 'Videoxabar';
   if (p.type === 'gif') return 'GIF';
+  if (p.type === 'gift') return p.gift_name || 'Hadya';
   if (p.type === 'reply') return p.text;
   return '';
 }
@@ -121,6 +139,20 @@ function AudioBubble({ audio }: { audio: { url: string; duration?: number } }) {
   );
 }
 
+/** Video Note: Telegram'usagidek dumaloq (220x220, border-radius: 50%). */
+function VideoNoteBubble({ url }: { url: string }) {
+  return (
+    <span className="cc-video-note">
+      <video src={url} controls playsInline />
+    </span>
+  );
+}
+
+/** 3D Royal Luxury hadya kartochkasi. */
+function GiftBubble({ gift }: { gift: { gift_name: string; gift_coins: number } }) {
+  return <RoyalGiftScene gift={gift.gift_name} coins={gift.gift_coins} />;
+}
+
 /** Supabase orqali real vaqtda ishlaydigan chat. */
 export function CloudChat({ partner, onBack }: CloudChatProps) {
   const { user } = useAuth();
@@ -139,7 +171,18 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
   const [translations, setTranslations] = useState<Record<number, string>>({});
   const [gifOpen, setGifOpen] = useState(false);
   const [gifQuery, setGifQuery] = useState('');
+  // Ovozli xabar / Videoxabar rejimi va video yozish natijasi
+  const [sendMode, setSendMode] = useState<'audio' | 'video'>('audio');
+  const [videoLive, setVideoLive] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef(false);
+  const holdTimerRef = useRef<number | null>(null);
+  const holdStartedRef = useRef(false);
+  const suppressClickRef = useRef(false);
+  const autoSendAudioRef = useRef(false);
+  const videoLiveRef = useRef<HTMLVideoElement>(null);
+  const videoRecorderRef = useRef<MediaRecorder | null>(null);
+  const videoChunksRef = useRef<Blob[]>([]);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
@@ -169,6 +212,14 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
     });
   }, [me, partner.username]);
 
+  // video rejimida jonli oynav chuqurma elementi ekranga kelganida streamni birga olda qo'ng'irish.
+  useEffect(() => {
+    if (videoLive && videoLiveRef.current && streamRef.current) {
+      videoLiveRef.current.srcObject = streamRef.current;
+      videoLiveRef.current.play().catch(() => {});
+    }
+  }, [videoLive]);
+
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages]);
@@ -186,6 +237,7 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
     () => () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       if (timerRef.current) window.clearInterval(timerRef.current);
+      if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
     },
     []
   );
@@ -203,11 +255,20 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
     ]);
   };
 
-  const pushMessage = (payload: string) => {
+  const pushMessage = (
+    payload: string,
+    extra?: {
+      msg_type?: string | null;
+      audio_url?: string | null;
+      video_note_url?: string | null;
+      gift_name?: string | null;
+      gift_coins?: number | null;
+    }
+  ) => {
     if (!me) return;
     maybeFireworks(payload);
     appendLocal(payload);
-    sendCloudMessage({ sender_username: me, receiver_username: partner.username, text: payload }).catch(
+    sendCloudMessage({ sender_username: me, receiver_username: partner.username, text: payload, ...extra }).catch(
       () => {}
     );
   };
@@ -274,10 +335,141 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
       showToast('Ovoz juda uzun - qisqaroq yozing', 'error');
       return;
     }
-    pushMessage(JSON.stringify({ type: 'audio', url: pendingAudio.url, duration: pendingAudio.duration }));
+    const payload = JSON.stringify({ type: 'audio', url: pendingAudio.url, duration: pendingAudio.duration });
+    pushMessage(payload, { msg_type: 'audio', audio_url: pendingAudio.url });
     setPendingAudio(null);
   };
 
+
+  /* ---------- Videoxabar rejimi (old kamera, jonli dumaloq oyna) ---------- */
+  const startVideoCapture = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: 320, height: 320 },
+        audio: true,
+      });
+      streamRef.current = stream;
+      if (videoLiveRef.current) {
+        videoLiveRef.current.srcObject = stream;
+        try {
+          videoLiveRef.current.play();
+        } catch {
+          /* o'tarsinmas */
+        }
+      }
+      // yozilgan video fragmentini MediaRecorder orqali qayta ishlaydi.
+      videoChunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      videoRecorderRef.current = recorder;
+      recorder.ondataavailable = (e) => {
+        if (e.data.size) videoChunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        setVideoLive(false);
+        if (!videoChunksRef.current.length) return;
+        const blob = new Blob(videoChunksRef.current, { type: recorder.mimeType || 'video/webm' });
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = String(reader.result);
+          let url = dataUrl;
+          try {
+            url = (await uploadMedia(dataUrl, 'media')) || dataUrl;
+          } catch {
+            /* o'tarsinmas */
+          }
+          const payload = JSON.stringify({ type: 'video_note', url });
+          pushMessage(payload, { msg_type: 'video_note', video_note_url: url });
+        };
+        reader.readAsDataURL(blob);
+      };
+      recorder.start();
+      setVideoLive(true);
+    } catch {
+      showToast('Kamera uchun ruxsat kerak', 'error');
+    }
+  };
+
+  const stopVideoCapture = () => {
+    const recorder = videoRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        recorder.stop();
+      } catch {
+        /* o'tarsinmas */
+      }
+    }
+    const stream = streamRef.current;
+    streamRef.current = null;
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    setVideoLive(false);
+  };
+
+  /** Qisqa bosish (1 marta) — Mic ↔ Video rejimi almashadi, uzoq bosib turish — yozib yuboradi. */
+  const beginHold = () => {
+    if (dragRef.current) return;
+    dragRef.current = true;
+    holdStartedRef.current = false;
+    suppressClickRef.current = false;
+    if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      if (!dragRef.current) return;
+      holdStartedRef.current = true;
+      if (sendMode === 'audio') startRecording();
+      else void startVideoCapture();
+    }, 260);
+  };
+
+  // Bosib turib qo'yilganda yozib olish to'xtaydi va xabar yuboriladi.
+  const endDrag = () => {
+    if (!dragRef.current) return;
+    dragRef.current = false;
+    if (holdTimerRef.current) {
+      // Juda qisqa bosildi: yozib olish boshlanmadi — bu oddiy bosish (rejim almashinadi).
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+      return;
+    }
+    if (!holdStartedRef.current) return;
+    holdStartedRef.current = false;
+    if (sendMode === 'audio') {
+      if (!recorderRef.current) return;
+      stopRecording();
+      autoSendAudioRef.current = true;
+    } else {
+      if (!videoRecorderRef.current) return;
+      stopVideoCapture();
+    }
+    // Bosib turishdan keyingi click rejimni almashmasin.
+    suppressClickRef.current = true;
+  };
+
+  useEffect(() => {
+    const up = () => endDrag();
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+  }, [endDrag]);
+
+  // Ovoz yozilganda dragdan o'chirilganda pending audio bilan xabar yuboriladi.
+  useEffect(() => {
+    if (autoSendAudioRef.current && !recording && pendingAudio) {
+      autoSendAudioRef.current = false;
+      sendAudio();
+    }
+  }, [pendingAudio, recording]);
+
+  /* ---------- Hashamatli hadya ---------- */
+  const handleGiftSend = async (gift: GiftDef) => {
+    if (!me || !partner.username) return;
+    await sendGiftTo({ from: me, to: partner.username, giftName: gift.label, giftCoins: gift.price });
+    showToast(`${gift.label} yetkazildi`, 'success');
+  };
   /* ---------- harakatlar ---------- */
   const react = (m: CloudMessage, emoji: string) => {
     pushMessage(JSON.stringify({ type: 'reaction', target: m.id, emoji }));
@@ -355,7 +547,7 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
   };
 
   /* ---------- hisoblash ---------- */
-  const parsed = messages.map((m) => ({ m, p: parsePayload(m.text) }));
+  const parsed = messages.map((m) => ({ m, p: parseMessage(m) }));
   const visible = parsed.filter(({ p }) => p?.type !== 'reaction' && p?.type !== 'pin');
   const reactions: Record<number, string> = {};
   for (const { m, p } of parsed) if (p?.type === 'reaction') reactions[p.target] = p.emoji;
@@ -368,7 +560,9 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
 
   const renderContent = (m: CloudMessage, p: Payload | null) => {
     if (p?.type === 'audio') return <AudioBubble audio={p} />;
+    if (p?.type === 'video_note') return <VideoNoteBubble url={p.url} />;
     if (p?.type === 'gif') return <img className="cc-gif" src={p.url} alt="GIF" draggable={false} />;
+    if (p?.type === 'gift') return <GiftBubble gift={p} />;
     if (p?.type === 'reply')
       return (
         <>
@@ -436,7 +630,7 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
               </div>
 
               <div
-                className={`cc-msg${mine ? ' mine' : ''}${p?.type === 'audio' || p?.type === 'gif' ? ' media' : ''}`}
+                className={`cc-msg${mine ? ' mine' : ''}${p?.type === 'audio' || p?.type === 'gif' || p?.type === 'video_note' || p?.type === 'gift' ? ' media' : ''}`}
                 onContextMenu={(e) => {
                   e.preventDefault();
                   setMenuFor(m);
@@ -478,6 +672,12 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
           <button type="button" onClick={() => setReplyTo(null)} aria-label="Bekor qilish">
             <X />
           </button>
+        </div>
+      )}
+
+      {videoLive && (
+        <div className="cc-video-live">
+          <video ref={videoLiveRef} autoPlay muted playsInline />
         </div>
       )}
 
@@ -540,9 +740,7 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
           >
             GIF
           </button>
-          <button type="button" className="cc-mic" onClick={startRecording} aria-label="Ovozli xabar">
-            <Mic />
-          </button>
+          <GiftButton className="cc-gift-btn" onSend={(gift) => void handleGiftSend(gift)} />
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -550,9 +748,29 @@ export function CloudChat({ partner, onBack }: CloudChatProps) {
             maxLength={2000}
             aria-label="Xabar"
           />
-          <button type="submit" disabled={!text.trim()} aria-label="Yuborish">
-            <Send />
-          </button>
+          {text.trim() ? (
+            <button type="submit" className="cc-send-gradient" aria-label="Yuborish">
+              <Send />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="cc-send-toggle"
+              title={sendMode === 'audio' ? 'Ovozli xabar — bosib turing' : 'Videoxabar — bosib turing'}
+              aria-label={sendMode === 'audio' ? 'Ovozli xabar' : 'Videoxabar'}
+              onClick={() => {
+                if (suppressClickRef.current) {
+                  suppressClickRef.current = false;
+                  return;
+                }
+                setSendMode((m) => (m === 'audio' ? 'video' : 'audio'));
+              }}
+              onPointerDown={beginHold}
+              onPointerUp={endDrag}
+            >
+              {sendMode === 'audio' ? <Mic size={18} color="#ffffff" /> : <Video size={18} color="#ffffff" />}
+            </button>
+          )}
         </form>
       )}
 

@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import { avatarDataUrl } from '../lib/media';
 import { saveCloudProfile, updatePostsAvatar, uploadMedia } from '../lib/cloud';
 import { getCoins } from '../lib/useCoins';
+import { loadProfileLinks, migrateProfileLinks, saveProfileLinks } from '../lib/profileLinks';
 import type { User } from '../types';
 import { Avatar } from './Avatar';
 import { Modal } from './Modal';
@@ -27,8 +28,11 @@ export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalPro
 
   const [username, setUsername] = useState(user.username);
   const [name, setName] = useState(user.name ?? '');
-  const [website, setWebsite] = useState(user.website ?? '');
+  const [website, setWebsite] = useState(user.website ?? loadProfileLinks(user.username).website ?? '');
   const [bio, setBio] = useState(user.bio ?? '');
+  // Raqamli vizitka: Telegram, sayt/YouTube va telefon.
+  const [telegram, setTelegram] = useState(loadProfileLinks(user.username).telegram ?? '');
+  const [phone, setPhone] = useState(loadProfileLinks(user.username).phone ?? '');
   const [avatar, setAvatar] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -62,6 +66,9 @@ export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalPro
     const nextUsername = username.trim();
     const nextName = name.trim();
     const nextWebsite = website.trim();
+    // Raqamli vizitka (Telegram / sayt / telefon) — lokal keshda, xatoliksiz saqlanadi.
+    migrateProfileLinks(oldUsername, nextUsername);
+    saveProfileLinks(nextUsername, { telegram, website: nextWebsite, phone });
     // Avatar bo'lsa Storage'ga yuklashga urinamiz, bo'lmasa siqilgan dataURL qoladi.
     const nextAvatar = avatar ? ((await uploadMedia(avatar, 'avatars')) ?? avatar) : user.avatar;
 
@@ -217,12 +224,31 @@ export function EditProfileModal({ user, onClose, onSaved }: EditProfileModalPro
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
             </label>
             <label className="ep-field">
-              <span>Veb-sayt</span>
+              <span>YouTube / Sayt havolasi</span>
               <input
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                placeholder="https://..."
+                placeholder="https://youtube.com/... yoki https://..."
                 maxLength={120}
+              />
+            </label>
+            <label className="ep-field">
+              <span>Telegram username</span>
+              <input
+                value={telegram}
+                onChange={(e) => setTelegram(e.target.value)}
+                placeholder="@username yoki https://t.me/..."
+                maxLength={80}
+              />
+            </label>
+            <label className="ep-field">
+              <span>Telefon raqam</span>
+              <input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+998 90 123 45 67"
+                maxLength={24}
+                inputMode="tel"
               />
             </label>
             <label className="ep-field">

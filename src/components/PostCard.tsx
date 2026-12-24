@@ -25,6 +25,7 @@ import { refreshQuestCounters } from '../lib/useQuests';
 import { RadialShare } from './RadialShare';
 import { QRModal } from './QRModal';
 import { GiftButton, type GiftDef } from './GiftButton';
+import { sendGiftTo } from '../lib/giftFlow';
 import { PostVideo } from './PostVideo';
 import { MediaLightbox } from './MediaLightbox';
 import { PostMenu } from './PostMenu';
@@ -453,6 +454,9 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
             setGiftBurst(gift);
             setGiftCount((n) => n + 1);
             window.setTimeout(() => setGiftBurst(null), 1500);
+            if (user?.username) {
+              void sendGiftTo({ from: user.username, to: post.username, giftName: gift.label, giftCoins: gift.price });
+            }
           }}
         />
         {!isOwn && (

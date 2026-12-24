@@ -13,6 +13,7 @@ import { LiveCounters } from '../components/LiveCounters';
 import { NewYearCountdown } from '../components/WinterMagic';
 import { SkeletonPost } from '../components/Skeleton';
 import { StoriesBar } from '../components/StoriesBar';
+import { LiveRooms } from '../components/LiveRooms';
 import { StoryCreator } from '../components/StoryCreator';
 import { StoryViewer } from '../components/StoryViewer';
 import '../styles/home.css';
@@ -86,6 +87,9 @@ export default function Home() {
       <div className="stories-panel card">
         <StoriesBar groups={groups} onOpen={setStoryIndex} onAdd={() => setCreating(true)} />
       </div>
+
+      {/* Jonli suhbat xonalari — stories yonida (bosh sahifa tepasi) */}
+      <LiveRooms />
 
       <LiveCounters />
 

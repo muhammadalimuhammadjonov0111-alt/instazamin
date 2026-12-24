@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Cloud, Flame, MessageCircle, Search, SquarePen, X } from 'lucide-react';
+import { BadgeCheck, Bot, Cloud, Flame, MessageCircle, Search, Sparkles, SquarePen, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
@@ -14,6 +14,7 @@ import { fetchProfiles, type CloudProfile } from '../lib/cloud';
 import { Avatar } from '../components/Avatar';
 import { ChatWindow } from '../components/ChatWindow';
 import { CloudChat } from '../components/CloudChat';
+import { ZaminAIChat } from '../components/ZaminAIChat';
 import { NewChatModal } from '../components/NewChatModal';
 import { NoteEditorModal } from '../components/NoteEditorModal';
 import { NotesRow } from '../components/NotesRow';
@@ -42,6 +43,8 @@ export default function Direct() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [showChatMobile, setShowChatMobile] = useState(false);
   const [newChatOpen, setNewChatOpen] = useState(false);
+  // Rasmiy "Zamin AI" suhbati — ro'yxatdagi birinchi qator.
+  const [aiOpen, setAiOpen] = useState(false);
   const [noteEditor, setNoteEditor] = useState<{ open: boolean; note: Note | null }>({ open: false, note: null });
   const [cloudProfiles, setCloudProfiles] = useState<CloudProfile[]>([]);
   const [cloudPartner, setCloudPartner] = useState<CloudProfile | null>(null);
@@ -119,12 +122,13 @@ export default function Direct() {
   }, [user?.username, searchParams]);
 
   // Chat avtomatik ochiq turadi (demo uchun birinchi navbatda @uzb_cars).
+  // Zamin AI yoki bulutli suhbat ochilgan bo'lsa — avtomatik tanlov boshqa qatorga o'tmaydi.
   useEffect(() => {
-    if (selectedId !== null || conversations.length === 0) return;
+    if (aiOpen || cloudPartner || selectedId !== null || conversations.length === 0) return;
     const preferred = conversations.find((c) => (c.user?.username || 'foydalanuvchi') === 'uzb_cars');
     const meaningful = conversations.find((c) => (c.lastText || '').trim().length > 3);
     setSelectedId((preferred ?? meaningful ?? conversations[0]).id);
-  }, [conversations, selectedId]);
+  }, [conversations, selectedId, aiOpen, cloudPartner]);
 
   // Yangi xabar kelsa ro'yxatni yangilaymiz.
   useEffect(() => {
@@ -186,6 +190,32 @@ export default function Direct() {
         </div>
 
         <div className="conv-list">
+          {(!q || 'zamin ai @zamin_ai zamin_ai'.includes(q)) && (
+            <button
+              type="button"
+              className={`conv-item zamin-ai-row${aiOpen ? ' active' : ''}`}
+              onClick={() => {
+                setAiOpen(true);
+                setCloudPartner(null);
+                setSelectedId(null);
+                setShowChatMobile(true);
+              }}
+            >
+              <span className="zamin-ai-avatar" aria-hidden="true">
+                <Sparkles />
+              </span>
+              <div className="conv-mid">
+                <b>
+                  Zamin AI <BadgeCheck className="zamin-ai-check" size={14} aria-label="Rasmiy akkaunt" />
+                </b>
+                <span className="muted">@zamin_ai · Rasmiy Aqlli Yordamchi</span>
+              </div>
+              <span className="zamin-ai-tag" aria-hidden="true">
+                <Bot />
+              </span>
+            </button>
+          )}
+
           {filtered.map((c) => (
             <button
               type="button"
@@ -193,6 +223,7 @@ export default function Direct() {
               key={c.id}
               onClick={() => {
                 setSelectedId(c.id);
+                setAiOpen(false);
                 setShowChatMobile(true);
               }}
             >
@@ -229,6 +260,7 @@ export default function Direct() {
                   onClick={() => {
                     setCloudPartner(p);
                     setSelectedId(null);
+                    setAiOpen(false);
                     setShowChatMobile(true);
                   }}
                 >
@@ -256,7 +288,14 @@ export default function Direct() {
       </aside>
 
       <section className={`direct-chat${showChatMobile ? '' : ' hide-mobile'}`}>
-        {cloudPartner ? (
+        {aiOpen ? (
+          <ZaminAIChat
+            onBack={() => {
+              setAiOpen(false);
+              setShowChatMobile(false);
+            }}
+          />
+        ) : cloudPartner ? (
           <CloudChat
             partner={cloudPartner}
             onBack={() => {

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Heart, Music, Volume2, VolumeX } from 'lucide-react';
 import { updateCloudPostLikedBy, type CloudPost } from '../lib/cloud';
+import { sendGiftTo } from '../lib/giftFlow';
+import { GiftButton, type GiftDef } from './GiftButton';
 import { useAuth } from '../context/AuthContext';
 import { addCoins, removeCoins } from '../lib/useCoins';
 import { Avatar } from './Avatar';
@@ -72,6 +74,14 @@ export function CloudReelCard({ post }: { post: CloudPost }) {
             </span>
             <span>{likes}</span>
           </button>
+          <GiftButton
+            className="reel-gift-btn"
+            onSend={(gift: GiftDef) => {
+              if (user?.username) {
+                void sendGiftTo({ from: user.username, to: post.username, giftName: gift.label, giftCoins: gift.price });
+              }
+            }}
+          />
           <button type="button" className="reel-action" onClick={() => setMuted((m) => !m)}>
             <span className="reel-action-icon">{muted ? <VolumeX /> : <Volume2 />}</span>
             <span>{muted ? 'Ovoz' : 'Jim'}</span>

@@ -43,22 +43,54 @@
 }
 .cc-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 16px; margin: auto; }
 
-.cc-form { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); }
-.cc-form input { flex: 1; border-radius: 999px; font-size: 13.5px; }
+/* ============ pastki xabar yozish paneli — Telegram / Instagram Dark Glass ============ */
+.cc-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 -14px 34px -26px rgba(0, 0, 0, 0.95);
+}
+.cc-form input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 999px;
+  font-size: 14px;
+  padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.cc-form input::placeholder { color: #64748b; opacity: 1; }
+.cc-form input:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+/* Barcha panel tugmalari: yorqin gradient emas, jiddiy shisha (glass) ko'rinish */
 .cc-form button {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: none;
-  background: var(--gradient);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s var(--spring);
 }
+.cc-form button:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.22); }
+.cc-form button:active { transform: scale(0.94); }
 .cc-form button:disabled { opacity: 0.45; }
-.cc-form button svg { width: 16px; height: 16px; }
+.cc-form button svg { width: 17px; height: 17px; }
 
 /* ---- ovozli xabar ---- */
 .cc-msg.audio { padding: 6px; background: transparent; }
@@ -99,12 +131,6 @@
 .cc-audio-dur { font-size: 10px; font-weight: 700; opacity: 0.75; flex-shrink: 0; }
 
 /* yozib olish holati */
-.cc-form .cc-mic {
-  background: var(--card-2);
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-.cc-form .cc-mic:hover { color: var(--accent); border-color: var(--accent); }
 .cc-recording {
   display: flex;
   align-items: center;
@@ -115,7 +141,7 @@
 .cc-rec-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff4d6d; animation: rec-blink 1s steps(2) infinite; flex-shrink: 0; }
 .cc-rec-timer { font-size: 12px; font-weight: 800; color: #ff4d6d; font-variant-numeric: tabular-nums; }
 .cc-rec-wave { display: flex; align-items: center; gap: 2px; flex: 1; height: 22px; }
-.cc-rec-wave i { width: 3px; height: 5px; border-radius: 2px; background: var(--gradient); animation: rec-wave 0.7s ease-in-out infinite alternate; }
+.cc-rec-wave i { width: 3px; height: 5px; border-radius: 2px; background: #3b82f6; animation: rec-wave 0.7s ease-in-out infinite alternate; }
 @keyframes rec-wave {
   from { height: 4px; opacity: 0.5; }
   to { height: 20px; opacity: 1; }
@@ -154,7 +180,7 @@
   flex-shrink: 0;
 }
 .cc-audio-x { background: var(--card-2); color: var(--muted); }
-.cc-audio-send { background: var(--gradient); color: #fff; }
+.cc-audio-send { background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; }
 .cc-audio-x svg,
 .cc-audio-send svg { width: 14px; height: 14px; }
 
@@ -351,22 +377,37 @@
 .cc-forward { max-height: 60vh; overflow-y: auto; }
 .cc-forward button img { flex-shrink: 0; }
 
-/* GIF paneli */
-.cc-gif-btn {
-  height: 34px;
-  padding: 0 9px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--card-2);
-  color: var(--muted);
+/* GIF va Gift (Hadya) tugmalari: shaffof fon, minimal ko'rinish.
+   `.cc-form button` (gradient fondan) kuchliroq bo'lgani uchun `!important` bilan qat'iy bekor qilinadi. */
+.cc-gif-btn,
+.cc-gift-btn {
+  width: auto !important;
+  height: 34px !important;
+  padding: 0 11px !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.5px;
   flex-shrink: 0;
-  transition: all 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
+.cc-gif-btn:hover,
+.cc-gift-btn:hover,
 .cc-gif-btn.on,
-.cc-gif-btn:hover { color: var(--accent); border-color: var(--accent); }
+.cc-gif-btn:focus-visible,
+.cc-gift-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.1) !important;
+  background-image: none !important;
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+}
+.cc-gif-btn svg,
+.cc-gift-btn svg { color: inherit; }
 .cc-gif-panel {
   border-top: 1px solid var(--border);
   background: var(--card);
@@ -450,3 +491,65 @@
   transition: background 0.15s;
 }
 .cc-who:hover { background: var(--card-2); }
+
+/* ---- Ovozli xabar / Videoxabar rejimi tugmalari va video note ---- */
+/* O'ng tomondagi tugma: yashil fon yo'q, dark glass + katta tiniq Mic/Video ikonkasi */
+.cc-form .cc-send-toggle {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  flex-shrink: 0;
+}
+.cc-form .cc-send-toggle:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+.cc-form .cc-send-toggle svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.cc-form .cc-send-gradient {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px -10px rgba(99, 102, 241, 0.9);
+}
+.cc-form .cc-send-gradient:hover {
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  box-shadow: 0 10px 22px -10px rgba(79, 70, 229, 0.95);
+}
+.cc-form .cc-send-gradient:active { transform: scale(0.94); }
+.cc-video-live {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 26px rgba(125, 211, 252, 0.9), 0 0 60px rgba(125, 211, 252, 0.35);
+  z-index: 9999;
+  pointer-events: none;
+}
+.cc-video-live video { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.cc-video-note { display: block; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.cc-video-note video { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }

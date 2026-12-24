@@ -18,6 +18,8 @@ import { AnimatedNumber } from '../components/AnimatedNumber';
 import { RadialShare } from '../components/RadialShare';
 import { FrameRing } from '../components/FrameRing';
 import { ProfileDashboard } from '../components/ProfileDashboard';
+import { ProfileLinks } from '../components/ProfileLinks';
+import { loadProfileLinks } from '../lib/profileLinks';
 import { useFrames } from '../lib/useFrames';
 import { useSpotlight } from '../lib/useSpotlight';
 import { useLang } from '../lib/useLanguage';
@@ -152,6 +154,9 @@ export default function Profile() {
   if (!profile?.user) return <SkeletonProfile />;
 
   const { user, stats, isFollowing, isMe } = profile;
+  // Raqamli vizitka: Telegram, sayt/YouTube va telefon havolalari.
+  const profileLinks = loadProfileLinks(user.username);
+  const vizitka = { ...profileLinks, website: profileLinks.website || user.website };
   const isPioneer = !!user.username && localStorage.getItem('instazamin_pioneer') === user.username;
   const { pins, toggle } = usePins(user.username);
 
@@ -232,11 +237,8 @@ export default function Profile() {
           )}
           {user.name && <p className="profile-name">{user.name}</p>}
           {user.bio && <p className="bio">{user.bio}</p>}
-          {user.website && (
-            <a className="website" href={user.website} target="_blank" rel="noopener noreferrer">
-              {user.website}
-            </a>
-          )}
+          {/* Raqamli vizitka — shisha tugmalar (Telegram / Qo'ng'iroq / Veb-sayt) */}
+          <ProfileLinks links={vizitka} />
         </div>
 
         <div className="profile-actions">

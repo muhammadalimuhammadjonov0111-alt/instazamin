@@ -1,0 +1,351 @@
+/* ============ Zamin AI — rasmiy aqlli yordamchi (Royal Luxury 3D Glass) ============ */
+
+/* ---- ro'yxatdagi birinchi qator ---- */
+.conv-list .zamin-ai-row {
+  position: relative;
+  gap: 12px;
+}
+.conv-list .zamin-ai-row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), rgba(56, 189, 248, 0.06) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.conv-list .zamin-ai-row:hover::before,
+.conv-list .zamin-ai-row.active::before { opacity: 1; }
+.conv-list .zamin-ai-row > * { position: relative; z-index: 1; }
+
+.zamin-ai-avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0b1220;
+  background: linear-gradient(140deg, #f7e7a1 0%, #d4af37 45%, #38bdf8 100%);
+  box-shadow:
+    0 8px 20px -10px rgba(212, 175, 55, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+.zamin-ai-avatar svg { width: 21px; height: 21px; stroke-width: 2.2; }
+
+.zamin-ai-row .conv-mid b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+}
+.zamin-ai-check { color: #0095f6; flex-shrink: 0; }
+.zamin-ai-row .conv-mid .muted { color: var(--muted); }
+
+.zamin-ai-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  color: #d4af37;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+.zamin-ai-tag svg { width: 14px; height: 14px; }
+
+/* ---- chat oynasi ---- */
+.zai-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(700px 320px at 100% 0%, rgba(212, 175, 55, 0.08), transparent 70%),
+    radial-gradient(700px 320px at 0% 100%, rgba(56, 189, 248, 0.07), transparent 70%),
+    var(--bg-soft);
+}
+
+/* ---- sarlavha ---- */
+.zai-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 16px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.zai-back {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+}
+.zai-back svg { width: 20px; height: 20px; }
+
+.zai-avatar {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0b1220;
+  background: linear-gradient(140deg, #f7e7a1 0%, #d4af37 45%, #38bdf8 100%);
+  box-shadow:
+    0 10px 24px -12px rgba(212, 175, 55, 0.9),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+.zai-avatar > svg { width: 20px; height: 20px; position: relative; z-index: 1; }
+.zai-avatar-glow {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(212, 175, 55, 0.65), rgba(56, 189, 248, 0.5), transparent 65%);
+  filter: blur(7px);
+  opacity: 0.55;
+  animation: zai-spin 7s linear infinite;
+}
+@keyframes zai-spin { to { transform: rotate(360deg); } }
+
+.zai-user { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; flex: 1; }
+.zai-user b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14.5px;
+  letter-spacing: -0.2px;
+}
+.zai-check { color: #0095f6; }
+.zai-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zai-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.9);
+  animation: zai-pulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+@keyframes zai-pulse { 50% { opacity: 0.45; } }
+
+.zai-head-actions { display: flex; gap: 4px; margin-left: auto; }
+.zai-icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.zai-icon-btn:hover {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text);
+  border-color: rgba(212, 175, 55, 0.45);
+}
+.zai-icon-btn svg { width: 16px; height: 16px; }
+
+/* ---- xabarlar ---- */
+.zai-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scrollbar-width: thin;
+}
+.zai-messages::-webkit-scrollbar { width: 7px; }
+.zai-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.zai-official {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #d4af37;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+.zai-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 86%;
+  animation: zai-in 0.28s var(--spring);
+}
+.zai-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+@keyframes zai-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+.zai-mini-avatar {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0b1220;
+  background: linear-gradient(140deg, #f7e7a1, #d4af37 55%, #38bdf8);
+}
+.zai-mini-avatar svg { width: 14px; height: 14px; }
+
+.zai-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-bottom-left-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text);
+  background: color-mix(in srgb, var(--card-2) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.9);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.zai-bubble p + p { margin-top: 6px; }
+.zai-bubble b { color: #f7e7a1; font-weight: 800; }
+.zai-bubble.mine {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.95), rgba(168, 85, 247, 0.9));
+  border-color: rgba(255, 255, 255, 0.16);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 6px;
+  color: #14100a;
+  box-shadow: 0 14px 30px -18px rgba(212, 175, 55, 0.9);
+}
+.zai-bubble.mine b { color: #14100a; }
+
+.zai-typing { display: inline-flex; gap: 5px; align-items: center; padding: 13px 15px; }
+.zai-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d4af37;
+  animation: zai-bounce 1s ease-in-out infinite;
+}
+.zai-typing i:nth-child(2) { animation-delay: 0.15s; }
+.zai-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes zai-bounce { 50% { transform: translateY(-5px); opacity: 0.5; } }
+
+/* ---- tezkor takliflar ---- */
+.zai-chips {
+  display: flex;
+  gap: 7px;
+  padding: 9px 14px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+  border-top: 1px solid var(--border);
+}
+.zai-chips::-webkit-scrollbar { display: none; }
+.zai-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.zai-chips button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  border-color: rgba(212, 175, 55, 0.45);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+.zai-chips button:disabled { opacity: 0.45; cursor: not-allowed; }
+.zai-chips button svg { width: 13px; height: 13px; }
+
+/* ---- yozish paneli ---- */
+.zai-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.zai-form input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 999px;
+  font-size: 13.5px;
+  padding: 11px 18px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text);
+}
+.zai-form input:focus { border-color: rgba(212, 175, 55, 0.6); }
+.zai-send {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #14100a;
+  background: linear-gradient(135deg, #f7e7a1, #d4af37 55%, #a855f7);
+  box-shadow: 0 10px 24px -14px rgba(212, 175, 55, 0.95);
+  transition: transform 0.15s, opacity 0.15s;
+}
+.zai-send:hover:not(:disabled) { transform: scale(1.05); }
+.zai-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.zai-send svg { width: 17px; height: 17px; }
+
+@media (max-width: 860px) {
+  .zai-back { display: flex; }
+  .zai-row { max-width: 92%; }
+}

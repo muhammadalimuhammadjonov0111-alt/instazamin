@@ -36,6 +36,59 @@ export interface CloudMessage {
   receiver_username: string;
   text: string;
   created_at: string;
+  msg_type?: string | null;
+  audio_url?: string | null;
+  video_note_url?: string | null;
+  gift_name?: string | null;
+  gift_coins?: number | null;
+}
+
+/** Yangi xabar qo'shimchi maydonlar bilan (audio/video_note/gift). */
+export interface CloudMessageInsert {
+  sender_username: string;
+  receiver_username: string;
+  text: string;
+  msg_type?: string | null;
+  audio_url?: string | null;
+  video_note_url?: string | null;
+  gift_name?: string | null;
+  gift_coins?: number | null;
+}
+
+/* ---------------- maydonli xabarlar ---------------- */
+
+export type CloudPayload =
+  | { type: 'audio'; url: string; duration?: number }
+  | { type: 'video_note'; url: string }
+  | { type: 'gif'; url: string }
+  | { type: 'gift'; gift_name: string; gift_coins: number };
+
+/** Xabar payload'ini maydonli maydonlar (msg_type/audio_url/...) ham ishlatib chuquradi. */
+export function parseCloudMessage(m: CloudMessage): CloudPayload | null {
+  try {
+    const data = JSON.parse(m.text);
+    if (data && typeof data === 'object' && typeof data.type === 'string') {
+      if (data.type === 'audio') return { type: 'audio', url: String(data.url || ''), duration: data.duration };
+      if (data.type === 'video_note') return { type: 'video_note', url: String(data.url || '') };
+      if (data.type === 'gif') return { type: 'gif', url: String(data.url || '') };
+      if (data.type === 'gift') return { type: 'gift', gift_name: String(data.gift_name || ''), gift_coins: Number(data.gift_coins || 0) };
+    }
+  } catch {
+    /* oddiy matn */
+  }
+  switch (m.msg_type) {
+    case 'audio':
+      if (m.audio_url) return { type: 'audio', url: m.audio_url };
+      return null;
+    case 'video_note':
+      if (m.video_note_url) return { type: 'video_note', url: m.video_note_url };
+      return null;
+    case 'gift':
+      if (m.gift_name) return { type: 'gift', gift_name: m.gift_name, gift_coins: m.gift_coins ?? 0 };
+      return null;
+    default:
+      return null;
+  }
 }
 
 /* ---------------- profiles ---------------- */
@@ -140,11 +193,7 @@ export async function updateCloudPostLikes(id: string, delta: number): Promise<n
 
 /* ---------------- messages ---------------- */
 
-export async function sendCloudMessage(msg: {
-  sender_username: string;
-  receiver_username: string;
-  text: string;
-}): Promise<CloudMessage | null> {
+export async function sendCloudMessage(msg: CloudMessageInsert): Promise<CloudMessage | null> {
   if (!supabase) return null;
   const { data } = await supabase.from('messages').insert(msg).select().single();
   return (data as CloudMessage) || null;
@@ -273,6 +322,25 @@ export async function sendCloudNotification(to: string, from: string, type: stri
     receiver_username: `notif:${to}`,
     text: JSON.stringify({ type, text, from }),
   });
+  // "notifications" jadvaliga ham yoziladi (agar jadval mavjud bo'lsa).
+  try {
+    await supabase.from('notifications').insert({ from, type, text });
+  } catch {
+    /* notifications jadvali mavjud bo'lmasa o'tarsinmas */
+  }
+}
+
+/** Profil zamin_coinsini real vaqtda yangilaydi (gift, o'yin natijasi kabi). */
+export async function addProfileCoins(username: string, delta: number): Promise<boolean> {
+  if (!supabase || !username || !delta) return false;
+  const { data } = await supabase.from('profiles').select('zamin_coins').eq('username', username).maybeSingle();
+  const current = Number((data as { zamin_coins?: number | null } | null)?.zamin_coins || 0);
+  const { error } = await supabase
+    .from('profiles')
+    .update({ zamin_coins: Math.max(0, current + delta) })
+    .eq('username', username);
+  if (error) console.error('ZaminCoin yangilash xatosi:', error.message);
+  return !error;
 }
 
 export function parseCloudNotification(m: CloudMessage): CloudNotification | null {
