@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -11,7 +11,7 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { askZaminAI, detectLang, localAnswer, type ZaminTurn } from '../lib/zaminAI';
+import { askZaminAI, type ZaminTurn } from '../services/zaminAi';
 import '../styles/zamin-ai.css';
 
 interface ZaminAIMessage {
@@ -30,16 +30,137 @@ const WELCOME: ZaminAIMessage = {
   id: 0,
   role: 'ai',
   text:
-    "Salom! 👋 Men **Zamin AI** — InstaZamin'ning rasmiy aqlli yordamchiman.\n\nMen nima qila olaman:\n• 📝 Post va Reels uchun chiroyli sarlavha (caption) yozaman\n• 🏷️ Mos hashtag to'plamini yarataman\n• 🎉 O'zbek, rus, qozoq va ingliz tillarida tabrik yozaman\n• 💡 Maslahat va qisqa matnlar beraman\n\nSavolingizni yozing — javobni darhol beraman! ✨",
+    "Salom! 👋 Men **Zamin AI** — InstaZamin'ning rasmiy aqlli yordamchiman.\n\nMen haqiqiy sun'iy intellekt bilan ishlayman:\n\n- 📝 Post va Reels uchun chiroyli sarlavha (caption) yozaman\n- 🏷️ Mos hashtag to'plamini yarataman\n- 🎉 O'zbek, rus, qozoq va ingliz tillarida tabrik yozaman\n- 💡 Maslahat, tarjima va istalgan savolga javob beraman\n\nSavolingizni yozing — javobni darhol beraman! ✨",
 };
 
 const CHIPS: { label: string; prompt: string; Icon: typeof Hash }[] = [
   { label: 'Post uchun sarlavha', prompt: 'Menga yangi post uchun chiroyli sarlavha yozib ber', Icon: Sparkles },
   { label: 'Hashtag yarat', prompt: 'Shu post uchun mos hashtaglarni yarat', Icon: Hash },
   { label: 'Tabrik yoz', prompt: "Do'stimga tabrik yozib ber", Icon: PartyPopper },
-  { label: 'Maslahat ber', prompt: "Kunlik rejaga maslahat bering", Icon: Zap },
-  { label: "4 tilda tarjima", prompt: 'Salom, rahmat, kechirasiz tarjimalarini ko\u2018rsat', Icon: Languages },
+  { label: 'Maslahat ber', prompt: 'Kunlik rejaga maslahat bering', Icon: Zap },
+  { label: '4 tilda tarjima', prompt: 'Salom, rahmat, kechirasiz tarjimalarini ko‘rsat', Icon: Languages },
 ];
+
+/* ---------- yengil Markdown renderer (ro'yxatlar, kod, qalin matn) ---------- */
+
+const INLINE_RE = /(`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|_[^_\n]+_)/g;
+
+function renderInline(text: string): ReactNode[] {
+  return text.split(INLINE_RE).map((part, i) => {
+    if (!part) return null;
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 1) {
+      return (
+        <code key={i}>{part.slice(1, -1)}</code>
+      );
+    }
+    if ((part.startsWith('**') && part.endsWith('**') && part.length > 3) ||
+        (part.startsWith('__') && part.endsWith('__') && part.length > 3)) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    if (
+      (part.startsWith('*') && part.endsWith('*') && part.length > 2) ||
+      (part.startsWith('_') && part.endsWith('_') && part.length > 2)
+    ) {
+      return <em key={i}>{part.slice(1, -1)}</em>;
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
+const UL_RE = /^\s*[-*•+]\s+/;
+const OL_RE = /^\s*\d+[.)]\s+/;
+const HEADING_RE = /^(#{1,4})\s+(.*)$/;
+const BLOCK_START_RE = /^(#{1,4}\s|```)|^\s*([-*•+]\s|\d+[.)]\s)/;
+
+/** AI javobini chiroyli formatlaydi: sarlavhalar, ro'yxatlar, kod bloklari. */
+function renderMarkdown(source: string): ReactNode[] {
+  const lines = source.replace(/\r\n/g, '\n').split('\n');
+  const out: ReactNode[] = [];
+  let i = 0;
+  let key = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // ``` kod bloklari
+    if (/^\s*```/.test(line)) {
+      const buf: string[] = [];
+      i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) {
+        buf.push(lines[i]);
+        i++;
+      }
+      i++; // yopuvchi ```
+      out.push(
+        <pre key={`code-${key++}`}>
+          <code>{buf.join('\n')}</code>
+        </pre>
+      );
+      continue;
+    }
+
+    // # Sarlavhalar
+    const heading = line.match(HEADING_RE);
+    if (heading) {
+      const level = Math.min(heading[1].length, 4) as 1 | 2 | 3 | 4;
+      const Tag = (['h1', 'h2', 'h3', 'h4'] as const)[level - 1];
+      out.push(<Tag key={`h-${key++}`}>{renderInline(heading[2].trim())}</Tag>);
+      i++;
+      continue;
+    }
+
+    // Tartibsiz ro'yxat (-, *, •, +)
+    if (UL_RE.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && UL_RE.test(lines[i])) {
+        items.push(lines[i].replace(UL_RE, ''));
+        i++;
+      }
+      out.push(
+        <ul key={`ul-${key++}`}>
+          {items.map((item, k) => (
+            <li key={k}>{renderInline(item)}</li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // Tartibli ro'yxat (1., 2))
+    if (OL_RE.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && OL_RE.test(lines[i])) {
+        items.push(lines[i].replace(OL_RE, ''));
+        i++;
+      }
+      out.push(
+        <ol key={`ol-${key++}`}>
+          {items.map((item, k) => (
+            <li key={k}>{renderInline(item)}</li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
+    // Bo'sh qator
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+
+    // Oddiy paragraf — ketma-ket satrlarni birlashtiramiz
+    const buf: string[] = [line];
+    i++;
+    while (i < lines.length && lines[i].trim() && !BLOCK_START_RE.test(lines[i])) {
+      buf.push(lines[i]);
+      i++;
+    }
+    out.push(<p key={`p-${key++}`}>{renderInline(buf.join(' '))}</p>);
+  }
+
+  return out;
+}
 
 /** Zamin AI — rasmiy aqlli yordamchi suhbatdoshi (direct chat tepasida). */
 export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
@@ -66,7 +187,7 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
     };
   }, []);
 
-  // Suhbatni localStorage'da saqlaymiz (yangilanib turadi).
+  // Suhbat tarixi localStorage'da saqlanadi (yangilanib turadi).
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)));
@@ -90,8 +211,9 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
     push('user', text);
     setBusy(true);
 
+    // AI kontekst sifatida oxirgi 6 ta suhbat xabarini oladi.
     const history: ZaminTurn[] = [
-      ...messages.slice(-7).map((m): ZaminTurn => ({
+      ...messages.slice(-5).map((m): ZaminTurn => ({
         role: m.role === 'user' ? 'user' : 'assistant',
         content: m.text,
       })),
@@ -100,13 +222,13 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
 
     try {
       const answer = await askZaminAI(history);
-      // Tabiiy "yozmoqda" kechikishi
-      await new Promise((r) => window.setTimeout(r, 420));
       if (!aliveRef.current) return;
-      push('ai', answer || localAnswer(text, detectLang(text)));
+      push('ai', answer);
     } catch {
-      // Hech qachon xato ko'rsatmaymiz — doim lokal javob qaytamiz.
-      if (aliveRef.current) push('ai', localAnswer(text, detectLang(text)));
+      // Hech qachon xato ko'rsatmaymiz — muloyim xabar qaytaramiz.
+      if (aliveRef.current) {
+        push('ai', "Kutilmagan uzilish bo'ldi 🌐 Iltimos, qayta yuboring — men tayyor turibman! ✨");
+      }
     } finally {
       if (aliveRef.current) setBusy(false);
     }
@@ -141,15 +263,22 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
           </span>
         </div>
         <div className="zai-head-actions">
-          <button type="button" className="zai-icon-btn" onClick={clearChat} title="Suhbatni tozalash">
+          <button
+            type="button"
+            className="zai-icon-btn"
+            onClick={clearChat}
+            title="Suhbatni tozalash"
+            aria-label="Suhbatni tozalash"
+          >
             <Trash2 />
+            <span className="zai-clear-label">Suhbatni tozalash</span>
           </button>
         </div>
       </header>
 
       <div className="zai-messages">
         <div className="zai-official">
-          <BadgeCheck size={13} /> Rasmiy akkaunt · Javoblar 4 tilda
+          <BadgeCheck size={13} /> Haqiqiy AI · Javoblar 4 tilda
         </div>
 
         {messages.map((m) => (
@@ -160,34 +289,27 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
               </span>
             )}
             <div className={`zai-bubble${m.role === 'user' ? ' mine' : ''}`}>
-              {m.text.split('\n').map((line, i) =>
-                line ? (
-                  <p key={i}>
-                    {line.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
-                      part.startsWith('**') && part.endsWith('**') ? (
-                        <b key={j}>{part.slice(2, -2)}</b>
-                      ) : (
-                        <span key={j}>{part}</span>
-                      )
-                    )}
-                  </p>
-                ) : (
-                  <br key={i} />
-                )
+              {m.role === 'ai' ? (
+                renderMarkdown(m.text)
+              ) : (
+                m.text.split('\n').map((line, i) => (line ? <p key={i}>{line}</p> : <br key={i} />))
               )}
             </div>
           </div>
         ))}
 
         {busy && (
-          <div className="zai-row">
+          <div className="zai-row" aria-live="polite">
             <span className="zai-mini-avatar" aria-hidden="true">
               <Sparkles />
             </span>
-            <div className="zai-bubble zai-typing" aria-label="Zamin AI yozmoqda">
-              <i />
-              <i />
-              <i />
+            <div className="zai-bubble zai-typing">
+              <span className="zai-typing-text">Zamin AI o'ylamoqda</span>
+              <span className="zai-typing-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
             </div>
           </div>
         )}
