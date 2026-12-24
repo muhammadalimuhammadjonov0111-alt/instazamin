@@ -106,9 +106,9 @@ export function QuickMessages() {
   return (
     <>
       {!open && (
-        <button type="button" className="msg-pill" onClick={() => setOpen(true)} aria-label="Messages">
+        <button type="button" className="msg-pill" onClick={() => setOpen(true)} aria-label={t('nav.messages')}>
           <Send />
-          <span className="msg-pill-label">Messages</span>
+          <span className="msg-pill-label">{t('nav.messages')}</span>
           <span className="msg-pill-avatars">
             {friends.map((c) => (
               <span className="msg-pill-avatar" key={c.id}>
@@ -125,7 +125,7 @@ export function QuickMessages() {
         <div className="quick-chat">
           <header className="qc-head">
             <span className="qc-title">
-              <Send /> Messages
+              <Send /> {t('nav.messages')}
             </span>
             <button type="button" onClick={() => setOpen(false)} aria-label="Yopish">
               <X />

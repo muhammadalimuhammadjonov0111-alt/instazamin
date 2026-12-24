@@ -1,11 +1,10 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { useLang } from '../lib/useLanguage';
 import { useCloseFriends } from '../lib/useCloseFriends';
-import { Mic, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { StoryGroup } from '../types';
 import { Avatar } from './Avatar';
 import { LiveViewer, type LiveItem } from './LiveViewer';
-import { AudioRoomModal, type AudioRoom } from './AudioRoomModal';
 import '../styles/stories.css';
 
 interface StoriesBarProps {
@@ -13,32 +12,6 @@ interface StoriesBarProps {
   onOpen: (groupIndex: number) => void;
   onAdd: () => void;
 }
-
-const AUDIO_ROOMS: AudioRoom[] = [
-  {
-    id: 1,
-    title: 'Toshkent kechki suhbati',
-    listeners: 342,
-    speakers: [
-      { id: 1, username: 'aziz', name: 'Aziz', avatar: '/mock/avatar-sardor.jpg' },
-      { id: 2, username: 'madina', name: 'Madina', avatar: '/mock/avatar-madina.jpg' },
-      { id: 3, username: 'zamin', name: 'Zamin', avatar: '/mock/avatar-demo.jpg' },
-      { id: 4, username: 'nilufar', name: 'Nilufar', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=70' },
-      { id: 5, username: 'dilshod', name: 'Dilshod', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&h=200&q=70' },
-    ],
-  },
-  {
-    id: 2,
-    title: 'Yangi musiqa va yangiliklar',
-    listeners: 189,
-    speakers: [
-      { id: 6, username: 'sardor', name: 'Sardor', avatar: '/mock/avatar-sardor.jpg' },
-      { id: 7, username: 'kamola', name: 'Kamola', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&h=200&q=70' },
-      { id: 8, username: 'otabek', name: 'Otabek', avatar: '/mock/avatar-demo.jpg' },
-      { id: 9, username: 'umida', name: 'Umida', avatar: '/mock/avatar-madina.jpg' },
-    ],
-  },
-];
 
 /** Smoothstep: k * k * (3 - 2k) */
 function smoothstep(k: number) {
@@ -74,7 +47,6 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
   const { t } = useLang();
   const { friends: closeFriends } = useCloseFriends();
   const [live, setLive] = useState<LiveItem | null>(null);
-  const [audio, setAudio] = useState<AudioRoom | null>(null);
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const row = rowRef.current;
@@ -120,14 +92,6 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
           <span className="story-name">{l.name}</span>
         </button>
       ))}
-      {AUDIO_ROOMS.map((room) => (
-        <button type="button" className="story-item audio-item" key={`audio-${room.id}`} onClick={() => setAudio(room)}>
-          <span className="story-ring audio-ring">
-            <Mic />
-          </span>
-          <span className="story-name">{t('stories.audio')}</span>
-        </button>
-      ))}
       {groups.map((g, i) => {
         const unseen = g.stories.some((s) => !s.seen);
         const owner = g.user ?? { id: i, username: 'foydalanuvchi', avatar: '' };
@@ -141,7 +105,6 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
         );
       })}
       {live && <LiveViewer live={live} onClose={() => setLive(null)} />}
-      {audio && <AudioRoomModal room={audio} onClose={() => setAudio(null)} />}
     </div>
   );
 }

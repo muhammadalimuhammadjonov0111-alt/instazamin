@@ -202,7 +202,7 @@ export function LiveRooms() {
             <input
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="Mavzu nomi (masalan: IT va Dasturlash)"
+              placeholder="Xona mavzusini yozing..."
               aria-label="Yangi jonli xona mavzusi"
               maxLength={60}
             />

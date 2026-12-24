@@ -62,6 +62,12 @@
 }
 .ny-gift { border-color: rgba(251, 191, 36, 0.55) !important; }
 
+/* oltin gradient kartochkadagi izoh matni — aniq o'qiladigan to'q jigarrang */
+.ny-gift-text span {
+  color: #1c1917 !important;
+  font-weight: 600;
+}
+
 /* ---- Santa qalpoqchasi: hamma ko'rilmagan story halqalari ustida ---- */
 .story-ring.unseen { position: relative; }
 .story-ring.unseen::after {

@@ -118,7 +118,7 @@ export function RightPanel() {
           <a href="#privacy">{t('footer.privacy')}</a>
           <a href="#terms">{t('footer.terms')}</a>
         </nav>
-        <p>© 2026 InstaZamin</p>
+        <p>© 2027 INSTAZAMIN</p>
       </div>
     </aside>
   );
