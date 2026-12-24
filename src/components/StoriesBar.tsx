@@ -1,10 +1,11 @@
 import { useRef, useState, type PointerEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { BadgeCheck, Plus } from 'lucide-react';
 import { useLang } from '../lib/useLanguage';
 import { useCloseFriends } from '../lib/useCloseFriends';
-import { Plus } from 'lucide-react';
+import { isDemoUser } from '../lib/demoUsers';
 import type { StoryGroup } from '../types';
 import { Avatar } from './Avatar';
-import { LiveViewer, type LiveItem } from './LiveViewer';
 import '../styles/stories.css';
 
 interface StoriesBarProps {
@@ -22,31 +23,17 @@ function smoothstep(k: number) {
 const MAGNET_RADIUS = 160;
 const MAGNET_MAX = 0.3;
 
-const LIVES: LiveItem[] = [
-  {
-    id: 1,
-    name: 'tashkent_vibe',
-    avatar: '/mock/avatar-madina.jpg',
-    title: "Toshkentda kechki sayr",
-    image: 'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=900&q=80',
-    viewers: 1284,
-  },
-  {
-    id: 2,
-    name: 'dilshod_chef',
-    avatar: '/mock/avatar-sardor.jpg',
-    title: 'Osh tayyorlash',
-    image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
-    viewers: 856,
-  },
-];
-
 /** Lenta tepasidagi story halqalari - "magnitli" kattalashish bilan. */
 export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const { t } = useLang();
+  const navigate = useNavigate();
   const { friends: closeFriends } = useCloseFriends();
-  const [live, setLive] = useState<LiveItem | null>(null);
+
+  // Soxta demo akkauntlarning story'lari ko'rsatilmaydi.
+  const realGroups = groups
+    .map((g, origIndex) => ({ g, origIndex }))
+    .filter(({ g }) => !isDemoUser(g.user?.username));
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const row = rowRef.current;
@@ -81,22 +68,23 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
         </span>
         <span className="story-name">{t('stories.yours')}</span>
       </button>
-      {LIVES.map((l) => (
-        <button type="button" className="story-item live-item" key={l.id} onClick={() => setLive(l)}>
-          <span className="story-ring live-ring">
-            <Avatar user={{ username: l.name, avatar: l.avatar }} size="md" />
-            <span className="live-badge">
-              <i /> {t('stories.live')}
-            </span>
+
+      {/* Platformaning o'z rasmiy akkaunti */}
+      <button type="button" className="story-item official-story" onClick={() => navigate('/profile/instazamin')}>
+        <span className="story-ring official-ring">
+          <Avatar user={{ username: 'instazamin', avatar: '' }} size="md" />
+          <span className="official-tick" aria-label="Rasmiy akkaunt">
+            <BadgeCheck />
           </span>
-          <span className="story-name">{l.name}</span>
-        </button>
-      ))}
-      {groups.map((g, i) => {
+        </span>
+        <span className="story-name">InstaZamin</span>
+      </button>
+
+      {realGroups.map(({ g, origIndex }) => {
         const unseen = g.stories.some((s) => !s.seen);
-        const owner = g.user ?? { id: i, username: 'foydalanuvchi', avatar: '' };
+        const owner = g.user ?? { id: origIndex, username: 'foydalanuvchi', avatar: '' };
         return (
-          <button type="button" className="story-item" key={owner.id} onClick={() => onOpen(i)}>
+          <button type="button" className="story-item" key={owner.id} onClick={() => onOpen(origIndex)}>
             <span className={`story-ring ${unseen ? 'unseen' : 'seen'}${closeFriends.includes(owner.username) ? ' close' : ''}`}>
               <Avatar user={owner} size="md" />
             </span>
@@ -104,7 +92,6 @@ export function StoriesBar({ groups, onOpen, onAdd }: StoriesBarProps) {
           </button>
         );
       })}
-      {live && <LiveViewer live={live} onClose={() => setLive(null)} />}
     </div>
   );
 }

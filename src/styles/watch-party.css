@@ -114,3 +114,6 @@
 @media (max-width: 1000px) {
   .watch-party { display: none; }
 }
+
+/* bo'sch holat */
+.wp-empty { margin: 18px 6px; font-size: 12.5px; text-align: center; }

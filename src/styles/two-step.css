@@ -1,0 +1,249 @@
+/* ============ Two-Step Code — animatsiyali 6 xonali OTP ============ */
+.tsv {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, #38bdf8 35%, var(--border));
+  background:
+    linear-gradient(160deg, rgba(56, 189, 248, 0.1), rgba(255, 215, 94, 0.06) 60%, transparent),
+    color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 54px -36px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  animation: tsv-in 0.35s var(--spring);
+}
+@keyframes tsv-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.tsv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.tsv-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--text);
+}
+.tsv-title svg { width: 16px; height: 16px; color: #38bdf8; }
+.tsv-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tsv-cancel:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.5); }
+.tsv-cancel svg { width: 14px; height: 14px; }
+
+.tsv-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+}
+.tsv-hint b { color: #7dd3fc; }
+
+/* ---- dumaloq SVG halqa taymer (120 soniya) ---- */
+.tsv-timer { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
+.tsv-timer svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.tsv-ring-track { fill: none; stroke: color-mix(in srgb, var(--text) 14%, transparent); stroke-width: 4; }
+.tsv-ring {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+  transition: stroke-dashoffset 0.25s linear;
+}
+.tsv-timer.low .tsv-ring {
+  stroke: #f87171;
+  filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.8));
+}
+.tsv-time {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  z-index: 1;
+}
+.tsv-timer.low .tsv-time { color: #f87171; }
+
+/* ---- [ ] [ ] [ ] — [ ] [ ] [ ] ---- */
+.tsv-boxes {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: gap 0.45s var(--spring);
+}
+.tsv-cell {
+  width: 42px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #38bdf8 40%, var(--border));
+  background: color-mix(in srgb, var(--card-2) 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  caret-color: #ffd75e;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s,
+    background 0.3s,
+    transform 0.3s var(--spring),
+    opacity 0.2s;
+  outline: none;
+}
+.tsv-cell:focus {
+  border-color: #ffd75e;
+  box-shadow: 0 0 0 3px rgba(255, 215, 94, 0.18), 0 0 14px rgba(255, 215, 94, 0.35);
+  transform: translateY(-2px);
+}
+.tsv-cell:not(:disabled):placeholder-shown { opacity: 0.65; }
+.tsv-cell:disabled { opacity: 0.85; cursor: not-allowed; }
+
+.tsv-dash {
+  width: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 800;
+  transition: opacity 0.3s, width 0.45s var(--spring), transform 0.45s var(--spring);
+}
+.tsv-dash.hide { width: 0; opacity: 0; transform: scale(0); }
+
+/* ---- NOTO'G'RI: qizil silkinish ---- */
+.tsv-wrong .tsv-boxes { animation: tsv-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.tsv-wrong .tsv-cell {
+  border-color: #f87171;
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.16), 0 0 14px rgba(248, 113, 113, 0.35);
+}
+@keyframes tsv-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+  100% { transform: none; }
+}
+
+/* ---- TO'G'RI: katakchalar birlashib, yashil neonda yaltiraydi ---- */
+.tsv-boxes.merged { gap: 0; }
+.tsv-boxes.merged .tsv-cell {
+  border-color: #3ee688;
+  background: linear-gradient(135deg, #3ee688, #7dffc0 55%, #3ee688);
+  background-size: 200% 200%;
+  color: #052e16;
+  border-radius: 12px;
+  animation:
+    tsv-merge 0.5s var(--spring),
+    tsv-neon 1.1s ease-in-out infinite alternate;
+  box-shadow:
+    0 0 0 1px rgba(62, 230, 136, 0.6),
+    0 0 16px rgba(62, 230, 136, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.tsv-boxes.merged .tsv-cell:nth-child(2) { transition-delay: 0.05s; }
+.tsv-boxes.merged .tsv-cell:nth-child(3) { transition-delay: 0.1s; }
+@keyframes tsv-merge {
+  0% { transform: scale(1); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes tsv-neon {
+  from { background-position: 0% 50%; box-shadow: 0 0 0 1px rgba(62, 230, 136, 0.6), 0 0 12px rgba(62, 230, 136, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+  to { background-position: 100% 50%; box-shadow: 0 0 0 1px rgba(62, 230, 136, 0.85), 0 0 26px rgba(62, 230, 136, 1), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+}
+
+/* ---- xabarlar ---- */
+.tsv-sending { margin: 0; font-size: 12.5px; color: var(--muted); animation: tsv-pulse 1.2s ease-in-out infinite; }
+@keyframes tsv-pulse { 50% { opacity: 0.45; } }
+
+.tsv-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f87171;
+  text-align: center;
+  animation: tsv-pop 0.3s var(--spring);
+}
+.tsv-error.ok { color: #3ee688; }
+@keyframes tsv-pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+
+/* ---- qayta kod yuborish ---- */
+.tsv-resend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 215, 94, 0.45);
+  background: color-mix(in srgb, #ffd75e 12%, transparent);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s var(--spring), box-shadow 0.2s, opacity 0.2s, border-color 0.2s;
+}
+.tsv-resend svg { width: 14px; height: 14px; }
+.tsv-resend:disabled { opacity: 0.4; cursor: not-allowed; }
+.tsv-resend:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: #ffd75e;
+  box-shadow: 0 0 16px rgba(255, 215, 94, 0.45);
+}
+.tsv-resend:not(:disabled):active { transform: scale(0.97); }
+
+/* ---- mobil ---- */
+@media (max-width: 560px) {
+  .tsv-boxes { gap: 6px; }
+  .tsv-cell { width: 36px; height: 46px; font-size: 19px; border-radius: 10px; }
+  .tsv-dash { width: 12px; font-size: 15px; }
+}
+
+/* ---- yorug' tema ---- */
+[data-theme='light'] .tsv {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 40px -30px rgba(0, 0, 0, 0.5);
+}
+[data-theme='light'] .tsv-cell {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #0f172a;
+}
+[data-theme='light'] .tsv-cell:focus {
+  border-color: #b8860b;
+  box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.16);
+}
+[data-theme='light'] .tsv-hint b { color: #0369a1; }
+[data-theme='light'] .tsv-ring-track { stroke: rgba(0, 0, 0, 0.1); }
+[data-theme='light'] .tsv-resend { color: #0f172a; background: rgba(255, 215, 94, 0.22); }
+[data-theme='light'] .tsv-boxes.merged .tsv-cell { color: #052e16; }

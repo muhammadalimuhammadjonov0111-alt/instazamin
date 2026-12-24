@@ -142,3 +142,6 @@
 .right-panel::-webkit-scrollbar { display: none; }
 .rp-suggestions,
 .quest-card { min-width: 0; max-width: 100%; }
+
+/* bo'sh tavsiyalar holati */
+.rp-empty { padding: 8px 2px; font-size: 12.5px; }

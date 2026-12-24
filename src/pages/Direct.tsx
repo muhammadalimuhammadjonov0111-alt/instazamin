@@ -127,13 +127,11 @@ export default function Direct() {
       .catch(() => {});
   }, [user?.username, searchParams]);
 
-  // Chat avtomatik ochiq turadi (demo uchun birinchi navbatda @uzb_cars).
   // Zamin AI yoki bulutli suhbat ochilgan bo'lsa — avtomatik tanlov boshqa qatorga o'tmaydi.
   useEffect(() => {
     if (aiOpen || cloudPartner || selectedId !== null || conversations.length === 0) return;
-    const preferred = conversations.find((c) => (c.user?.username || 'foydalanuvchi') === 'uzb_cars');
     const meaningful = conversations.find((c) => (c.lastText || '').trim().length > 3);
-    setSelectedId((preferred ?? meaningful ?? conversations[0]).id);
+    setSelectedId((meaningful ?? conversations[0]).id);
   }, [conversations, selectedId, aiOpen, cloudPartner]);
 
   // Yangi xabar kelsa ro'yxatni yangilaymiz.

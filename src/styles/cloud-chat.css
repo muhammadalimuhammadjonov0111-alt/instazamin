@@ -205,8 +205,17 @@
 
 /* mobil chat ochilganda pastki menyu yashiriladi */
 @media (max-width: 768px) {
-  body.chat-open .bottom-nav { display: none; }
+  body.chat-open .bottom-nav,
+  body.cloud-chat-open .bottom-nav { display: none !important; }
   body.chat-open .direct-layout { height: 100vh; height: 100dvh; }
+
+  /* kiritish qatori doim pastda qotadi (klaviatura ochilganda ham) */
+  .cc-form {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
 }
 
 /* ============ xabar qatori, harakatlar, menyu, GIF ============ */

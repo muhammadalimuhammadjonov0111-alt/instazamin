@@ -10,14 +10,8 @@ interface ChatMsg {
   mine?: boolean;
 }
 
-const SEED: ChatMsg[] = [
-  { id: 1, user: { username: 'madina_travel', avatar: '/mock/avatar-madina.jpg' }, text: "Bu reel juda zo'r!" },
-  { id: 2, user: { username: 'sardor.dev', avatar: '/mock/avatar-sardor.jpg' }, text: 'Musiqa ham chiroyli' },
-  { id: 3, user: { username: 'dilshod_chef', avatar: '' }, text: 'Qayerga borish kerak? Manzil bormi?' },
-  { id: 4, user: { username: 'uzb_cars', avatar: '' }, text: "Videoni 3 marta ko'rdim" },
-];
-
-const REPLIES = ['Ha, roziman!', "Juda zo'r!", "Keyingi safar birga ko'ramiz", 'Musiqasi ajoyib', 'Yana qanday reels bor?'];
+/* Soxta demo chat yo'q — faqat haqiqiy foydalanuvchi xabarlari. */
+const SEED: ChatMsg[] = [];
 
 interface FloatReaction {
   id: number;
@@ -30,14 +24,13 @@ interface FloatReaction {
 export function WatchParty() {
   const [messages, setMessages] = useState<ChatMsg[]>(SEED);
   const [text, setText] = useState('');
-  const [typing, setTyping] = useState(false);
   const [reactions, setReactions] = useState<FloatReaction[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(100);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages, typing]);
+  }, [messages]);
 
   const send = (e: FormEvent) => {
     e.preventDefault();
@@ -48,18 +41,6 @@ export function WatchParty() {
       ...m,
       { id: nextId.current++, user: { username: 'siz', avatar: '/mock/avatar-demo.jpg' }, text: value, mine: true },
     ]);
-    setTyping(true);
-    window.setTimeout(() => {
-      setTyping(false);
-      setMessages((m) => [
-        ...m,
-        {
-          id: nextId.current++,
-          user: { username: 'madina_travel', avatar: '/mock/avatar-madina.jpg' },
-          text: REPLIES[Math.floor(Math.random() * REPLIES.length)],
-        },
-      ]);
-    }, 1400);
   };
 
   const react = (Icon: LucideIcon, color: string) => {
@@ -80,6 +61,9 @@ export function WatchParty() {
       </div>
 
       <div className="wp-messages" ref={listRef}>
+        {messages.length === 0 && (
+          <p className="wp-empty muted">Hali xabar yo&apos;q — birinchi bo&apos;lib yozing! 💬</p>
+        )}
         {messages.map((m) => (
           <div className={`wp-msg${m.mine ? ' mine' : ''}`} key={m.id}>
             <Avatar user={m.user} size="sm" />
@@ -89,16 +73,6 @@ export function WatchParty() {
             </div>
           </div>
         ))}
-        {typing && (
-          <div className="wp-typing">
-            yozmoqda
-            <span className="typing-dots">
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
-        )}
       </div>
 
       <div className="wp-reactions" aria-hidden="true">

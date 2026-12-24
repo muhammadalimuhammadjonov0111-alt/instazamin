@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { filterReal } from './demoUsers';
 
 /*
  * Supabase bulutli baza qatlami.
@@ -13,6 +14,9 @@ export interface CloudProfile {
   avatar_url: string | null;
   bio: string | null;
   zamin_coins: number | null;
+  is_verified?: boolean | null;
+  followers?: string[] | null;
+  following?: string[] | null;
 }
 
 export interface CloudPost {
@@ -118,7 +122,29 @@ export async function fetchCloudPostsByUsername(username: string): Promise<Cloud
 export async function fetchProfiles(): Promise<CloudProfile[]> {
   if (!supabase) return [];
   const { data } = await supabase.from('profiles').select('*').order('username').limit(200);
-  return (data as CloudProfile[]) || [];
+  // Soxta demo (seed) akkauntlari ro'yxatga tushmaydi.
+  return filterReal((data as CloudProfile[]) || []);
+}
+
+/**
+ * Bulutli foydalanuvchini kuzatish/qo'yib yuborish.
+ * profiles.followers massivi username'lardan iborat.
+ */
+export async function toggleCloudFollow(username: string, me: string): Promise<{ following: boolean }> {
+  if (!supabase || !me || username === me) return { following: false };
+  const { data } = await supabase.from('profiles').select('followers').eq('username', username).maybeSingle();
+  const list = Array.isArray(data?.followers) ? (data!.followers as string[]) : [];
+  const following = list.includes(me);
+  const next = following ? list.filter((u) => u !== me) : [...list, me];
+  await supabase.from('profiles').update({ followers: next }).eq('username', username);
+  return { following: !following };
+}
+
+/** Men kimni kuzatyapman (profiles.following massivi). */
+export async function fetchFollowingList(me: string): Promise<string[]> {
+  if (!supabase || !me) return [];
+  const { data } = await supabase.from('profiles').select('following').eq('username', me).maybeSingle();
+  return Array.isArray(data?.following) ? (data!.following as string[]) : [];
 }
 
 /** Unikal kanal nomi - bir xil kanalga qayta .on() qo'shilmasin. */

@@ -187,6 +187,13 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
     };
   }, []);
 
+  // Mobil ekranda chat ochilganda suzuvchi pastki menyu yashiriladi
+  // (kiritish qatori ekran eng pastida to'liq ko'rinsin).
+  useEffect(() => {
+    document.body.classList.add('zamin-chat-open');
+    return () => document.body.classList.remove('zamin-chat-open');
+  }, []);
+
   // Suhbat tarixi localStorage'da saqlanadi (yangilanib turadi).
   useEffect(() => {
     try {
@@ -328,7 +335,7 @@ export function ZaminAIChat({ onBack }: ZaminAIChatProps) {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Zamin AI'ga xabar yozing..."
+          placeholder="Savolingizni yozing..."
           aria-label="Zamin AI xabari"
           maxLength={1200}
         />

@@ -494,3 +494,7 @@
   .lr-side { display: none; }
   .lr-react-hint { display: none; }
 }
+
+/* jonli xona xabari: vaqt (HH:MM) */
+.lr-msg-body b { display: inline-flex; align-items: center; gap: 5px; }
+.lr-msg-body b time { font-size: 10px; font-weight: 600; color: var(--muted); opacity: 0.8; }

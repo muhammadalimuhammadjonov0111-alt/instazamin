@@ -66,31 +66,71 @@
 }
 .zamin-ai-tag svg { width: 16px; height: 16px; }
 
-/* ---- chat oynasi ---- */
+/* ---- chat oynasi: Royal Luxury 3D Glass + oltin-ko'k neon ramka ---- */
 .zai-chat {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* pseudo-elementlar shu stacking context ichida qoladi */
+  isolation: isolate;
   background:
-    radial-gradient(700px 320px at 100% 0%, rgba(212, 175, 55, 0.08), transparent 70%),
-    radial-gradient(700px 320px at 0% 100%, rgba(56, 189, 248, 0.07), transparent 70%),
-    var(--bg-soft);
+    radial-gradient(700px 320px at 100% 0%, rgba(212, 175, 55, 0.1), transparent 70%),
+    radial-gradient(700px 320px at 0% 100%, rgba(56, 189, 248, 0.08), transparent 70%),
+    color-mix(in srgb, var(--bg-soft) 92%, transparent);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  /* qatlamli shisha: ichki yorug'lik + yumshoq 3D chuqurlik + neon yaltirash */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 18px rgba(56, 189, 248, 0.25),
+    inset 0 0 34px rgba(255, 215, 94, 0.15),
+    0 0 18px rgba(56, 189, 248, 0.25),
+    0 0 34px rgba(255, 215, 94, 0.15),
+    0 40px 90px -55px rgba(0, 0, 0, 0.95);
 }
 
-/* ---- sarlavha ---- */
+/* animatsiyalangan oltin-ko'k gradient ramka (1.5px) */
+.zai-chat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ffd75e, #38bdf8, #ffd75e);
+  background-size: 300% 300%;
+  animation: zai-neon 9s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+@keyframes zai-neon {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ---- sarlavha: biroz chuqurlik beruvchi gradient shisha ---- */
 .zai-head {
   display: flex;
   align-items: center;
   gap: 11px;
   padding: 12px 16px;
   flex-shrink: 0;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-  background: color-mix(in srgb, var(--card) 78%, transparent);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 65%),
+    color-mix(in srgb, var(--card) 82%, transparent);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 34px -26px rgba(0, 0, 0, 0.95);
 }
 .zai-back {
   display: none;
@@ -342,52 +382,69 @@
   .zai-clear-label { display: inline; }
 }
 
-/* ---- tezkor takliflar ---- */
+/* ---- tezkor takliflar: shisha pillalar (gold hover yaltirashi) ---- */
 .zai-chips {
   display: flex;
-  gap: 7px;
-  padding: 9px 14px;
+  gap: 8px;
+  padding: 10px 14px;
   overflow-x: auto;
   flex-shrink: 0;
   scrollbar-width: none;
-  border-top: 1px solid var(--border);
+  -ms-overflow-style: none;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .zai-chips::-webkit-scrollbar { display: none; }
 .zai-chips button {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
-  padding: 7px 12px;
+  padding: 7px 13px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   color: var(--muted);
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, box-shadow 0.2s;
 }
 .zai-chips button:hover:not(:disabled) {
   background: color-mix(in srgb, var(--text) 13%, transparent);
-  border-color: rgba(212, 175, 55, 0.45);
+  border-color: rgba(255, 215, 94, 0.75);
   color: var(--text);
+  box-shadow:
+    0 0 14px rgba(255, 215, 94, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transform: translateY(-1px);
 }
+.zai-chips button:active:not(:disabled) { transform: translateY(0) scale(0.97); }
 .zai-chips button:disabled { opacity: 0.45; cursor: not-allowed; }
-.zai-chips button svg { width: 13px; height: 13px; }
+.zai-chips button svg { width: 15px; height: 15px; color: #ffd75e; flex-shrink: 0; }
 
-/* ---- yozish paneli ---- */
+/* ---- yozish paneli: qatlamli shisha, doim pastda ---- */
 .zai-form {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 12px 16px;
   flex-shrink: 0;
-  border-top: 1px solid rgba(212, 175, 55, 0.22);
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  position: relative;
+  z-index: 4;
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 45%),
+    color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 -16px 34px -28px rgba(0, 0, 0, 0.95);
 }
 .zai-form input {
   flex: 1;
@@ -421,4 +478,52 @@
 @media (max-width: 860px) {
   .zai-back { display: flex; }
   .zai-row { max-width: 92%; }
+}
+
+/* ---- yorug' mavzu: oq fonda oq matn bo'lmasin ---- */
+[data-theme='light'] .zai-official {
+  color: #9a7b12;
+  background: rgba(212, 175, 55, 0.14);
+  border-color: rgba(212, 175, 55, 0.45);
+}
+[data-theme='light'] .zai-bubble b,
+[data-theme='light'] .zai-bubble h1,
+[data-theme='light'] .zai-bubble h2,
+[data-theme='light'] .zai-bubble h3,
+[data-theme='light'] .zai-bubble h4 { color: #8a6a10; }
+[data-theme='light'] .zai-bubble code {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #0f6d8f;
+}
+[data-theme='light'] .zai-bubble pre { background: rgba(0, 0, 0, 0.06); }
+[data-theme='light'] .zai-bubble pre code { color: #1f2937; }
+[data-theme='light'] .zai-chips button { background: rgba(255, 255, 255, 0.78); }
+[data-theme='light'] .zai-chips button svg { color: #a97f0c; }
+[data-theme='light'] .zai-chat::before { animation-duration: 12s; }
+
+/* ============ mobil (≤768px): suzuvchi menyu yashiriladi, kiritish eng pastda ============ */
+@media (max-width: 768px) {
+  body.zamin-chat-open .bottom-nav,
+  body.chat-open .bottom-nav,
+  body.cloud-chat-open .bottom-nav { display: none !important; }
+
+  .zai-chat { height: 100%; }
+
+  /* xabarlar maydoni tepada skroll bo'ladi, kiritish qatori doim pastda qotadi */
+  .zai-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .zai-form {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    /* klaviatura ochilganda ham shisha foni qat'iy qoladi */
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
 }

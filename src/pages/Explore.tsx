@@ -9,6 +9,7 @@ import { MediaThumb } from '../components/MediaThumb';
 import { UserRow } from '../components/UserRow';
 import { matchesInterests } from '../lib/useInterests';
 import { fetchProfiles, type CloudProfile } from '../lib/cloud';
+import { filterReal } from '../lib/demoUsers';
 import { useLang } from '../lib/useLanguage';
 import { Avatar } from '../components/Avatar';
 import '../styles/explore.css';
@@ -54,7 +55,7 @@ export default function Explore() {
       )
       .catch((err) => showToast(err instanceof Error ? err.message : 'Xatolik'));
     api<{ users: User[] }>('/suggested')
-      .then((d) => setSuggested(d.users))
+      .then((d) => setSuggested(filterReal(Array.isArray(d?.users) ? d.users : [])))
       .catch(() => {});
   }, [showToast]);
 

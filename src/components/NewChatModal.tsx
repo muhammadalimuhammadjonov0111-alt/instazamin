@@ -3,6 +3,7 @@ import { Search, SquarePen, UserRound, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import type { User } from '../types';
+import { filterReal } from '../lib/demoUsers';
 import { Avatar } from './Avatar';
 import { Modal } from './Modal';
 import '../styles/new-chat.css';
@@ -25,7 +26,7 @@ export function NewChatModal({ onClose, onOpen }: NewChatModalProps) {
         const data = q.trim()
           ? await api<{ users: User[] }>(`/search?q=${encodeURIComponent(q.trim())}`)
           : await api<{ users: User[] }>('/suggested');
-        setUsers(Array.isArray(data?.users) ? data.users : []);
+        setUsers(filterReal(Array.isArray(data?.users) ? data.users : []));
       } catch {
         /* jim */
       }

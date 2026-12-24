@@ -1,0 +1,201 @@
+/* ============ Jonli Xona Yaratish (Sozlamalar yuqori qismi) ============ */
+.room-creator.room-creator {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #ffd75e 35%, var(--border));
+  background:
+    linear-gradient(160deg, rgba(255, 215, 94, 0.07), rgba(56, 189, 248, 0.05) 55%, transparent),
+    var(--card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 22px 50px -34px rgba(0, 0, 0, 0.9);
+}
+.room-creator.room-creator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 215, 94, 0.75), rgba(56, 189, 248, 0.55), rgba(255, 215, 94, 0.2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.room-creator h3 { display: flex; align-items: center; gap: 8px; }
+.room-creator h3 svg { width: 18px; height: 18px; color: #ffd75e; }
+.room-creator .rc-plus { color: #38bdf8; font-weight: 800; }
+
+.rc-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.rc-row { display: flex; gap: 10px; }
+.rc-row .rc-field { flex: 1; min-width: 0; }
+
+.rc-field { display: flex; flex-direction: column; gap: 5px; }
+.rc-field span { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.2px; }
+.rc-field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card-2) 80%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 13.5px;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+.rc-field input:focus {
+  outline: none;
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+}
+.rc-field input:disabled { opacity: 0.6; }
+
+.rc-send,
+.rc-verify {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #1a1200;
+  background: linear-gradient(135deg, #ffd75e, #f5b301);
+  box-shadow: 0 10px 24px -14px rgba(255, 215, 94, 0.9);
+  transition: transform 0.16s var(--spring), box-shadow 0.2s, opacity 0.15s;
+}
+.rc-send:hover:not(:disabled),
+.rc-verify:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 30px -14px rgba(255, 215, 94, 1); }
+.rc-send:disabled, .rc-verify:disabled { opacity: 0.55; cursor: not-allowed; }
+.rc-send svg, .rc-verify svg { width: 16px; height: 16px; }
+
+/* Telegram / bildirishnoma ko'rinishidagi kod kartasi */
+.rc-notify {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(14, 17, 28, 0.6));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: rc-pop 0.32s var(--spring);
+}
+@keyframes rc-pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.rc-notify-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: linear-gradient(135deg, #229ed9, #1b7fb0);
+  box-shadow: 0 0 14px rgba(34, 158, 217, 0.55);
+}
+.rc-notify-icon svg { width: 16px; height: 16px; }
+.rc-notify-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rc-notify-body b { font-size: 12px; color: #7dd3fc; }
+.rc-notify-body p { font-size: 13.5px; color: var(--text); }
+.rc-notify-body strong {
+  font-size: 20px;
+  letter-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+  color: #ffd75e;
+  text-shadow: 0 0 12px rgba(255, 215, 94, 0.55);
+}
+.rc-notify-body small { font-size: 11px; color: var(--muted); }
+
+.rc-code-row { display: flex; align-items: center; gap: 8px; }
+.rc-code-icon { display: flex; color: #38bdf8; }
+.rc-code-icon svg { width: 17px; height: 17px; }
+.rc-code-input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: color-mix(in srgb, var(--card-2) 85%, transparent);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rc-code-input:focus {
+  outline: none;
+  border-color: #ffd75e;
+  box-shadow: 0 0 0 3px rgba(255, 215, 94, 0.16);
+}
+.rc-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.rc-cancel:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.5); }
+.rc-cancel svg { width: 16px; height: 16px; }
+
+/* Yaratilgan xona / mening xonalarim */
+.rc-created {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.1);
+}
+.rc-created b { font-size: 13.5px; }
+.rc-created .muted { font-size: 11.5px; flex: 1; }
+.rc-created button,
+.rc-my-rooms button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rc-created button:hover, .rc-my-rooms button:hover { color: #f87171; border-color: rgba(248, 113, 113, 0.5); }
+.rc-created button svg, .rc-my-rooms button svg { width: 13px; height: 13px; }
+
+.rc-my-rooms { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.rc-my-rooms li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card-2) 70%, transparent);
+}
+.rc-my-rooms li > svg { width: 15px; height: 15px; color: #38bdf8; }
+.rc-my-rooms li span { flex: 1; font-size: 13px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .rc-row { flex-direction: column; }
+  .rc-code-input { letter-spacing: 4px; font-size: 15px; }
+}

@@ -1,4 +1,13 @@
 /* ============ mobil pastki menyu: suzuvchi shisha kapsula ============ */
+
+/* chat ochilganda (Zamin AI yoki bulutli chat) kapsula yashiriladi —
+   xabar kiritish qatori ekran eng pastida to'liq ko'rinsin */
+@media (max-width: 768px) {
+  body.zamin-chat-open .bottom-nav,
+  body.chat-open .bottom-nav,
+  body.cloud-chat-open .bottom-nav { display: none !important; }
+}
+
 @media (max-width: 860px) {
   .bottom-nav.bottom-nav {
     position: fixed;

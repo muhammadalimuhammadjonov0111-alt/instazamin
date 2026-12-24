@@ -30,6 +30,7 @@ import { QRModal } from '../components/QRModal';
 import { ShareLinkModal } from '../components/ShareLinkModal';
 import { Crown, Heart, Link2, Lock, MessageCircle, Pin, Play, QrCode, Send, Share2, Trophy } from 'lucide-react';
 import '../styles/profile.css';
+import '../styles/profile-mobile.css';
 
 /** Supabase postini ilova Post tipiga aylantiradi. */
 function hashId(value: string): number {
@@ -197,13 +198,22 @@ export default function Profile() {
     <>
       <div className="profile-page">
       <div className="profile card" ref={spotlightRef}>
+        {/* Mobil qoplama banner (faqat <=768px ko'rinadi, desktopda display:none) */}
+        <div className="profile-cover" aria-hidden="true" />
         <div className="profile-top">
           <div className="profile-avatar">
             <FrameRing frame={equipped}>
               <Avatar user={user} size="xl" />
             </FrameRing>
+            {user.is_verified ? (
+              <span className="profile-avatar-verified" aria-label="Tasdiqlangan akkaunt">
+                <VerifiedBadge size={13} />
+              </span>
+            ) : null}
           </div>
           <div className="profile-head">
+            {/* Mobil: to'liq ism @username ustida (desktopda yashiriladi) */}
+            {user.name && <p className="profile-name profile-name-top">{user.name}</p>}
             <h2 className="profile-username">
               {user.username}
               {user?.is_verified ? <VerifiedBadge size={16} /> : null}
@@ -244,7 +254,7 @@ export default function Profile() {
         <div className="profile-actions">
           {isMe ? (
             <>
-              <button type="button" className="btn-outline" onClick={() => setEditing(true)}>
+              <button type="button" className="btn-outline profile-edit" onClick={() => setEditing(true)}>
                 {t('profile.edit')}
               </button>
               <RadialShare

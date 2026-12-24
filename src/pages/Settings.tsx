@@ -21,6 +21,7 @@ import { fetchProfiles, type CloudProfile } from '../lib/cloud';
 import { AdminGate } from '../components/AdminGate';
 import { Modal } from '../components/Modal';
 import { StarfieldToggle } from '../components/StarfieldToggle';
+import { RoomCreator } from '../components/RoomCreator';
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
 import { Avatar } from '../components/Avatar';
@@ -201,6 +202,9 @@ export default function Settings() {
   return (
     <>
       <h2 className="page-title">{t('settings.title')}</h2>
+
+      {/* Jonli xona ochish — telefon / Telegram tasdiqlash kodi orqali */}
+      <RoomCreator />
 
       <div className="card settings-card secret-card">
         <h3>

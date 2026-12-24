@@ -1,0 +1,293 @@
+/* ============ Mobil profil qayta dizayni (max-width: 768px) ============
+   "Royal Luxury 3D Glass": gradient qoplama, oltin neon halqali avatar,
+   shisha statistika qutilari va shisha tugmalar.
+   Desktop (profile.css) ga tegilmaydi — yangi klasslar desktopda yashiriladi,
+   barcha mobil qoidalar @media ichida. */
+
+/* Yangi mobil elementlari: desktopda ko'rinmaydi */
+.profile-cover,
+.profile-avatar-verified { display: none; }
+.profile-name.profile-name-top { display: none; }
+
+@keyframes profile-cover-shimmer {
+  0%, 12% { transform: translateX(-130%); }
+  58%, 100% { transform: translateX(130%); }
+}
+
+@media (max-width: 768px) {
+  /* ---- Karta: vertikal tartib (cover → avatar → ism → statistika → tugmalar → bio) ---- */
+  .profile-page .profile {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .profile-page .profile > .profile-cover { order: 1; }
+  .profile-page .profile > .profile-top { order: 2; }
+  .profile-page .profile > .profile-actions { order: 3; }
+  .profile-page .profile > .profile-bio-block { order: 4; }
+  .profile-page .profile > .highlights-row { order: 5; }
+  .profile-page .profile > .dash-profile-card { order: 6; }
+  .profile-page .profile > .profile-tabs { order: 7; }
+
+  /* ---- 1. Qoplama banner: oltin → ko'k → qorong'u shisha, pastki burchaklar yumaloq ---- */
+  .profile-page .profile-cover {
+    display: block;
+    position: relative;
+    height: 132px;
+    margin: -15px -15px 0; /* karta paddingi (14px) + chegara (1px) */
+    border-radius: 13px 13px 14px 14px;
+    overflow: hidden;
+    background:
+      radial-gradient(130% 100% at 12% -12%, rgba(255, 215, 94, 0.95), transparent 46%),
+      linear-gradient(125deg, #ffd75e 0%, #38bdf8 52%, #0a1522 100%);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -46px 56px -40px rgba(0, 0, 0, 0.65);
+  }
+  .profile-page .profile-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      112deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.05) 42%,
+      rgba(255, 255, 255, 0.42) 50%,
+      rgba(255, 255, 255, 0.05) 58%,
+      transparent 70%
+    );
+    transform: translateX(-130%);
+    animation: profile-cover-shimmer 4.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* ---- 2. Avatar: markazda, cover bilan kesishgan, oltin neon halqa ---- */
+  .profile-page .profile-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .profile-page .profile-avatar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: -46px;
+    z-index: 2;
+  }
+  .profile-page .profile-avatar .avatar-xl {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+  }
+  .profile-page .profile-avatar .avatar-xl.avatar-letter { font-size: 32px; }
+  /* Oltin-kobalt neon halqa (premium ramka o'z halqasini saqlaydi) */
+  .profile-page .profile-avatar .avatar-wrap:not(.premium) {
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 3px rgba(255, 215, 94, 0.9),
+      0 0 16px rgba(56, 189, 248, 0.5);
+  }
+  .profile-page .profile-avatar-verified {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: 4px;
+    bottom: 6px;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid rgba(255, 215, 94, 0.85);
+    color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+    z-index: 3;
+  }
+  .profile-page .profile-avatar-verified .verified-badge {
+    margin-left: 0;
+    width: 13px;
+    height: 13px;
+    color: #38bdf8;
+  }
+
+  /* ---- 3. To'liq ism (qora/qora oq, markazda) va @username (muted) ---- */
+  .profile-page .profile-head {
+    flex: none;
+    width: 100%;
+    gap: 6px;
+    align-items: center;
+  }
+  .profile-page .profile-name.profile-name-top {
+    display: block;
+    width: 100%;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--text);
+  }
+  .profile-page .profile-username {
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 4px;
+    color: var(--muted);
+  }
+  /* Tasdiqlangan belgi endi avatari ustida — satrda takrorlanmasin */
+  .profile-page .profile-username .verified-badge { display: none; }
+  /* Asl ism satri mobil yashiriladi (yuqorida profile-name-top ko'rinadi) */
+  .profile-page .profile-bio-block .profile-name { display: none; }
+
+  /* ---- 4. Statistika: 3 ta teng shisha quti bitta qatorda ---- */
+  .profile-page .profile-head .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+  .profile-page .stats .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    width: 100%;
+    padding: 9px 4px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.15;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .profile-page .stats .stat:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 215, 94, 0.45);
+  }
+  .profile-page .stats .stat b {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .profile-page .stats .stat-label {
+    font-size: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---- 5. Ikki teng shisha tugma: Tahrirlash (oltin) + Ulashish ---- */
+  .profile-page .profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .profile-page .profile-actions > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 40px;
+    min-width: 0;
+    padding: 0 8px;
+    margin: 0;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .profile-page .profile-actions > *:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .profile-page .profile-actions > *:active { transform: scale(0.98); }
+  /* "Profilni tahrirlash" — oltin akksent */
+  .profile-page .profile-actions > .profile-edit {
+    color: #ffd75e;
+    border-color: rgba(255, 215, 94, 0.55);
+    background: linear-gradient(180deg, rgba(255, 215, 94, 0.18), rgba(255, 215, 94, 0.07));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 16px -8px rgba(255, 215, 94, 0.9);
+  }
+  .profile-page .profile-actions > .profile-edit:hover {
+    background: linear-gradient(180deg, rgba(255, 215, 94, 0.26), rgba(255, 215, 94, 0.12));
+    border-color: rgba(255, 215, 94, 0.8);
+  }
+  /* Boshqa profil uchun "Kuzatish" gradientini saqlaymiz */
+  .profile-page .profile-actions > .btn-primary {
+    background: var(--gradient);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  /* ---- Highlights, bio, dashboard, tablar o'z joyida qoladi ---- */
+  .profile-page .profile-bio-block { margin-top: 14px; }
+  .profile-page .profile-tabs { margin: 14px -14px -14px; }
+
+  /* ---- 6. Galereya: 3 ustun, 3px bo'shliq, 6px yumaloq burchak ---- */
+  .profile-page .grid { gap: 3px; }
+  .profile-page .grid .thumb { border-radius: 6px; }
+
+  /* ---- Yorug' mavzu: oq shisha + qora matn ---- */
+  [data-theme='light'] .profile-page .stats .stat,
+  [data-theme='light'] .profile-page .profile-actions > * {
+    background: rgba(255, 255, 255, 0.72);
+    border-color: rgba(20, 20, 26, 0.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 1px 3px rgba(20, 20, 26, 0.06);
+    color: var(--text);
+  }
+  [data-theme='light'] .profile-page .stats .stat:hover,
+  [data-theme='light'] .profile-page .profile-actions > *:hover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(20, 20, 26, 0.16);
+  }
+  [data-theme='light'] .profile-page .stats .stat b { color: var(--text); }
+  [data-theme='light'] .profile-page .profile-actions > .profile-edit {
+    color: #7a5c00;
+    border-color: rgba(245, 179, 1, 0.55);
+    background: linear-gradient(180deg, rgba(255, 215, 94, 0.32), rgba(255, 215, 94, 0.14));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 1px 3px rgba(245, 179, 1, 0.18);
+  }
+  [data-theme='light'] .profile-page .profile-avatar-verified {
+    background: #ffffff;
+    border-color: rgba(245, 179, 1, 0.9);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  }
+  [data-theme='light'] .profile-page .profile-username { color: var(--muted); }
+}
+
+/* Harakatga sezgir foydalanuvchi: shimmer o'chiriladi */
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .profile-page .profile-cover::after { animation: none; }
+}

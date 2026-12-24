@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import type { User } from '../types';
 import { Avatar } from './Avatar';
 import { VerifiedBadge } from './VerifiedBadge';
 import { FrameRing } from './FrameRing';
@@ -10,49 +8,51 @@ import { useFrames } from '../lib/useFrames';
 import { useLang } from '../lib/useLanguage';
 import { QuestCard } from './QuestCard';
 import { NewYearGift } from './NewYearGift';
+import { fetchProfiles, fetchFollowingList, toggleCloudFollow, type CloudProfile } from '../lib/cloud';
 import '../styles/right-panel.css';
-
-/** O'ng panelda doim ko'rinib turadigan o'zbekcha profillar. */
-const FEATURED = ['tashkent_vibe', 'sardor.dev', 'madina_travel', 'samarkand_uz', 'uzb_cars'];
 
 /** O'ng panel: mini profil + "Siz uchun tavsiyalar". */
 export function RightPanel() {
   const { user } = useAuth();
-  const [people, setPeople] = useState<User[]>([]);
+  const [people, setPeople] = useState<CloudProfile[]>([]);
   const { equipped } = useFrames();
   const { t } = useLang();
-  const [following, setFollowing] = useState<Record<number, boolean>>({});
-  const [busy, setBusy] = useState<Record<number, boolean>>({});
+  const [following, setFollowing] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
 
+  // Tavsiyalar — faqat Supabase profiles jadvalidagi HAQIQIY foydalanuvchilar
+  // (demo akkauntlar fetchProfiles ichida filtrlanadi) + rasmiy @instazamin.
   useEffect(() => {
     let alive = true;
-    Promise.all(
-      FEATURED.map((username) =>
-        api<{ user: User; isFollowing: boolean }>(`/users/${encodeURIComponent(username)}`).catch(() => null)
-      )
-    ).then((rows) => {
-      if (!alive) return;
-      // user maydoni bo'lmagan javoblar ham bo'lishi mumkin - faqat haqiqiy foydalanuvchilarni olamiz
-      const valid = rows.filter(
-        (r): r is { user: User; isFollowing: boolean } => !!r && !!r.user
-      );
-      setPeople(valid.map((r) => r.user));
-      setFollowing(Object.fromEntries(valid.map((r) => [r.user.id, r.isFollowing])));
-    });
+    fetchProfiles()
+      .then(async (list) => {
+        if (!alive) return;
+        const others = list.filter((p) => p.username !== user?.username);
+        // Rasmiy akkaunt doim birinchi qatorda turadi.
+        others.sort((a, b) => Number(b.username === 'instazamin') - Number(a.username === 'instazamin'));
+        setPeople(others.slice(0, 5));
+        const fl = await fetchFollowingList(user?.username || '');
+        if (alive) setFollowing(Object.fromEntries(fl.map((u) => [u, true])));
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [user?.username]);
 
-  const toggle = async (id: number) => {
-    setBusy((b) => ({ ...b, [id]: true }));
+  const toggle = async (username: string) => {
+    const me = user?.username || '';
+    if (!me || busy[username]) return;
+    const prev = !!following[username];
+    setBusy((b) => ({ ...b, [username]: true }));
+    setFollowing((f) => ({ ...f, [username]: !prev }));
     try {
-      const data = await api<{ following: boolean }>(`/users/${id}/follow`, { method: 'POST' });
-      setFollowing((f) => ({ ...f, [id]: data.following }));
+      const res = await toggleCloudFollow(username, me);
+      setFollowing((f) => ({ ...f, [username]: res.following }));
     } catch {
-      /* jim */
+      setFollowing((f) => ({ ...f, [username]: prev }));
     } finally {
-      setBusy((b) => ({ ...b, [id]: false }));
+      setBusy((b) => ({ ...b, [username]: false }));
     }
   };
 
@@ -83,25 +83,26 @@ export function RightPanel() {
           <b>{t('rp.forYou')}</b>
           <Link to="/explore">{t('rp.seeAll')}</Link>
         </div>
-        {people.filter(Boolean).map((u) => (
-          <div className="rp-person" key={u?.id}>
-            <Link to={`/profile/${u?.username || 'foydalanuvchi'}`}>
-              <Avatar user={u} size="sm" />
+        {people.length === 0 && <p className="rp-empty muted small">Hozircha tavsiyalar yo&apos;q</p>}
+        {people.map((p) => (
+          <div className="rp-person" key={p.username}>
+            <Link to={`/profile/${p.username}`}>
+              <Avatar user={{ username: p.username, avatar: p.avatar_url || '' }} size="sm" />
             </Link>
             <div className="rp-person-info">
-              <Link className="rp-username" to={`/profile/${u?.username}`}>
-                {u?.username}
-                {u?.is_verified ? <VerifiedBadge size={11} /> : null}
+              <Link className="rp-username" to={`/profile/${p.username}`}>
+                {p.username}
+                {p.is_verified ? <VerifiedBadge size={11} /> : null}
               </Link>
-              <span>{u?.name || 'Tavsiya etiladi'}</span>
+              <span>{p.full_name || 'InstaZamin foydalanuvchisi'}</span>
             </div>
             <button
               type="button"
-              className={`rp-follow${following[u.id] ? ' following' : ''}`}
-              disabled={!!busy[u.id]}
-              onClick={() => toggle(u.id)}
+              className={`rp-follow${following[p.username] ? ' following' : ''}`}
+              disabled={!!busy[p.username]}
+              onClick={() => toggle(p.username)}
             >
-              {following[u.id] ? t('rp.following') : t('rp.follow')}
+              {following[p.username] ? t('rp.following') : t('rp.follow')}
             </button>
           </div>
         ))}
