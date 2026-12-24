@@ -1,7 +1,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, getToken, setToken } from '../api/client';
 import { supabase } from '../lib/supabase';
-import { fetchCloudProfile, upsertProfile, type CloudProfile } from '../lib/cloud';
+import {
+  fetchCloudProfile,
+  upsertProfile,
+  hashPassword,
+  ADMIN_PASSWORD,
+  type CloudProfile,
+} from '../lib/cloud';
 import { getCoins } from '../lib/useCoins';
 import { lockAdmin } from '../lib/adminGate';
 import type { AuthResponse, User } from '../types';
@@ -11,7 +17,6 @@ interface AuthContextValue {
   loading: boolean;
   login: (login: string, password: string) => Promise<void>;
   register: (username: string, email: string, password: string) => Promise<void>;
-  demoLogin: () => Promise<void>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
 }
@@ -161,6 +166,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (loginValue: string, password: string) => {
     const username = loginValue.trim();
     if (!supabase) throw new Error('Supabase sozlanmagan');
+    if (!password) throw new Error("❌ Parol noto'g'ri! Qaytadan urinib ko'ring");
+
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -168,13 +175,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!data) throw new Error("Foydalanuvchi topilmadi, ro'yxatdan o'ting");
+
+    const profile = data as CloudProfile;
+    const stored = (profile.password_hash || '').trim();
+
+    if (stored) {
+      // Parol QAT'IY tekshiriladi — noto'g'ri parol bilan kirish taqiqlanadi.
+      const hash = await hashPassword(password);
+      if (hash !== stored) throw new Error("❌ Parol noto'g'ri! Qaytadan urinib ko'ring");
+    } else {
+      // Eski akkaunt (password_hash hali yo'q):
+      //  - 'admin' → faqat belgilangan admin paroli qabul qilinadi;
+      //  - boshqalar → birinchi kirishdagi parol muhrlanadi (keyingi safar faqat shu parol).
+      if (username.toLowerCase() === 'admin' && password !== ADMIN_PASSWORD) {
+        throw new Error("❌ Parol noto'g'ri! Qaytadan urinib ko'ring");
+      }
+      const seal = await hashPassword(password);
+      const { error: sealError } = await supabase
+        .from('profiles')
+        .update({ password_hash: seal })
+        .eq('username', username);
+      if (sealError) console.error('Parol muhrlash xatosi:', sealError.message);
+    }
+
     const localUser = await mirrorLocalSession(username, password, 'login');
-    applyCloudUser(data as CloudProfile, localUser);
+    applyCloudUser(profile, localUser);
   };
 
   const register = async (username: string, email: string, password: string) => {
     const clean = username.trim();
     if (!supabase) throw new Error('Supabase sozlanmagan');
+    if (password.length < 6) {
+      throw new Error("❌ Parol kamida 6 ta belgidan iborat bo'lishi kerak");
+    }
+
     const { data: existing, error: checkError } = await supabase
       .from('profiles')
       .select('username')
@@ -182,6 +216,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     if (checkError) throw new Error(checkError.message);
     if (existing) throw new Error('Bu username band');
+
+    // Parol xeshlanib, profiles.password_hash ustuniga saqlanadi.
+    const passwordHash = await hashPassword(password);
 
     const { data, error } = await supabase
       .from('profiles')
@@ -191,6 +228,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         avatar_url: '',
         bio: '',
         zamin_coins: 20,
+        password_hash: passwordHash,
       })
       .select()
       .single();
@@ -199,13 +237,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const localUser = await mirrorLocalSession(clean, password, 'register');
     void email;
     applyCloudUser(data as CloudProfile, localUser);
-  };
-
-  const demoLogin = async () => {
-    const data = await api<AuthResponse>('/demo', { method: 'POST' });
-    setToken(data.token);
-    setUserState(data.user);
-    saveProfile(data.user);
   };
 
   const logout = async () => {
@@ -226,7 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, demoLogin, logout, setUser }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );

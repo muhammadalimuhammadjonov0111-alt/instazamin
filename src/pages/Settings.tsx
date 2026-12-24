@@ -22,6 +22,7 @@ import { AdminGate } from '../components/AdminGate';
 import { Modal } from '../components/Modal';
 import { StarfieldToggle } from '../components/StarfieldToggle';
 import { RoomCreator } from '../components/RoomCreator';
+import { ChannelButton } from '../components/ChannelButton';
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
 import { Avatar } from '../components/Avatar';
@@ -585,6 +586,15 @@ export default function Settings() {
       <div className="card settings-card">
         <h3>Tez kunda</h3>
         <p className="muted">Maxfiy akkaunt, bloklangan foydalanuvchilar, akkauntlar orasida almashish.</p>
+      </div>
+
+      {/* Rasmiy Telegram kanali — ko'k-oltin shisha tugma */}
+      <div className="card settings-card">
+        <h3>Rasmiy Telegram Kanal</h3>
+        <p className="muted small">
+          Yangiliklar, yangilanishlar va e&apos;lonlar — rasmiy kanalimizda. Bosib kiring:
+        </p>
+        <ChannelButton />
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { AtSign, Eye, EyeOff, Lock, Mail, User, Zap, Heart, Sparkles } from 'lucide-react';
+import { AtSign, Eye, EyeOff, Lock, Mail, User, Heart, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { AuthPhoneMockup } from '../components/AuthPhoneMockup';
@@ -43,9 +43,8 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [demoBusy, setDemoBusy] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
-  const { login, register, demoLogin, user } = useAuth();
+  const { login, register, user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -70,19 +69,6 @@ export default function Auth() {
     }
   };
 
-
-  const handleDemo = async () => {
-    setError('');
-    setDemoBusy(true);
-    try {
-      await demoLogin();
-      navigate('/', { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo hisobga kirishda xatolik');
-    } finally {
-      setDemoBusy(false);
-    }
-  };
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -231,7 +217,11 @@ export default function Auth() {
 
             {error && <p className="error auth-error">{error}</p>}
 
-            <button className="btn-primary auth-submit" type="submit" disabled={busy}>
+            <button
+              className="btn-primary auth-submit"
+              type="submit"
+              disabled={busy || (mode === 'register' && password.length < 6)}
+            >
               {busy ? (
                 <span className="auth-spinner" />
               ) : mode === 'login' ? (
@@ -249,20 +239,10 @@ export default function Auth() {
           <button
             type="button"
             className="auth-google"
-            onClick={() => showToast('Google OAuth hali sozlanmagan - demo hisobdan foydalaning')}
+            onClick={() => showToast('Google OAuth hali sozlanmagan')}
           >
             <GoogleMark />
             Google orqali kirish
-          </button>
-
-          <button type="button" className="auth-demo" onClick={handleDemo} disabled={demoBusy}>
-            <span className="auth-demo-icon">
-              <Zap />
-            </span>
-            <span className="auth-demo-text">
-              <b>{demoBusy ? 'Demo olam yuklanmoqda...' : 'Demo hisob bilan kirish'}</b>
-              <small>Bir bosishda tayyor olam</small>
-            </span>
           </button>
 
           <p className="auth-terms">

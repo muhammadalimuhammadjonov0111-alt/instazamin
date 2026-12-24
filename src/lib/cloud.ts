@@ -17,7 +17,30 @@ export interface CloudProfile {
   is_verified?: boolean | null;
   followers?: string[] | null;
   following?: string[] | null;
+  /** SHA-256 xesh (hex). Eski akkauntlarda null bo'lishi mumkin. */
+  password_hash?: string | null;
 }
+
+/* ---------------- parol xeshlash ---------------- */
+
+/**
+ * Parolni SHA-256 xeshga (hex satr) aylantiradi.
+ * Brauzerning o'rnatilgan crypto.subtle.digest orqali ishlaydi.
+ */
+export async function hashPassword(password: string): Promise<string> {
+  const data = new TextEncoder().encode(password);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/**
+ * Admin akkaunti uchun belgilangan kirish paroli.
+ * 'admin' bazada password_hash bo'sh bo'lsa — faqat shu parol qabul qilinadi
+ * va birinchi kirishda password_hash sifatida muhrlanadi.
+ */
+export const ADMIN_PASSWORD = '1qa2ws3ed4rf000999';
 
 export interface CloudPost {
   id: string;

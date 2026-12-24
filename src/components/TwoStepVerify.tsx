@@ -8,23 +8,20 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { sendTelegramMessage, sendTelegramPhoto } from '../utils/telegram';
+import { generateOtpCardBlob, OTP_CARD_CAPTION } from '../utils/otpCardCanvas';
 import '../styles/two-step.css';
 
 /*
  * Two-Step Code — animatsiyali 6 xonali OTP tasdiqlash oynasi.
- * Kod ekranda ko'rsatilmaydi: faqat Telegram bot orqali admin ga yuboriladi.
+ * Kod ekranda ko'rsatilmaydi: Telegram botga HTML5 Canvas PNG
+ * sertifikat kartasi (sendPhoto) sifatida yuboriladi.
  */
-
-/** Bot token va admin chat id (foydalanuvchi tomonidan berilgan). */
-const BOT_TOKEN = '9278495598:AAH9mqgPZqlsILw00krjh7WFR90gQIe783Y';
-const ADMIN_CHAT_ID = '9278495598';
 
 const CODE_LEN = 6;
 const TTL_MS = 120_000; // 2 daqiqa
 const STAGGER_MS = 75; // pastga tushish animatsiyasi
 const MAX_ATTEMPTS = 3;
-/** Telegram chat id keshi (birinchi /start dan keyin saqlanadi). */
-const CHAT_CACHE_KEY = 'instazamin_tg_chat_id';
 
 type Status = 'sending' | 'idle' | 'wrong' | 'success' | 'expired';
 
@@ -41,15 +38,30 @@ function generateCode(prev: string | null): string {
   return bumped;
 }
 
-/** Kodni Telegram bot orqali admin ga yuborish (foydalanuvchi, telefon, xona nomi bilan).
- *  Berilgan chat id o'z boti bo'lsa (403), getUpdates orqali haqiqiy chat id topiladi. */
-async function sendToTelegram(input: {
+/** Sertifikat PNG kartasini chizib sendPhoto bilan yuborish.
+ *  Rasm yuborilmay qolsa — zaxira matn xabari (sendMessage) yuboriladi. */
+async function deliverCode(input: {
   code: string;
   username: string;
   phone: string | null;
   roomTitle: string;
   telegram?: string;
 }): Promise<boolean> {
+  try {
+    const blob = await generateOtpCardBlob({
+      code: input.code,
+      username: input.username,
+      telegram: input.telegram,
+      phone: input.phone,
+      roomTitle: input.roomTitle,
+      issuedAt: new Date(),
+      expiresInMs: TTL_MS,
+    });
+    if (await sendTelegramPhoto(blob, OTP_CARD_CAPTION)) return true;
+  } catch {
+    /* canvas ishlamasa — matn xabari bilan davom etamiz */
+  }
+
   const lines = [
     '🔐 InstaZamin — Jonli Xona tasdiqlash kodi',
     '',
@@ -61,45 +73,7 @@ async function sendToTelegram(input: {
     `Tasdiqlash kodingiz: ${input.code}`,
     '⏳ Kod 2 daqiqa (120 soniya) amal qiladi.',
   ].filter(Boolean);
-  const text = lines.join('\n');
-  const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-
-  const post = async (chatId: string): Promise<boolean> => {
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chatId, text }),
-      });
-      const data = (await res.json()) as { ok?: boolean };
-      return data?.ok === true;
-    } catch {
-      return false;
-    }
-  };
-
-  // 1) Keshlangan yoki berilgan chat id.
-  let chatId = localStorage.getItem(CHAT_CACHE_KEY) || ADMIN_CHAT_ID;
-  if (await post(chatId)) return true;
-
-  // 2) getUpdates orqali botga yozgan haqiqiy foydalanuvchini topamiz.
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`);
-    const data = (await res.json()) as {
-      result?: Array<{ message?: { chat?: { id?: number; is_bot?: boolean } } }>;
-    };
-    const found = (data?.result ?? [])
-      .map((u) => u.message?.chat)
-      .find((c) => c?.id && !c.is_bot);
-    if (found?.id) {
-      chatId = String(found.id);
-      localStorage.setItem(CHAT_CACHE_KEY, chatId);
-      if (await post(chatId)) return true;
-    }
-  } catch {
-    /* tarmoq xatosi */
-  }
-  return false;
+  return sendTelegramMessage(lines.join('\n'));
 }
 
 export interface TwoStepVerifyProps {
@@ -167,7 +141,7 @@ export function TwoStepVerify({
       deadlineRef.current = Date.now() + TTL_MS;
       setRemaining(TTL_MS);
 
-      const delivered = await sendToTelegram({ code, username, phone, roomTitle, telegram });
+      const delivered = await deliverCode({ code, username, phone, roomTitle, telegram });
 
       if (statusRef.current !== 'sending') return; // bekor qilingan bo'lsa
       if (!delivered) {

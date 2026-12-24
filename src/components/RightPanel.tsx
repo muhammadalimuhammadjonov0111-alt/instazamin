@@ -8,6 +8,7 @@ import { useFrames } from '../lib/useFrames';
 import { useLang } from '../lib/useLanguage';
 import { QuestCard } from './QuestCard';
 import { NewYearGift } from './NewYearGift';
+import { ChannelButton } from './ChannelButton';
 import { fetchProfiles, fetchFollowingList, toggleCloudFollow, type CloudProfile } from '../lib/cloud';
 import '../styles/right-panel.css';
 
@@ -111,6 +112,9 @@ export function RightPanel() {
       <NewYearGift />
 
       <QuestCard />
+
+      {/* Rasmiy Telegram kanali — ko'k-oltin shisha tugma */}
+      <ChannelButton />
 
       <div className="rp-footer">
         <nav>
