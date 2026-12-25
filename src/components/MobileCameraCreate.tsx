@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Camera,
   Check,
   ChevronRight,
   Image as ImageIcon,
@@ -11,6 +12,7 @@ import {
   Sparkles,
   Timer,
   Type,
+  Video,
   Wand2,
   X,
   Zap,
@@ -73,6 +75,8 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
   const tickRef = useRef<number | null>(null);
   const recordStartRef = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const cameraPhotoRef = useRef<HTMLInputElement>(null);
+  const cameraVideoRef = useRef<HTMLInputElement>(null);
 
   const [mode, setMode] = useState<Mode>('POST');
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
@@ -107,14 +111,25 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
     streamRef.current = null;
   }, []);
 
-  /** Jonli kamera oqimi: ruxsat bo'lmasa chiroyli qorong'i fon + Galereya ishlaydi. */
+  /** Jonli kamera oqimi: bloklansa xato chiqarmay, telefonning haqiqiy kamera tugmalariga o'tamiz. */
   useEffect(() => {
     let alive = true;
+    let settled = false;
     stopCamera();
+
+    const fallback = () => {
+      if (!alive || settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      setCameraError(true);
+    };
+
+    // Telegram ichki brauzeri kabi getUserMedia'ni javobsiz qoldiradigan holatlar uchun.
+    const timeout = window.setTimeout(fallback, 4000);
 
     const start = async () => {
       if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError(true);
+        fallback();
         return;
       }
       const constraints: MediaStreamConstraints[] = [
@@ -125,10 +140,12 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
       for (const c of constraints) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia(c);
-          if (!alive) {
+          if (!alive || settled) {
             stream.getTracks().forEach((t) => t.stop());
             return;
           }
+          settled = true;
+          window.clearTimeout(timeout);
           streamRef.current = stream;
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
@@ -141,12 +158,13 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
           /* keyingi variantga o'tamiz */
         }
       }
-      if (alive) setCameraError(true);
+      fallback();
     };
     start();
 
     return () => {
       alive = false;
+      window.clearTimeout(timeout);
       if (countdownRef.current) window.clearInterval(countdownRef.current);
       if (tickRef.current) window.clearInterval(tickRef.current);
       if (holdRef.current) window.clearTimeout(holdRef.current);
@@ -195,8 +213,7 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
   const takePhoto = useCallback(() => {
     const video = videoRef.current;
     if (cameraError || !video || video.videoWidth === 0) {
-      showToast('Kamera mavjud emas — Galereyadan rasm tanlang');
-      fileRef.current?.click();
+      cameraPhotoRef.current?.click();
       return;
     }
     const canvas = canvasRef.current;
@@ -228,7 +245,7 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
     }
     setCaptured({ type: 'image', url: canvas.toDataURL('image/jpeg', 0.88) });
     triggerFlash();
-  }, [cameraError, combinedCss, facingMode, overlayText, showToast]);
+  }, [cameraError, combinedCss, facingMode, overlayText]);
 
   const stopRecording = useCallback(() => {
     if (recorderRef.current && recorderRef.current.state === 'recording') {
@@ -239,7 +256,7 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
   const startRecording = useCallback(() => {
     const stream = streamRef.current;
     if (!stream || recorderRef.current?.state === 'recording') {
-      showToast('Video yozish uchun kamera ruxsati kerak — Galereyadan video tanlang');
+      cameraVideoRef.current?.click();
       return;
     }
     const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(
@@ -281,9 +298,9 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
         }
       }, 120);
     } catch {
-      showToast('Video yozishni boshlab bo‘lmadi — Galereyadan foydalaning');
+      cameraVideoRef.current?.click();
     }
-  }, [showToast, stopRecording, videoLimit]);
+  }, [stopRecording, videoLimit]);
 
   /** Taymer (3s / 10s) bilan suratga olish. */
   const scheduleCapture = () => {
@@ -437,6 +454,28 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
           e.target.value = '';
         }}
       />
+      <input
+        ref={cameraPhotoRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          pickGallery(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={cameraVideoRef}
+        type="file"
+        accept="video/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          pickGallery(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
       <canvas ref={canvasRef} hidden />
 
       {!captured ? (
@@ -454,13 +493,21 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
             {cameraError && (
               <div className="mcc-no-camera">
                 <span className="mcc-no-camera-icon">
-                  <ImageIcon size={34} />
+                  <Camera size={34} />
                 </span>
-                <b>Kamera mavjud emas yoki ruxsat berilmadi</b>
-                <p>Galereyadan tayyor rasm yoki video tanlab, kontent yaratishingiz mumkin.</p>
-                <button type="button" className="mcc-gallery-cta" onClick={() => fileRef.current?.click()}>
-                  <ImageIcon size={16} /> Galereyani ochish
-                </button>
+                <b>Kontent yaratish</b>
+                <p>Telefon kamerasi yoki galereyadan rasm va video tanlang.</p>
+                <div className="mcc-native-actions">
+                  <button type="button" className="mcc-gallery-cta" onClick={() => cameraPhotoRef.current?.click()}>
+                    <Camera size={16} /> Kamera orqali rasmga olish
+                  </button>
+                  <button type="button" className="mcc-gallery-cta alt" onClick={() => cameraVideoRef.current?.click()}>
+                    <Video size={16} /> Kamera orqali video olish
+                  </button>
+                  <button type="button" className="mcc-gallery-cta ghost" onClick={() => fileRef.current?.click()}>
+                    <ImageIcon size={16} /> Galereyadan tanlash
+                  </button>
+                </div>
               </div>
             )}
             {overlayText.trim() && <div className="mcc-live-text">{overlayText.trim()}</div>}

@@ -248,7 +248,7 @@
   inset: 0;
   z-index: 1400;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 18px;
   background: rgba(4, 6, 13, 0.7);
@@ -257,7 +257,10 @@
   overflow-y: auto;
 }
 .market-form {
-  width: min(520px, 100%);
+  width: min(540px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  margin: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -268,7 +271,80 @@
   box-shadow: 0 32px 85px -25px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   animation: vip-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.market-form-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.market-form-head {
+  position: sticky;
+  top: -20px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -20px -20px 0;
+  padding: 20px 20px 12px;
+  background: linear-gradient(155deg, rgba(32, 36, 58, 0.99), rgba(22, 26, 44, 0.99));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.market-tariffs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.market-tariff {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.market-tariff-head { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+.market-tariff b { font-size: 17px; font-weight: 900; color: #fbbf24; }
+.market-tariff.active {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: rgba(212, 175, 55, 0.14);
+}
+.market-tariff.top.active {
+  box-shadow: 0 12px 28px -14px rgba(245, 179, 1, 0.8);
+}
+.market-pay-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 13px;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.market-pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.market-pay-methods button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.market-pay-methods button.active {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(212, 175, 55, 0.18);
+  color: #fbbf24;
+}
+.market-pay-box input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12.5px;
+  font-family: inherit;
+}
 .market-form-head h3 { margin: 3px 0 0; font-size: 18px; color: #fff; }
 .market-close {
   width: 34px;
@@ -314,5 +390,7 @@
 
 @media (max-width: 640px) {
   .market-hero { flex-wrap: wrap; }
-  .market-form-row { grid-template-columns: 1fr; }
+  .market-form-row,
+  .market-tariffs,
+  .market-pay-methods { grid-template-columns: 1fr; }
 }

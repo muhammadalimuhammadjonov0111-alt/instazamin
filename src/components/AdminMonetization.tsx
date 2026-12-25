@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { MediaPicker } from './MediaPicker';
 import {
-  PLAN_BY_SERVICE,
+  SERVICE_LABELS,
   approvePaymentRequest,
   createSponsoredAd,
   deleteMarketListing,
@@ -220,7 +220,7 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
                       </span>
                     </div>
                     <div className="am-req-sub">
-                      <span>{PLAN_BY_SERVICE[r.service_type]?.name || (r.service_type === 'top_listing' ? 'TOP E’lon (7 kun)' : r.service_type)}</span>
+                      <span>{SERVICE_LABELS[r.service_type] || r.service_type}</span>
                       <span className="am-req-amount">{formatUzs(r.amount_uzs)}</span>
                     </div>
                     {r.receipt_note && <p className="am-req-note">{r.receipt_note}</p>}

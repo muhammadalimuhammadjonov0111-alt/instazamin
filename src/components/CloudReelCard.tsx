@@ -42,6 +42,10 @@ export function CloudReelCard({ post }: { post: CloudPost }) {
           loop
           playsInline
           preload="metadata"
+          onLoadedMetadata={(e) => {
+            const v = e.currentTarget;
+            v.classList.toggle('landscape', v.videoWidth > v.videoHeight);
+          }}
           onClick={() => {
             const v = videoRef.current;
             if (!v) return;

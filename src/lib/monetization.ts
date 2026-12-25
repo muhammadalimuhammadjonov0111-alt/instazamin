@@ -2,7 +2,13 @@ import { supabase } from './supabase';
 
 /** Halol monetizatsiya: faqat Supabase (hech qanday localStorage asosiy ma'lumot emas). */
 
-export type ServiceType = 'verified' | 'vip' | 'business' | 'top_listing';
+export type ServiceType =
+  | 'verified'
+  | 'vip'
+  | 'business'
+  | 'top_listing'
+  | 'market_listing'
+  | 'market_top_listing';
 export type PaymentStatus = 'pending' | 'approved' | 'rejected';
 
 export interface PaymentRequest {
@@ -81,8 +87,21 @@ export const VIP_PLANS = [
   },
 ];
 
-export const TOP_PROMO_PRICE = 10000;
+/** Bozor tariflari: 7 kunlik oddiy va 7 kunlik TOP e'lon. */
+export const MARKET_LISTING_PRICE = 5000;
+export const MARKET_TOP_PRICE = 15000;
+export const MARKET_LISTING_DAYS = 7;
+export const TOP_PROMO_PRICE = 15000;
 export const TOP_PROMO_DAYS = 7;
+
+export const SERVICE_LABELS: Record<string, string> = {
+  verified: 'Verified Nishon',
+  vip: 'InstaZamin VIP',
+  business: 'Biznes Pro',
+  top_listing: 'TOP E’lon (7 kun)',
+  market_listing: 'Oddiy e’lon (7 kun)',
+  market_top_listing: 'TOP e’lon (7 kun)',
+};
 
 const db = () => {
   if (!supabase) throw new Error('Supabase ulanmagan');
@@ -187,9 +206,13 @@ export async function approvePaymentRequest(req: PaymentRequest): Promise<void> 
     if (req.username) {
       await client.from('profiles').update(patch).eq('username', req.username);
     }
-  } else if (req.service_type === 'top_listing') {
-    const listingId = note.replace(/^listing:/, '').trim();
-    if (listingId) {
+  } else if (
+    req.service_type === 'top_listing' ||
+    req.service_type === 'market_listing' ||
+    req.service_type === 'market_top_listing'
+  ) {
+    const listingId = note.replace(/^(listing:|market-listing:|market-top-listing:)/, '').trim();
+    if (req.service_type !== 'market_listing' && listingId) {
       const { error } = await client
         .from('market_listings')
         .update({ is_top: true, top_until: daysFromNow(TOP_PROMO_DAYS) })
@@ -254,6 +277,30 @@ export async function createMarketListing(input: {
   if (error) throw new Error(error.message);
   window.dispatchEvent(new Event('iz:monetization-changed'));
   return data as MarketListing;
+}
+
+/** Pullik e'lon: market_listings + payment_requests birga yaratiladi, admin tasdiqlagach faollashadi. */
+export async function createPaidMarketListing(
+  input: Parameters<typeof createMarketListing>[0],
+  tariff: 'simple' | 'top',
+  receiptNote: string
+): Promise<{ listing: MarketListing; request: PaymentRequest }> {
+  const listing = await createMarketListing(input);
+  const prefix = tariff === 'top' ? 'market-top-listing:' : 'market-listing:';
+  try {
+    const request = await createPaymentRequest({
+      username: input.seller_username,
+      service_type: tariff === 'top' ? 'market_top_listing' : 'market_listing',
+      amount_uzs: tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE,
+      receipt_note: `${prefix}${listing.id}${receiptNote ? ` | ${receiptNote}` : ''}`,
+    });
+    window.dispatchEvent(new Event('iz:monetization-changed'));
+    return { listing, request };
+  } catch (err) {
+    // To'lov so'rovi yaratilmasa, yetim e'lon qolmasligi uchun o'chiramiz.
+    await db().from('market_listings').delete().eq('id', listing.id);
+    throw err;
+  }
 }
 
 export async function deleteMarketListing(id: string): Promise<void> {

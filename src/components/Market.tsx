@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   Armchair,
   Check,
+  CreditCard,
   Crown,
   ImagePlus,
   MapPin,
   Phone,
   Plus,
   Search,
+  Send,
   ShoppingBag,
   Sparkles,
   Tag,
@@ -18,9 +20,13 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { MediaPicker } from './MediaPicker';
 import {
+  MARKET_LISTING_DAYS,
+  MARKET_LISTING_PRICE,
+  MARKET_TOP_PRICE,
   TOP_PROMO_DAYS,
   TOP_PROMO_PRICE,
-  createMarketListing,
+  SERVICE_LABELS,
+  createPaidMarketListing,
   deleteMarketListing,
   fetchMarketListings,
   fetchPaymentRequests,
@@ -34,8 +40,10 @@ import {
 import '../styles/market.css';
 
 const CATEGORIES = ['Umumiy', 'Elektronika', 'Kiyim', 'Uy va jihoz', 'Avtomobil', 'Xizmatlar'];
+type Tariff = 'simple' | 'top';
+type PayMethod = 'card' | 'telegram';
 
-/** InstaZamin Market & TOP E'lonlar — bepul e'lon + 7 kunlik TOP chiqarish. */
+/** InstaZamin Market & TOP E'lonlar — pullik 7 kunlik e'lonlar va TOP chiqarish. */
 export function Market() {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -46,6 +54,9 @@ export function Market() {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('Barchasi');
   const [formOpen, setFormOpen] = useState(false);
+  const [tariff, setTariff] = useState<Tariff>('simple');
+  const [payMethod, setPayMethod] = useState<PayMethod>('card');
+  const [receiptNote, setReceiptNote] = useState('');
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
   const [location, setLocation] = useState('Toshkent');
@@ -63,7 +74,7 @@ export function Market() {
     setListings(all);
     setRequests(reqs);
     if (username) {
-      const [p] = await Promise.all([fetchVipProfile(username).catch(() => null)]);
+      const p = await fetchVipProfile(username).catch(() => null);
       setCredits(p ? freeTopCredits(username, reqs) : 0);
     }
   }, [username]);
@@ -75,6 +86,13 @@ export function Market() {
     return () => window.removeEventListener('iz:monetization-changed', sync);
   }, [load]);
 
+  const openForm = (selected: Tariff = 'simple') => {
+    setTariff(selected);
+    setPayMethod('card');
+    setReceiptNote('');
+    setFormOpen(true);
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!username) return;
@@ -83,25 +101,34 @@ export function Market() {
       showToast('Profil topilmadi, ilovaga qayta kiring');
       return;
     }
+    const paymentLabel = payMethod === 'telegram' ? 'Telegram @muhammadalitel' : 'Ota-ona / Admin kartasi';
+    const note = `${paymentLabel}${receiptNote.trim() ? ` | ${receiptNote.trim()}` : ''}`;
     setBusy(true);
     try {
-      const row = await createMarketListing({
-        seller_id: profile.id,
-        seller_username: username,
-        title: title.trim(),
-        price: price.trim(),
-        location: location.trim(),
-        category,
-        phone: phone.trim(),
-        image_url: image || null,
-      });
-      setListings((prev) => [row, ...prev]);
+      await createPaidMarketListing(
+        {
+          seller_id: profile.id,
+          seller_username: username,
+          title: title.trim(),
+          price: price.trim(),
+          location: location.trim(),
+          category,
+          phone: phone.trim(),
+          image_url: image || null,
+        },
+        tariff,
+        note
+      );
       setTitle('');
       setPrice('');
       setPhone('');
       setImage('');
+      setReceiptNote('');
       setFormOpen(false);
-      showToast("E'lon bepul joylandi", 'success');
+      showToast(
+        `To‘lov so‘rovi yuborildi (${formatUzs(tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE)}). Admin tasdiqlagach e’lon ${MARKET_LISTING_DAYS} kunga faollashadi`,
+        'success'
+      );
       load();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Xatolik');
@@ -158,9 +185,12 @@ export function Market() {
             <Sparkles size={12} /> Royal Luxury Market
           </span>
           <h1>InstaZamin Market &amp; TOP E&apos;lonlar</h1>
-          <p>E&apos;lon joylash bepul. TOP E&apos;lonlar ro&apos;yxatning eng yuqorisida chiqadi.</p>
+          <p>
+            Oddiy e&apos;lon 7 kun — {formatUzs(MARKET_LISTING_PRICE)}, TOP e&apos;lon 7 kun eng tepada —{' '}
+            {formatUzs(MARKET_TOP_PRICE)}.
+          </p>
         </div>
-        <button type="button" className="market-new-btn" onClick={() => setFormOpen(true)}>
+        <button type="button" className="market-new-btn" onClick={() => openForm('simple')}>
           <Plus size={16} /> E&apos;lon joylash
         </button>
       </header>
@@ -207,8 +237,8 @@ export function Market() {
         <div className="market-empty">
           <Armchair size={30} />
           <h3>Hozircha e&apos;lon yo&apos;q</h3>
-          <p className="muted">Birinchi bo&apos;lib o&apos;z mahsulotingizni bepul joylang.</p>
-          <button type="button" className="market-new-btn" onClick={() => setFormOpen(true)}>
+          <p className="muted">Birinchi bo&apos;lib o&apos;z mahsulotingizni 7 kunga joylang.</p>
+          <button type="button" className="market-new-btn" onClick={() => openForm('simple')}>
             <Plus size={16} /> E&apos;lon joylash
           </button>
         </div>
@@ -304,11 +334,36 @@ export function Market() {
           <form className="market-form" onSubmit={submit} onMouseDown={(e) => e.stopPropagation()}>
             <div className="market-form-head">
               <div>
-                <span className="muted small">Bepul e&apos;lon</span>
+                <span className="muted small">7 kunlik pullik e&apos;lon</span>
                 <h3>Yangi e&apos;lon joylash</h3>
               </div>
               <button type="button" className="market-close" onClick={() => setFormOpen(false)} aria-label="Yopish">
                 <X size={18} />
+              </button>
+            </div>
+
+            <div className="market-tariffs">
+              <button
+                type="button"
+                className={`market-tariff${tariff === 'simple' ? ' active' : ''}`}
+                onClick={() => setTariff('simple')}
+              >
+                <span className="market-tariff-head">
+                  <ShoppingBag size={15} /> Oddiy e&apos;lon
+                </span>
+                <b>{formatUzs(MARKET_LISTING_PRICE)}</b>
+                <span className="muted small">7 kun lenta va qidiruvda</span>
+              </button>
+              <button
+                type="button"
+                className={`market-tariff top${tariff === 'top' ? ' active' : ''}`}
+                onClick={() => setTariff('top')}
+              >
+                <span className="market-tariff-head">
+                  <Crown size={15} /> TOP e&apos;lon
+                </span>
+                <b>{formatUzs(MARKET_TOP_PRICE)}</b>
+                <span className="muted small">7 kun eng tepada + oltin nishon</span>
               </button>
             </div>
 
@@ -379,12 +434,40 @@ export function Market() {
               />
             </div>
 
+            <div className="market-pay-box">
+              <span className="market-form-label">
+                <CreditCard size={14} /> To&apos;lov usuli va chek
+              </span>
+              <div className="market-pay-methods">
+                <button
+                  type="button"
+                  className={payMethod === 'card' ? 'active' : ''}
+                  onClick={() => setPayMethod('card')}
+                >
+                  <CreditCard size={14} /> Ota-ona / Admin karta
+                </button>
+                <button
+                  type="button"
+                  className={payMethod === 'telegram' ? 'active' : ''}
+                  onClick={() => setPayMethod('telegram')}
+                >
+                  <Send size={14} /> Telegram @muhammadalitel
+                </button>
+              </div>
+              <input
+                value={receiptNote}
+                onChange={(e) => setReceiptNote(e.target.value)}
+                placeholder="To‘lov cheki raqami yoki izoh (ixtiyoriy)"
+                maxLength={240}
+              />
+            </div>
+
             <div className="market-form-foot">
               <span className="muted small">
-                <Check size={13} /> Joylash mutlaqo bepul
+                <Check size={13} /> {formatUzs(tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE)} · {SERVICE_LABELS[tariff === 'top' ? 'market_top_listing' : 'market_listing']}
               </span>
               <button type="submit" className="btn-primary" disabled={busy}>
-                <Plus size={15} /> {busy ? 'Joylanmoqda...' : "E'lonni joylash"}
+                <Plus size={15} /> {busy ? 'Yuborilmoqda...' : 'To‘lov va E’lon yuborish'}
               </button>
             </div>
           </form>

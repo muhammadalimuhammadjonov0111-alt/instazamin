@@ -15,7 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
-  PLAN_BY_SERVICE,
+  SERVICE_LABELS,
   VIP_PLANS,
   createPaymentRequest,
   fetchPaymentRequests,
@@ -185,8 +185,8 @@ export function VipStore({ onClose }: VipStoreProps) {
         <div>
           <b>Halol va shaffof to‘lov</b>
           <p>
-            To‘lovdan so‘ng so‘rovingiz <code>payment_requests</code> jadvaliga tushadi. Admin chekni tasdiqlagach,
-            <code>profiles.is_verified</code> va <code>profiles.vip_until</code> avtomatik faollashadi.
+            To‘lov cheki yuborilgandan so‘ng Admin 5–15 daqiqa ichida tekshirib tasdiqlaydi va profilingizda VIP /
+            Verified maqomi avtomatik yonadi.
           </p>
         </div>
       </section>
@@ -198,7 +198,7 @@ export function VipStore({ onClose }: VipStoreProps) {
             {requests.slice(0, 8).map((r) => (
               <div className="vip-request" key={r.id}>
                 <div>
-                  <b>{PLAN_BY_SERVICE[r.service_type]?.name || (r.service_type === 'top_listing' ? 'TOP E’lon' : r.service_type)}</b>
+                  <b>{SERVICE_LABELS[r.service_type] || r.service_type}</b>
                   <span className="muted small">{new Date(r.created_at).toLocaleString('uz-UZ')}</span>
                 </div>
                 <div className="vip-request-right">

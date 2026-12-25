@@ -2,9 +2,30 @@
 .reels-page {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 120px);
+  height: calc(100vh - 96px);
 }
-.reels-title { margin-bottom: 12px; }
+.reels-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reels-title { margin-bottom: 10px; }
+.reels-wp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reels-wp-btn:hover { border-color: rgba(251, 191, 36, 0.45); color: #fbbf24; }
 
 .reels-feed {
   flex: 1;
@@ -13,21 +34,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 4px 0 90px;
+  gap: 28px;
+  padding: 4px 0 40px;
   scrollbar-width: none;
 }
 .reels-feed::-webkit-scrollbar { display: none; }
 
 .reel-card {
   position: relative;
-  width: 100%;
-  max-width: 380px;
+  height: calc(100vh - 96px);
+  width: min(430px, 95vw);
   aspect-ratio: 9 / 16;
-  max-height: 100%;
   flex-shrink: 0;
-  scroll-snap-align: center;
-  border-radius: 22px;
+  scroll-snap-align: start;
+  border-radius: 20px;
+  margin: 0 auto;
   overflow: hidden;
   background: #000;
   box-shadow: 0 24px 60px -22px rgba(0, 0, 0, 0.6);
@@ -38,9 +59,10 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.reel-video-wrap { position: absolute; inset: 0; }
+.reel-video-wrap { position: absolute; inset: 0; background: #000; }
 .reel-video-wrap video,
-.reel-video-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.reel-video-wrap img { width: 100%; height: 100%; object-fit: cover; background: #000; display: block; }
+.reel-video-wrap video.landscape { object-fit: contain; }
 .reel-media { display: block; }
 .ken-burns { animation: ken-burns 16s ease-in-out infinite alternate; }
 @keyframes ken-burns {
@@ -208,20 +230,25 @@
 .reel-action.liked .reel-action-icon { background: rgba(255, 77, 109, 0.18); }
 
 @media (max-width: 860px) {
-  .reels-page { height: calc(100vh - 190px); height: calc(100dvh - 190px); }
-  .reel-card { max-width: 100%; border-radius: 16px; }
+  .reels-page { height: calc(100vh - 150px); height: calc(100dvh - 150px); }
+  .reel-card { height: calc(100vh - 150px); height: calc(100dvh - 150px); width: min(430px, 95vw); border-radius: 16px; }
 }
 
-/* ---- watch party bilan ikki ustun ---- */
+/* ---- bitta markaziy 9:16 ustun ---- */
 .reels-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 16px;
-  align-items: start;
+  display: block;
+  width: 100%;
 }
-.reels-layout .reels-page { height: calc(100vh - 120px); }
-@media (max-width: 1000px) {
-  .reels-layout { grid-template-columns: 1fr; }
+.watch-party-modal {
+  width: min(360px, 94vw) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.watch-party-modal .watch-party {
+  position: static;
+  height: min(520px, 78vh);
+  border: none;
+  border-radius: inherit;
 }
 
 /* YANGI yorlig'i */

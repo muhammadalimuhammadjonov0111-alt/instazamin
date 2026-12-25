@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, CirclePlus, Heart, Link2, MapPin, MessageCircle, Music, Pause, Play, QrCode, Send } from 'lucide-react';
+import { Bookmark, CirclePlus, Heart, Link2, MapPin, MessageCircle, Music, Pause, Play, QrCode, Send, Users } from 'lucide-react';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
 import { MUSIC_TRACKS } from '../data/mockData';
@@ -29,6 +29,7 @@ export default function Reels() {
   const [commentsPost, setCommentsPost] = useState<Post | null>(null);
   const [sharePost, setSharePost] = useState<Post | null>(null);
   const [qrPost, setQrPost] = useState<Post | null>(null);
+  const [watchPartyOpen, setWatchPartyOpen] = useState(false);
   const [following, setFollowing] = useState<Record<number, boolean>>({});
   const [paused, setPaused] = useState<Record<number, boolean>>({});
   const [viewedIds, setViewedIds] = useState<Set<string | number>>(() => new Set(getViewedIds()));
@@ -107,7 +108,17 @@ export default function Reels() {
     <>
       <div className="reels-layout">
       <div className="reels-page">
-        <h2 className="page-title reels-title">Reels</h2>
+        <div className="reels-head">
+          <h2 className="page-title reels-title">Reels</h2>
+          <button
+            type="button"
+            className="reels-wp-btn"
+            onClick={() => setWatchPartyOpen(true)}
+            title="Watch Party"
+          >
+            <Users size={16} /> Watch Party
+          </button>
+        </div>
 
         <LiveCounters />
 
@@ -147,6 +158,10 @@ export default function Reels() {
                       loop
                       playsInline
                       preload="metadata"
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        v.classList.toggle('landscape', v.videoWidth > v.videoHeight);
+                      }}
                       onTimeUpdate={(e) => {
                         const v = e.currentTarget;
                         if (!v.duration) return;
@@ -269,8 +284,13 @@ export default function Reels() {
           })}
         </div>
       </div>
-      <WatchParty />
       </div>
+
+      {watchPartyOpen && (
+        <Modal className="watch-party-modal" onClose={() => setWatchPartyOpen(false)}>
+          <WatchParty />
+        </Modal>
+      )}
 
       {commentsPost && (
         <Modal onClose={() => setCommentsPost(null)}>
