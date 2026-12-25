@@ -15,6 +15,7 @@ export interface CloudProfile {
   bio: string | null;
   zamin_coins: number | null;
   is_verified?: boolean | null;
+  vip_until?: string | null;
   followers?: string[] | null;
   following?: string[] | null;
   /** SHA-256 xesh (hex). Eski akkauntlarda null bo'lishi mumkin. */

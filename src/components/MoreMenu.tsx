@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, Snowflake, Sparkles } from 'lucide-react';
+import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, ShoppingBag, Snowflake, Sparkles, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { THEMES, normalizeTheme } from '../lib/themes';
 import { useLang } from '../lib/useLanguage';
@@ -9,6 +9,7 @@ import { useCoins } from '../lib/useCoins';
 import { useStarfield } from '../lib/useStarfield';
 import { CoinShop } from './CoinShop';
 import { SnowToggle } from './NewYearSnow';
+import { AdminMonetization } from './AdminMonetization';
 import '../styles/more-menu.css';
 
 interface MoreMenuProps {
@@ -23,6 +24,7 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
   const [theme, setTheme] = useState(() => normalizeTheme(localStorage.getItem('theme')));
   const { t } = useLang();
   const [shopOpen, setShopOpen] = useState(false);
+  const [monetizationOpen, setMonetizationOpen] = useState(false);
   const balance = useCoins();
   const [starOn, toggleStar] = useStarfield();
 
@@ -115,11 +117,37 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
         <span>{t('more.saved')}</span>
       </Link>
 
-      <Link to="/premium" className="more-item" onClick={onClose} role="menuitem">
+      <Link to="/market" className="more-item" onClick={onClose} role="menuitem">
+        <ShoppingBag />
+        <span>Bozor (Market)</span>
+      </Link>
+
+      <Link to="/vip" className="more-item" onClick={onClose} role="menuitem">
         <Crown />
+        <span>VIP &amp; Verified</span>
+        {user?.is_premium && <span className="more-tag">Faol</span>}
+      </Link>
+
+      <Link to="/premium" className="more-item" onClick={onClose} role="menuitem">
+        <Sparkles />
         <span>{t('more.premium')}</span>
         {user?.is_premium && <span className="more-tag">Faol</span>}
       </Link>
+
+      {user?.username?.toLowerCase() === 'admin' && (
+        <button
+          type="button"
+          className="more-item"
+          onClick={() => {
+            onClose();
+            setMonetizationOpen(true);
+          }}
+          role="menuitem"
+        >
+          <Wallet />
+          <span>Monetizatsiya Boshqaruvi</span>
+        </button>
+      )}
 
       <div className="more-sep" />
 
@@ -129,6 +157,7 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
       </button>
 
       {shopOpen && <CoinShop onClose={() => setShopOpen(false)} />}
+      {monetizationOpen && <AdminMonetization onClose={() => setMonetizationOpen(false)} />}
     </div>,
     document.body
   );

@@ -1,0 +1,63 @@
+/* ============ Hamkorlik posti (lenta ichidagi reklama) ============ */
+.sponsored-post {
+  border-radius: 20px;
+  padding: 16px;
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.12), rgba(20, 24, 38, 0.92) 55%, rgba(12, 14, 25, 0.95));
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  box-shadow: 0 20px 50px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  animation: slide-up 0.4s ease both;
+}
+.sponsored-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sponsored-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fbbf24;
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+}
+.sponsored-by { font-size: 12px; font-weight: 700; color: var(--muted); }
+.sponsored-body { display: flex; align-items: center; gap: 16px; }
+.sponsored-body:has(.sponsored-media) .sponsored-text { flex: 1; min-width: 0; }
+.sponsored-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.sponsored-text h3 { margin: 0; font-size: 17px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+.sponsored-text p { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.8); }
+.sponsored-media {
+  width: 210px;
+  height: 150px;
+  flex: none;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sponsored-media img { width: 100%; height: 100%; object-fit: cover; }
+.sponsored-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #2a1a00;
+  background: linear-gradient(135deg, #ffe27a, #f5b301);
+  box-shadow: 0 10px 22px -10px rgba(245, 179, 1, 0.9);
+}
+.sponsored-cta:hover { filter: brightness(1.06); }
+
+@media (max-width: 620px) {
+  .sponsored-body { flex-direction: column; align-items: stretch; }
+  .sponsored-media { width: 100%; height: 190px; }
+}

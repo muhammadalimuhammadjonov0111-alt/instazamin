@@ -10,7 +10,7 @@ import { MobileHeader } from './components/MobileHeader';
 import { QuickMessages } from './components/QuickMessages';
 import { NewYearSnow } from './components/NewYearSnow';
 import { RightPanel } from './components/RightPanel';
-import { CreatePostModal } from './components/CreatePostModal';
+import { Create } from './components/Create';
 import { ClickRipple } from './components/ClickRipple';
 import { CoinBurst } from './components/CoinChip';
 import { Confetti } from './components/Confetti';
@@ -40,6 +40,9 @@ import Profile from './pages/Profile';
 import Activity from './pages/Activity';
 import Settings from './pages/Settings';
 import Premium from './pages/Premium';
+import { VipStore } from './components/VipStore';
+import { Market } from './components/Market';
+import { AdminMonetization } from './components/AdminMonetization';
 import PostPage from './pages/PostPage';
 import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
@@ -109,7 +112,7 @@ function Layout() {
       </div>
       <BottomNav />
       {!isDirect && <QuickMessages />}
-      <CreatePostModal />
+      <Create />
       {!interestsChosen && <InterestPicker />}
     </div>
   );
@@ -158,6 +161,8 @@ export default function App() {
                   <Route path="activity" element={<Activity />} />
                   <Route path="settings" element={<Settings />} />
                   <Route path="premium" element={<Premium />} />
+                  <Route path="vip" element={<VipStore />} />
+                  <Route path="market" element={<Market />} />
                 </Route>
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<Dashboard />} />
@@ -171,6 +176,7 @@ export default function App() {
                   <Route path="cloud" element={<AdminCloud />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
                   <Route path="sponsor" element={<AdminSponsor />} />
+                  <Route path="monetization" element={<AdminMonetization />} />
                   <Route path="backup" element={<AdminBackup />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />

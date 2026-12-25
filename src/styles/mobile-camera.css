@@ -1,0 +1,541 @@
+/* ============ To'liq ekranli mobil kamera (Instagram Stories / Reels) ============ */
+.mcc-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mcc-viewport {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  overflow: hidden;
+}
+.mcc-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.25s ease;
+}
+.mcc-viewport.no-camera {
+  background:
+    radial-gradient(circle at 25% 20%, rgba(212, 175, 55, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(124, 58, 237, 0.16), transparent 50%),
+    linear-gradient(160deg, #11131e, #05060a 70%);
+}
+.mcc-viewport.no-camera .mcc-video { display: none; }
+.mcc-no-camera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  max-width: 320px;
+}
+.mcc-no-camera-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+.mcc-no-camera b { font-size: 15px; }
+.mcc-no-camera p { margin: 0; font-size: 12.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.65); }
+.mcc-gallery-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffe27a, #f5b301);
+  color: #2a1a00;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mcc-live-text,
+.mcc-edit-overlay {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 22%;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 3;
+}
+.mcc-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  z-index: 20;
+  pointer-events: none;
+  animation: mcc-flash-out 0.18s ease-out forwards;
+}
+@keyframes mcc-flash-out { from { opacity: 0.9; } to { opacity: 0; } }
+.mcc-rec-badge {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  z-index: 5;
+}
+.mcc-rec-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: mcc-blink 1s steps(2) infinite;
+}
+@keyframes mcc-blink { 50% { opacity: 0.2; } }
+.mcc-countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 96px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+  z-index: 15;
+  pointer-events: none;
+}
+
+/* ---- yuqori panel ---- */
+.mcc-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(14px, env(safe-area-inset-top)) 14px 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.68), transparent);
+}
+.mcc-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 22, 32, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.mcc-icon-btn.active { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); }
+.mcc-top-center.glass {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(20, 22, 32, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.mcc-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mcc-chip.active {
+  color: #2a1a00;
+  background: linear-gradient(135deg, #ffe27a, #f5b301);
+}
+
+/* ---- chap vertikal shisha tugmalar ---- */
+.mcc-rail {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-58%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mcc-rail-btn {
+  width: 56px;
+  min-height: 62px;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(18, 20, 30, 0.5);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #fff;
+  cursor: pointer;
+}
+.mcc-rail-btn span { font-size: 9px; font-weight: 700; letter-spacing: 0.1px; }
+.mcc-rail-btn.active {
+  border-color: rgba(251, 191, 36, 0.6);
+  color: #fbbf24;
+  background: rgba(212, 175, 55, 0.18);
+}
+
+/* ---- yon panellar ---- */
+.mcc-sheet {
+  position: absolute;
+  left: 78px;
+  top: 50%;
+  transform: translateY(-58%);
+  z-index: 12;
+  width: min(260px, calc(100vw - 96px));
+  max-height: 52vh;
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(16, 18, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mcc-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mcc-sheet-head b { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.mcc-sheet-head button {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.mcc-music-row,
+.mcc-boost-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.mcc-music-row svg:last-child,
+.mcc-boost-btn svg:last-child { margin-left: auto; color: #fbbf24; }
+.mcc-music-row.active,
+.mcc-boost-btn.active {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(212, 175, 55, 0.16);
+}
+.mcc-filter-list { display: flex; flex-direction: column; gap: 6px; }
+.mcc-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mcc-filter-item.active { border-color: rgba(251, 191, 36, 0.6); background: rgba(212, 175, 55, 0.16); }
+.mcc-filter-preview {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  flex: none;
+  background: linear-gradient(135deg, #f59e0b, #7c3aed 55%, #10b981);
+}
+.mcc-option-row { display: flex; gap: 6px; }
+.mcc-option-row button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mcc-option-row button.active {
+  border-color: rgba(251, 191, 36, 0.6);
+  background: rgba(212, 175, 55, 0.2);
+  color: #fbbf24;
+}
+.mcc-sheet-hint { margin: 2px 0 0; font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+
+/* ---- pastki kamera boshqaruvi ---- */
+.mcc-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding: 8px 16px max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.76), transparent);
+}
+.mcc-shutter-wrap {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  margin: 6px auto 14px;
+  display: grid;
+  place-items: center;
+}
+.mcc-progress-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.mcc-progress-bg,
+.mcc-progress-fill {
+  fill: none;
+  stroke-width: 4;
+}
+.mcc-progress-bg { stroke: rgba(255, 255, 255, 0.3); }
+.mcc-progress-fill {
+  stroke: #ef4444;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.8));
+}
+.mcc-shutter {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  background: #fff;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.14s var(--spring), background 0.15s;
+}
+.mcc-shutter:active { transform: scale(0.9); }
+.mcc-shutter.recording { background: #ef4444; border-color: #fff; border-radius: 20px; }
+.mcc-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mcc-gallery-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  flex: none;
+}
+.mcc-mode-carousel {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+}
+.mcc-mode-carousel button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.mcc-mode-carousel button.active {
+  background: #fff;
+  color: #111;
+}
+
+/* ---- tahrirlash ekrani ---- */
+.mcc-edit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #05060a;
+  z-index: 30;
+  animation: mcc-fade 0.22s ease both;
+}
+@keyframes mcc-fade { from { opacity: 0; } to { opacity: 1; } }
+.mcc-edit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(14px, env(safe-area-inset-top)) 14px 12px;
+  background: rgba(10, 12, 20, 0.9);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mcc-edit-tools { display: flex; gap: 6px; }
+.mcc-edit-tools .mcc-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.mcc-edit-preview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+}
+.mcc-edit-preview img,
+.mcc-edit-preview video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.mcc-edit-overlay { bottom: 12%; }
+.mcc-edit-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 16px;
+  background: rgba(20, 22, 34, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.mcc-edit-pop > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #fbbf24; }
+.mcc-edit-pop input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+}
+.mcc-city-row { display: flex; gap: 6px; overflow-x: auto; }
+.mcc-city-row button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mcc-city-row button.active {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(212, 175, 55, 0.2);
+  color: #fbbf24;
+}
+.mcc-edit-bottom {
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(10, 12, 20, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mcc-edit-bottom textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  resize: none;
+}
+.mcc-edit-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mcc-edit-mode { font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, 0.65); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mcc-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffe27a, #f5b301);
+  color: #2a1a00;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  flex: none;
+}
+.mcc-share-btn:disabled { opacity: 0.6; }

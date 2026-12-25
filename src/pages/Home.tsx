@@ -17,6 +17,8 @@ import { LiveRooms } from '../components/LiveRooms';
 import { StoryCreator } from '../components/StoryCreator';
 import { StoryViewer } from '../components/StoryViewer';
 import { NotificationBanner } from '../components/NotificationBanner';
+import { SponsoredPostCard } from '../components/SponsoredPostCard';
+import { fetchActiveSponsoredAds, type SponsoredAd } from '../lib/monetization';
 import '../styles/home.css';
 
 /** Bosh sahifa: stories paneli + feed. */
@@ -24,6 +26,7 @@ export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [groups, setGroups] = useState<StoryGroup[]>([]);
   const [cloudPosts, setCloudPosts] = useState<CloudPost[]>([]);
+  const [ads, setAds] = useState<SponsoredAd[]>([]);
   const [storyIndex, setStoryIndex] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -31,11 +34,16 @@ export default function Home() {
   const { createdPost, clearCreatedPost } = useUI();
   const navigate = useNavigate();
 
+  const loadAds = useCallback(() => {
+    fetchActiveSponsoredAds().then(setAds).catch(() => setAds([]));
+  }, []);
+
   const load = useCallback(async () => {
     // Supabase postlari lokal serverdan mustaqil yuklanadi.
     fetchCloudPosts()
       .then(setCloudPosts)
       .catch(() => {});
+    loadAds();
     try {
       const [feed, stories] = await Promise.all([
         api<{ posts: Post[] }>('/feed'),
@@ -47,7 +55,7 @@ export default function Home() {
       // Lokal server yo'q (masalan Vercel) - bulutli postlar yetarli.
       setPosts([]);
     }
-  }, []);
+  }, [loadAds]);
 
   useEffect(() => {
     load()
@@ -65,6 +73,13 @@ export default function Home() {
     []
   );
 
+  // Admin reklama qo'shgan/o'chirganda lenta darhol yangilanadi.
+  useEffect(() => {
+    const refresh = () => loadAds();
+    window.addEventListener('iz:monetization-changed', refresh);
+    return () => window.removeEventListener('iz:monetization-changed', refresh);
+  }, [loadAds]);
+
   // Create modalda story joylanganda lentadagi stories yangilanadi.
   useEffect(() => {
     const refresh = () => load().catch(() => {});
@@ -80,6 +95,31 @@ export default function Home() {
   }, [createdPost, clearCreatedPost]);
 
   const topId = posts.length ? posts.reduce((best, p) => (p.likes > best.likes ? p : best), posts[0]).id : null;
+
+  // Har 5 ta oddiy postdan keyin bitta aktiv Hamkorlik posti qo'yiladi.
+  const feedItems: Array<
+    | { kind: 'cloud'; key: string; post: CloudPost }
+    | { kind: 'local'; key: string; post: Post }
+    | { kind: 'ad'; key: string; ad: SponsoredAd }
+  > = [];
+  let regularCount = 0;
+  let adIndex = 0;
+  const pushAd = () => {
+    if (!ads.length) return;
+    const ad = ads[adIndex % ads.length];
+    adIndex += 1;
+    feedItems.push({ kind: 'ad', key: `ad-${ad.id}-${adIndex}`, ad });
+  };
+  for (const c of cloudPosts) {
+    feedItems.push({ kind: 'cloud', key: `cloud-${c.id}`, post: c });
+    regularCount += 1;
+    if (regularCount % 5 === 0) pushAd();
+  }
+  for (const p of posts) {
+    feedItems.push({ kind: 'local', key: `post-${p.id}`, post: p });
+    regularCount += 1;
+    if (regularCount % 5 === 0) pushAd();
+  }
 
   return (
     <>
@@ -102,19 +142,22 @@ export default function Home() {
           <SkeletonPost />
           <SkeletonPost />
         </>
-      ) : posts.length > 0 || cloudPosts.length > 0 ? (
+      ) : feedItems.length > 0 ? (
         <>
-          {cloudPosts.map((c) => (
-            <CloudPostCard key={`cloud-${c.id}`} post={c} />
-          ))}
-          {posts.map((p) => (
-            <PostCard
-              key={p.id}
-              post={p}
-              top={p.id === topId}
-              onRemoved={(id) => setPosts((ps) => ps.filter((x) => x.id !== id))}
-            />
-          ))}
+          {feedItems.map((item) =>
+            item.kind === 'cloud' ? (
+              <CloudPostCard key={item.key} post={item.post} />
+            ) : item.kind === 'local' ? (
+              <PostCard
+                key={item.key}
+                post={item.post}
+                top={item.post.id === topId}
+                onRemoved={(id) => setPosts((ps) => ps.filter((x) => x.id !== id))}
+              />
+            ) : (
+              <SponsoredPostCard key={item.key} ad={item.ad} />
+            )
+          )}
         </>
       ) : (
         <div className="home-empty card">

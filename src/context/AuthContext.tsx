@@ -68,6 +68,8 @@ function idFromUsername(username: string): number {
 /** Supabase profiles qatorini ilova User tipiga aylantiradi. */
 function profileToUser(profile: CloudProfile): User {
   const isAdmin = profile.username.toLowerCase() === 'admin';
+  const vipUntil = profile.vip_until || null;
+  const vipActive = Boolean(vipUntil && Date.parse(vipUntil) > Date.now());
   return {
     id: idFromUsername(profile.username),
     username: profile.username,
@@ -75,8 +77,9 @@ function profileToUser(profile: CloudProfile): User {
     bio: profile.bio || '',
     avatar: profile.avatar_url || '',
     is_admin: isAdmin,
-    is_verified: isAdmin,
-    is_premium: isAdmin,
+    is_verified: isAdmin || Boolean(profile.is_verified),
+    is_premium: isAdmin || vipActive,
+    vip_until: vipUntil,
   };
 }
 

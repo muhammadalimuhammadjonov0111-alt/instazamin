@@ -10,6 +10,7 @@ export interface User {
   is_verified?: boolean | number;
   is_admin?: boolean;
   is_premium?: boolean;
+  vip_until?: string | null;
   is_private?: boolean;
   show_online?: boolean;
   role?: string;

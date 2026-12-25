@@ -24,6 +24,7 @@ import { StarfieldToggle } from '../components/StarfieldToggle';
 import { RoomCreator } from '../components/RoomCreator';
 import { ChannelButton } from '../components/ChannelButton';
 import { NotificationSettings } from '../components/NotificationSettings';
+import { ShoppingBag } from 'lucide-react';
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
 import { Avatar } from '../components/Avatar';
@@ -248,6 +249,36 @@ export default function Settings() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="card settings-card">
+        <h3>VIP &amp; Verified</h3>
+        <p className="muted small">
+          Rasmiy ko‘k tasdiqlash galochkasi, Oltin VIP maqomi va Biznes Pro tariflari.
+        </p>
+        <div className="settings-row">
+          <div className="settings-row-info">
+            <b><Crown size={15} color="#fbbf24" /> VIP &amp; Verified do‘koni</b>
+            <p className="muted small">Tarif tanlang va to‘lov so‘rovini yuboring</p>
+          </div>
+          <Link className="btn-primary" to="/vip">Ochish</Link>
+        </div>
+        <div className="settings-row">
+          <div className="settings-row-info">
+            <b><ShoppingBag size={15} color="#fbbf24" /> Bozor (Market)</b>
+            <p className="muted small">Bepul e’lonlar va TOP chiqarish</p>
+          </div>
+          <Link className="btn-outline" to="/market">Bozorga o‘tish</Link>
+        </div>
+        {user?.username?.toLowerCase() === 'admin' && (
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <b>Monetizatsiya Boshqaruvi</b>
+              <p className="muted small">To‘lov so‘rovlari va Hamkorlik reklamalari</p>
+            </div>
+            <Link className="btn-outline" to="/admin/monetization">Boshqarish</Link>
+          </div>
+        )}
       </div>
 
       <div className="card settings-card">

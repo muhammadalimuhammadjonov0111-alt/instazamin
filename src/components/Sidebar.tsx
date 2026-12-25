@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Coins, Flame, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Coins, Crown, Flame, ShoppingBag, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useLang } from '../lib/useLanguage';
@@ -32,6 +32,8 @@ const navItems: NavItem[] = [
   { to: '/reels', labelKey: 'nav.reels', icon: NavReels, anim: 'reels' },
   { to: '/direct', labelKey: 'nav.messages', icon: NavMessages, badge: true, anim: 'direct' },
   { to: '/activity', labelKey: 'nav.activity', icon: NavHeart, anim: 'activity' },
+  { to: '/market', labelKey: 'nav.market', icon: ShoppingBag, anim: 'market' },
+  { to: '/vip', labelKey: 'nav.vip', icon: Crown, anim: 'vip' },
   { to: '/profile', labelKey: 'nav.profile', avatar: true, anim: 'profile' },
 ];
 

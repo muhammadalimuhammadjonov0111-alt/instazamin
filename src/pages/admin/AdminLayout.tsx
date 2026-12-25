@@ -16,6 +16,7 @@ import {
   Send,
   ShieldCheck,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Avatar } from '../../components/Avatar';
@@ -38,6 +39,7 @@ const navItems = [
   { to: '/admin/wishes', label: 'Millioner Buyurtmalari', icon: Lightbulb },
   { to: '/admin/announcements', label: "E'lonlar", icon: Megaphone },
   { to: '/admin/sponsor', label: 'Rasmiy post', icon: Send },
+  { to: '/admin/monetization', label: 'Monetizatsiya', icon: Wallet },
   { to: '/admin/backup', label: 'Zaxira', icon: Database },
   { to: '/admin/cloud', label: 'Bulut boshqaruvi', icon: Cloud },
 ];
