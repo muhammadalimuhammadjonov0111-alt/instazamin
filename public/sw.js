@@ -1,6 +1,6 @@
 /* InstaZamin service worker - tezkor va oddiy kesh */
-const CACHE = 'instazamin-v2';
-const ASSETS = ['/', '/manifest.json', '/mock/logo.jpg'];
+const CACHE = 'instazamin-v3';
+const ASSETS = ['/', '/manifest.json', '/mock/logo.jpg', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,6 +19,20 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
   );
   self.clients.claim();
+});
+
+/* Bildirishnoma bosilganda — https://instazamin.vercel.app ochilsin */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = 'https://instazamin.vercel.app';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {

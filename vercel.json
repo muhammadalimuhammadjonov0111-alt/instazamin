@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|mock/|manifest\\.json|sw\\.js).*)",
+      "source": "/((?!api/|assets/|mock/|manifest\\.json|sw\\.js).*)",
       "destination": "/index.html"
     }
   ]

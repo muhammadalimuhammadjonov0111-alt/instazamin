@@ -10,6 +10,7 @@ import {
 } from '../lib/cloud';
 import { getCoins } from '../lib/useCoins';
 import { lockAdmin } from '../lib/adminGate';
+import { subscribePushNotifications } from '../lib/pushNotifications';
 import type { AuthResponse, User } from '../types';
 
 interface AuthContextValue {
@@ -112,6 +113,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       alive = false;
     };
   }, []);
+
+  // Realtime: menga yangi xabar / bildirishnoma kelganda telefon ekraniga
+  // Web Notification chiqadi (ruxsat 'granted' bo'lsa).
+  useEffect(() => {
+    const username = user?.username;
+    if (!username) return;
+    return subscribePushNotifications(username);
+  }, [user?.username]);
 
   useEffect(() => {
     if (!getToken()) {

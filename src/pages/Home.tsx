@@ -16,6 +16,7 @@ import { StoriesBar } from '../components/StoriesBar';
 import { LiveRooms } from '../components/LiveRooms';
 import { StoryCreator } from '../components/StoryCreator';
 import { StoryViewer } from '../components/StoryViewer';
+import { NotificationBanner } from '../components/NotificationBanner';
 import '../styles/home.css';
 
 /** Bosh sahifa: stories paneli + feed. */
@@ -82,6 +83,9 @@ export default function Home() {
 
   return (
     <>
+      {/* Telefon ekraniga bildirishnoma — bepul Web Notifications */}
+      <NotificationBanner />
+
       <NewYearCountdown />
 
       <div className="stories-panel card">

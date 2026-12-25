@@ -371,9 +371,15 @@ export async function sendCloudNotification(to: string, from: string, type: stri
     receiver_username: `notif:${to}`,
     text: JSON.stringify({ type, text, from }),
   });
-  // "notifications" jadvaliga ham yoziladi (agar jadval mavjud bo'lsa).
+  // "notifications" jadvaliga ham yoziladi
+  // (jadval: id, created_at, to_username, from_username, type, text, is_read).
   try {
-    await supabase.from('notifications').insert({ from, type, text });
+    await supabase.from('notifications').insert({
+      to_username: to,
+      from_username: from,
+      type,
+      text,
+    });
   } catch {
     /* notifications jadvali mavjud bo'lmasa o'tarsinmas */
   }
