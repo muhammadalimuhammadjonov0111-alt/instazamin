@@ -151,7 +151,8 @@ export async function fetchProfiles(): Promise<CloudProfile[]> {
 
 /**
  * Bulutli foydalanuvchini kuzatish/qo'yib yuborish.
- * profiles.followers massivi username'lardan iborat.
+ * Asosiy manba: profiles.followers massivi (real, barcha qurilmada).
+ * Qo'shimcha: agar `follows` jadvali mavjud bo'lsa, u ham yangilanadi.
  */
 export async function toggleCloudFollow(username: string, me: string): Promise<{ following: boolean }> {
   if (!supabase || !me || username === me) return { following: false };
@@ -160,6 +161,27 @@ export async function toggleCloudFollow(username: string, me: string): Promise<{
   const following = list.includes(me);
   const next = following ? list.filter((u) => u !== me) : [...list, me];
   await supabase.from('profiles').update({ followers: next }).eq('username', username);
+
+  // follows jadvali bo'lsa — uni ham sinxron qilamiz (100% online)
+  try {
+    if (following) {
+      await supabase.from('follows').delete().eq('follower', me).eq('following', username);
+    } else {
+      await supabase.from('follows').insert({ follower: me, following: username });
+    }
+  } catch {
+    /* follows jadvali yo'q — profiles yetarli */
+  }
+
+  // mening following ro'yxatimni ham yangilaymiz
+  try {
+    const mine = await supabase.from('profiles').select('following').eq('username', me).maybeSingle();
+    const myList = Array.isArray(mine.data?.following) ? (mine.data!.following as string[]) : [];
+    const myNext = following ? myList.filter((u) => u !== username) : Array.from(new Set([...myList, username]));
+    await supabase.from('profiles').update({ following: myNext }).eq('username', me);
+  } catch {
+    /* ixtiyoriy */
+  }
   return { following: !following };
 }
 

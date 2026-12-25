@@ -153,6 +153,81 @@
 }
 .pom-about-date svg { color: #34d399; }
 
+/* Embed kodi oynasi */
+.pom-embed-code {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(0,0,0,0.35);
+  color: #dbe4ff;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---- Modal (Akkaunt haqida / Post ko'rish) ---- */
+.pom-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(5, 7, 14, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: pom-fade 0.18s ease both;
+}
+.pom-modal {
+  width: min(720px, 100%);
+  max-height: min(86vh, 900px);
+  overflow: auto;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(28, 33, 50, 0.97), rgba(14, 17, 28, 0.98));
+  border: 1px solid rgba(255,255,255,0.14);
+  box-shadow: 0 30px 80px -30px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: pom-pop 0.2s cubic-bezier(0.2,0.8,0.2,1) both;
+}
+.pom-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 1;
+}
+.pom-modal-title { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #fff; }
+.pom-modal-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 10px; border: none;
+  background: rgba(255,255,255,0.08); color: #fff; cursor: pointer;
+}
+.pom-modal-close:hover { background: rgba(255,255,255,0.16); }
+
+.pom-about-modal { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.pom-about-hero { display: flex; align-items: center; gap: 14px; }
+.pom-about-avatar {
+  width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex: none;
+  display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #f5b301, #a855f7);
+  border: 2px solid rgba(255,255,255,0.18);
+}
+.pom-about-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pom-about-username { margin: 2px 0 0; font-size: 13px; color: rgba(255,255,255,0.6); }
+
+.pom-postview { padding: 12px; }
+.pom-postview .cloud-post { margin: 0; }
+
 /* mobil: menyu pastdan chiqadi */
 @media (max-width: 560px) {
   .pom-menu {

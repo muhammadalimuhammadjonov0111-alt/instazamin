@@ -16,17 +16,19 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
   deleteCloudPost,
+  fetchCloudPostById,
   fetchCloudProfile,
   fetchFollowingList,
   sendCloudMessage,
   toggleCloudFollow,
+  type CloudPost,
 } from '../lib/cloud';
 import { supabase } from '../lib/supabase';
+import { CloudPostCard } from './CloudPostCard';
 import '../styles/post-options-menu.css';
 
 interface PostOptionsMenuProps {
@@ -46,7 +48,7 @@ interface PostOptionsMenuProps {
   onReport?: () => void;
 }
 
-type Panel = 'none' | 'report' | 'share' | 'about';
+type Panel = 'none' | 'report' | 'share' | 'about' | 'embed' | 'postview';
 
 const REPORT_REASONS = [
   'Spam yoki reklama',
@@ -71,7 +73,6 @@ export function PostOptionsMenu({
 }: PostOptionsMenuProps) {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<Panel>('none');
@@ -80,53 +81,68 @@ export function PostOptionsMenu({
   const [about, setAbout] = useState<{
     full_name: string | null;
     bio: string | null;
+    avatar_url: string | null;
     created_at: string;
     followers: number;
     following: number;
   } | null>(null);
   const [shareTarget, setShareTarget] = useState('');
   const [profiles, setProfiles] = useState<string[]>([]);
+  const [viewPost, setViewPost] = useState<CloudPost | null>(null);
+  const [viewLoading, setViewLoading] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Menyu tashqariga bosilsa yopiladi.
+  // Menyu tashqariga bosilsa yopiladi (modal ochiq bo'lmasa).
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      // Menyu ichidagi bosishlarni e'tiborsiz qoldiramiz — tugma o'zi ishlasin.
+      if (menuRef.current && menuRef.current.contains(t)) return;
+      if (wrapRef.current && wrapRef.current.contains(t)) return;
+      setOpen(false);
+      setPanel('none');
     };
-    document.addEventListener('mousedown', onDoc);
-    return () => document.removeEventListener('mousedown', onDoc);
+    // pointerdown: tugma onClick ishlagandan keyin ham to'qnashmasligi uchun
+    // faqat tashqaridagi bosishda yopamiz.
+    document.addEventListener('pointerdown', onDoc);
+    return () => document.removeEventListener('pointerdown', onDoc);
   }, [open]);
 
-  // Kuzatish holati — menyu ochilganda Supabase'dan o'qiladi.
-  useEffect(() => {
-    if (!open || !user?.username || user.username === username) return;
-    let alive = true;
-    fetchFollowingList(user.username)
-      .then((list) => {
-        if (alive) setFollowing(list.includes(username));
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [open, user?.username, username]);
+  const directLink = `${window.location.origin}/?post=${postId}`;
+  const embedCode = `<iframe src="${postUrl}" width="400" height="640" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>`;
 
   const closeAll = () => {
     setOpen(false);
     setPanel('none');
   };
 
-  /* ---- 2) Obuna bo'lish / bekor qilish (profiles.followers + following) ---- */
+  const openEmbed = () => {
+    setPanel('embed');
+  };
+
+  const copyEmbed = async () => {
+    try {
+      await navigator.clipboard.writeText(embedCode);
+      showToast('Embed kod nusxalandi ✓', 'success');
+    } catch {
+      window.prompt('Embed kodini nusxalang:', embedCode);
+    }
+  };
+
+  /* ---- 2) Obuna bo'lish / bekor qilish (profiles.followers + follows) ---- */
   const handleFollow = async () => {
     if (!user?.username || busy) return;
     setBusy(true);
     try {
       const res = await toggleCloudFollow(username, user.username);
       setFollowing(res.following);
-      showToast(res.following ? `${username} kuzatilmoqda` : `${username} kuzatishdan chiqarildi`, 'success');
+      showToast(res.following ? "Obuna bo'ldingiz" : "Obuna bekor qilindi", 'success');
+      setOpen(false);
+      setPanel('none');
     } catch {
-      showToast('Obuna oʻzgarishida xatolik', 'error');
+      showToast("Obuna o'zgarishida xatolik", 'error');
     } finally {
       setBusy(false);
     }
@@ -137,8 +153,9 @@ export function PostOptionsMenu({
     if (!user?.username || busy) return;
     setBusy(true);
     try {
-      if (onReport) onReport();
-      else if (supabase) {
+      if (onReport) {
+        onReport();
+      } else if (supabase) {
         await supabase.from('notifications').insert({
           to_username: 'admin',
           from_username: user.username,
@@ -146,7 +163,7 @@ export function PostOptionsMenu({
           text: `Post #${postId} (@${username}): ${reason}`,
         });
       }
-      showToast("Shikoyat yuborildi — ko'rib chiqiladi", 'success');
+      showToast("✅ Shikoyatingiz qabul qilindi va ko'rib chiqilmoqda", 'success');
       closeAll();
     } catch {
       showToast("Shikoyat yuborib bo'lmadi", 'error');
@@ -165,6 +182,7 @@ export function PostOptionsMenu({
       setAbout({
         full_name: p.full_name,
         bio: p.bio,
+        avatar_url: p.avatar_url || null,
         created_at: (p as { created_at?: string }).created_at || '',
         followers: Array.isArray(p.followers) ? p.followers.length : 0,
         following: Array.isArray(p.following) ? p.following.length : 0,
@@ -180,7 +198,7 @@ export function PostOptionsMenu({
     setShareTarget('');
     if (profiles.length) return;
     try {
-      const { data } = await supabase?.from('profiles').select('username').order('username').limit(60) ?? {};
+      const { data } = await (supabase?.from('profiles').select('username').order('username').limit(60) ?? Promise.resolve({ data: [] as any }));
       const list = ((data as { username: string }[]) || [])
         .map((p) => p.username)
         .filter((u) => u && u !== user?.username && u !== username);
@@ -197,7 +215,7 @@ export function PostOptionsMenu({
       await sendCloudMessage({
         sender_username: user.username,
         receiver_username: shareTarget,
-        text: `${user.username} sizga post yubordi: ${postUrl}`,
+        text: `${user.username} sizga post yubordi: ${directLink}`,
       });
       showToast(`Post ${shareTarget} ga yuborildi`, 'success');
       closeAll();
@@ -211,30 +229,27 @@ export function PostOptionsMenu({
   /* ---- 7) Havolani nusxalash ---- */
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(postUrl);
-      showToast('Havola nusxalandi ✓', 'success');
+      await navigator.clipboard.writeText(directLink);
+      showToast('🔗 Havola nusxalandi', 'success');
     } catch {
-      window.prompt('Havolani nusxalang:', postUrl);
+      window.prompt('Havolani nusxalang:', directLink);
     }
     closeAll();
   };
 
-  /* ---- 8) Embed kodini olish ---- */
-  const copyEmbed = async () => {
-    const code = `<iframe src="${postUrl}" width="400" height="640" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>`;
+  /* ---- 5) Postga o'tish (to'liq ekranli modal) ---- */
+  const goToPost = async () => {
+    setPanel('postview');
+    setViewLoading(true);
+    setViewPost(null);
     try {
-      await navigator.clipboard.writeText(code);
-      showToast('Embed kod nusxalandi ✓', 'success');
+      const p = await fetchCloudPostById(postId);
+      setViewPost(p);
     } catch {
-      window.prompt('Embed kodini nusxalang:', code);
+      setViewPost(null);
+    } finally {
+      setViewLoading(false);
     }
-    closeAll();
-  };
-
-  /* ---- 5) Postga o'tish ---- */
-  const goToPost = () => {
-    closeAll();
-    navigate(`/post/${postId}`);
   };
 
   /* ---- O'chirish (muallif yoki admin) ---- */
@@ -243,8 +258,12 @@ export function PostOptionsMenu({
     if (!window.confirm("Postni o'chirishni xohlaysizmi?")) return;
     setBusy(true);
     try {
-      if (onDelete) onDelete();
-      else await deleteCloudPost(postId);
+      if (onDelete) {
+        await Promise.resolve(onDelete());
+      } else {
+        const ok = await deleteCloudPost(postId);
+        if (!ok) throw new Error('delete failed');
+      }
       showToast("Post o'chirildi", 'success');
       closeAll();
     } catch {
@@ -255,8 +274,7 @@ export function PostOptionsMenu({
   };
 
   const isOwner = user?.username === username;
-  const isAdmin = user?.username === 'admin' || user?.role === 'admin';
-  const canDelete = (isOwner || isAdmin) && !onDelete ? true : isOwner || isAdmin;
+  const isAdmin = user?.username === 'admin' || (user as { role?: string } | null)?.role === 'admin';
   const showDelete = isOwner || isAdmin;
 
   return (
@@ -265,7 +283,8 @@ export function PostOptionsMenu({
         type="button"
         className="pom-trigger"
         aria-label="Post menyusi"
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation();
           setOpen((v) => !v);
           setPanel('none');
         }}
@@ -277,11 +296,18 @@ export function PostOptionsMenu({
         createPortal(
           <>
             <span className="pom-backdrop" onClick={closeAll} />
-            <div className="pom-menu" role="menu" aria-label="Post menyusi">
+            <div
+              className="pom-menu"
+              role="menu"
+              aria-label="Post menyusi"
+              ref={menuRef}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+            >
               {panel === 'none' && (
                 <>
                   {showDelete && (
-                    <button type="button" className="pom-item danger" onClick={handleDelete} disabled={busy}>
+                    <button type="button" className="pom-item danger" onClick={() => void handleDelete()} disabled={busy}>
                       <Trash2 size={16} strokeWidth={1.8} />
                       Postni o'chirish
                     </button>
@@ -293,13 +319,25 @@ export function PostOptionsMenu({
                   </button>
 
                   {!isOwner && (
-                    <button type="button" className="pom-item danger" onClick={handleFollow} disabled={busy}>
+                    <button type="button" className="pom-item danger" onClick={() => void handleFollow()} disabled={busy}>
                       {following ? <UserMinus size={16} strokeWidth={1.8} /> : <UserPlus size={16} strokeWidth={1.8} />}
                       {following ? 'Obunani bekor qilish' : "Obuna bo'lish"}
                     </button>
                   )}
 
-                  <button type="button" className="pom-item" onClick={onToggleSave}>
+                  <button
+                    type="button"
+                    className="pom-item"
+                    onClick={async () => {
+                      try {
+                        await Promise.resolve(onToggleSave());
+                        showToast(saved ? "Sevimlilardan olib tashlandi" : "⭐ Sevimlilarga saqlandi", 'success');
+                      } catch {
+                        showToast("Saqlab bo'lmadi", 'error');
+                      }
+                      closeAll();
+                    }}
+                  >
                     <Bookmark size={16} strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
                     {saved ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"}
                   </button>
@@ -309,7 +347,7 @@ export function PostOptionsMenu({
                     Akkaunt haqida
                   </button>
 
-                  <button type="button" className="pom-item" onClick={goToPost}>
+                  <button type="button" className="pom-item" onClick={() => void goToPost()}>
                     <Link2 size={16} strokeWidth={1.8} />
                     Postga o'tish
                   </button>
@@ -326,7 +364,7 @@ export function PostOptionsMenu({
                     Havolani nusxalash
                   </button>
 
-                  <button type="button" className="pom-item" onClick={() => void copyEmbed()}>
+                  <button type="button" className="pom-item" onClick={openEmbed}>
                     <Code2 size={16} strokeWidth={1.8} />
                     Embed
                   </button>
@@ -343,13 +381,7 @@ export function PostOptionsMenu({
                     </button>
                   </div>
                   {REPORT_REASONS.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      className="pom-item danger"
-                      disabled={busy}
-                      onClick={() => void submitReport(r)}
-                    >
+                    <button key={r} type="button" className="pom-item danger" disabled={busy} onClick={() => void submitReport(r)}>
                       {r}
                     </button>
                   ))}
@@ -360,7 +392,7 @@ export function PostOptionsMenu({
                 <div className="pom-panel">
                   <div className="pom-panel-head">
                     <Send size={15} strokeWidth={1.8} />
-                    Kimka yuborish
+                    Kimga yuborish
                     <button type="button" onClick={() => setPanel('none')} aria-label="Orqaga">
                       <X size={15} />
                     </button>
@@ -378,52 +410,116 @@ export function PostOptionsMenu({
                       <option key={p} value={p} />
                     ))}
                   </datalist>
-                  <button
-                    type="button"
-                    className="pom-item primary"
-                    disabled={!shareTarget.trim() || busy}
-                    onClick={() => void sendDirect()}
-                  >
+                  <button type="button" className="pom-item primary" disabled={!shareTarget.trim() || busy} onClick={() => void sendDirect()}>
                     <MessageSquarePlus size={16} strokeWidth={1.8} />
                     Direct xabar yuborish
                   </button>
+                  {typeof navigator !== 'undefined' && 'share' in navigator && (
+                    <button
+                      type="button"
+                      className="pom-item"
+                      onClick={async () => {
+                        try {
+                          await (navigator as Navigator & { share: (d: { title?: string; url?: string }) => Promise<void> }).share({ title: 'InstaZamin post', url: directLink });
+                          closeAll();
+                        } catch {
+                          /* bekor qilindi */
+                        }
+                      }}
+                    >
+                      <Send size={16} strokeWidth={1.8} />
+                      Boshqa ilova orqali ulashish
+                    </button>
+                  )}
                 </div>
               )}
 
-              {panel === 'about' && (
+              {panel === 'embed' && (
                 <div className="pom-panel">
                   <div className="pom-panel-head">
-                    <Info size={15} strokeWidth={1.8} />
-                    @{username}
+                    <Code2 size={15} strokeWidth={1.8} />
+                    Embed kod
                     <button type="button" onClick={() => setPanel('none')} aria-label="Orqaga">
                       <X size={15} />
                     </button>
                   </div>
-                  {!about ? (
-                    <p className="pom-loading">Yuklanmoqda...</p>
-                  ) : (
-                    <div className="pom-about">
-                      <p className="pom-about-name">{about.full_name || username}</p>
-                      {about.bio && <p className="pom-about-bio">{about.bio}</p>}
-                      <div className="pom-about-stats">
-                        <span>
-                          <b>{about.followers}</b> kuzatuvchi
-                        </span>
-                        <span>
-                          <b>{about.following}</b> obuna
-                        </span>
-                      </div>
-                      <p className="pom-about-date">
-                        <CheckCircle2 size={13} strokeWidth={1.8} />
-                        {about.created_at
-                          ? `Ro'yxatdan o'tgan sana: ${new Date(about.created_at).toLocaleDateString('ru-RU')}`
-                          : "Ro'yxatdan o'tgan sana noma'lum"}
-                      </p>
-                    </div>
-                  )}
+                  <textarea className="pom-embed-code" readOnly value={embedCode} aria-label="Embed kod" />
+                  <button type="button" className="pom-item primary" onClick={() => void copyEmbed()}>
+                    <Copy size={16} strokeWidth={1.8} />
+                    Nusxalash
+                  </button>
                 </div>
               )}
             </div>
+
+            {(panel === 'about' || panel === 'postview') && (
+              <div
+                className="pom-modal-overlay"
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) closeAll();
+                }}
+              >
+                <div className="pom-modal" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+                  <div className="pom-modal-head">
+                    <span className="pom-modal-title">
+                      {panel === 'about' ? (
+                        <><Info size={16} strokeWidth={1.8} /> Akkaunt haqida</>
+                      ) : (
+                        <><Link2 size={16} strokeWidth={1.8} /> Post</>
+                      )}
+                    </span>
+                    <button type="button" className="pom-modal-close" onClick={closeAll} aria-label="Yopish">
+                      <X size={18} />
+                    </button>
+                  </div>
+
+                  {panel === 'about' && (
+                    <div className="pom-about-modal">
+                      {!about ? (
+                        <p className="pom-loading">Yuklanmoqda...</p>
+                      ) : (
+                        <>
+                          <div className="pom-about-hero">
+                            <div className="pom-about-avatar">
+                              {about.avatar_url ? (
+                                <img src={about.avatar_url} alt={username} />
+                              ) : (
+                                <span>{(username || '?').slice(0, 1).toUpperCase()}</span>
+                              )}
+                            </div>
+                            <div>
+                              <p className="pom-about-name">{about.full_name || username}</p>
+                              <p className="pom-about-username">@{username}</p>
+                            </div>
+                          </div>
+                          {about.bio && <p className="pom-about-bio">{about.bio}</p>}
+                          <div className="pom-about-stats">
+                            <span><b>{about.followers}</b> kuzatuvchi</span>
+                            <span><b>{about.following}</b> obuna</span>
+                          </div>
+                          <p className="pom-about-date">
+                            <CheckCircle2 size={13} strokeWidth={1.8} />
+                            {about.created_at
+                              ? `Ro'yxatdan o'tgan sana: ${new Date(about.created_at).toLocaleDateString('ru-RU')}`
+                              : "Ro'yxatdan o'tgan sana noma'lum"}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {panel === 'postview' && (
+                    <div className="pom-postview">
+                      {viewLoading && <p className="pom-loading">Yuklanmoqda...</p>}
+                      {!viewLoading && !viewPost && (
+                        <p className="pom-loading">Post topilmadi (lokal post bo'lishi mumkin). Havola: <a href={postUrl}>{postUrl}</a></p>
+                      )}
+                      {!viewLoading && viewPost && <CloudPostCard post={viewPost} />}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </>,
           document.body
         )}
