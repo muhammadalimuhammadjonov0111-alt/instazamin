@@ -20,6 +20,7 @@ import {
 import { sendGiftTo } from '../lib/giftFlow';
 import { GiftButton, type GiftDef } from './GiftButton';
 import { addCoins, removeCoins } from '../lib/useCoins';
+import { bumpQuest } from '../lib/useQuests';
 import { markViewed } from '../lib/useViewed';
 import { Avatar } from './Avatar';
 import { PostOptionsMenu } from './PostOptionsMenu';
@@ -134,13 +135,19 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     const next = likedBy.includes(user.username)
       ? likedBy.filter((u) => u !== user.username)
       : [...likedBy, user.username];
+    const nowLiked = next.includes(user.username);
     setLikedBy(next);
-    setLiked(next.includes(user.username));
+    setLiked(nowLiked);
     setLikes(next.length);
-    if (next.includes(user.username)) addCoins(1);
-    else removeCoins(1);
+    if (nowLiked) {
+      addCoins(1);
+      bumpQuest('like', 1);
+    } else {
+      removeCoins(1);
+      bumpQuest('like', -1);
+    }
     await updateCloudPostLikedBy(post.id, next).catch(() => {});
-    if (next.includes(user.username)) {
+    if (nowLiked) {
       await sendCloudNotification(post.username, user.username, 'like', `${user.username} postingizni yoqtirdi`).catch(() => {});
     }
   };
@@ -154,6 +161,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     if (!user?.username) return;
     const next = await toggleSavedPost(user.username, post.id);
     setSaved(next);
+    bumpQuest('save', next ? 1 : -1);
   };
 
   const toggleVideoPlay = () => {

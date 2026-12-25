@@ -20,7 +20,7 @@ import { useSpotlight } from '../lib/useSpotlight';
 import { markViewed, useViewed } from '../lib/useViewed';
 import '../styles/spotlight.css';
 import { addCoins, removeCoins } from '../lib/useCoins';
-import { refreshQuestCounters } from '../lib/useQuests';
+import { bumpQuest, refreshQuestCounters } from '../lib/useQuests';
 import { QRModal } from './QRModal';
 import { GiftButton, type GiftDef } from './GiftButton';
 import { sendGiftTo } from '../lib/giftFlow';
@@ -121,6 +121,7 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
       setLikes(data.likes);
       const r = likeRef.current?.getBoundingClientRect();
       const origin = r ? { x: r.left + r.width / 2, y: r.top } : undefined;
+      bumpQuest('like', data.liked ? 1 : -1);
       refreshQuestCounters();
       if (data.liked) {
         addCoins(isDoubleCoins() ? 2 : 1, origin);
@@ -147,6 +148,7 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
     try {
       const data = await api<{ saved: boolean }>(`/posts/${post.id}/save`, { method: 'POST' });
       setSaved(data.saved);
+      bumpQuest('save', data.saved ? 1 : -1);
       refreshQuestCounters();
       showToast(data.saved ? 'Saqlandi' : 'Saqlashdan olib tashlandi');
     } catch (err) {

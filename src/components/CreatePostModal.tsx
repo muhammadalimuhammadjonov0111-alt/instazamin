@@ -21,7 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { MUSIC_TRACKS, POST_FILTERS } from '../data/mockData';
 import { compressToLimit, processImage, type AspectRatio } from '../lib/media';
 import { addCoins } from '../lib/useCoins';
-import { refreshQuestCounters } from '../lib/useQuests';
+import { bumpQuest, refreshQuestCounters } from '../lib/useQuests';
 import { isDoubleCoins } from '../lib/useMarket';
 import { createCloudPost, uploadMedia } from '../lib/cloud';
 import type { Post } from '../types';
@@ -172,6 +172,7 @@ ${picked.join(' ')}`);
           showToast('Post bulutga joylandi', 'success');
         }
         addCoins(isDoubleCoins() ? 20 : 10);
+        bumpQuest('post', 1);
         refreshQuestCounters();
         showToast(tab === 'reel' ? 'Reel joylandi' : 'Post ulashildi', 'success');
         navigate(tab === 'reel' ? '/reels' : '/');

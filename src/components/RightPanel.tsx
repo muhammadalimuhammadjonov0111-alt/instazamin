@@ -80,8 +80,12 @@ export function RightPanel() {
       </div>
 
       <div className="rp-suggestions">
+        <div className="rp-head">
+          <span>Tavsiyalar</span>
+          <Link to="/explore">Barchasi</Link>
+        </div>
         {people.length === 0 && <p className="rp-empty muted small">Hozircha tavsiyalar yo&apos;q</p>}
-        {people.map((p) => (
+        {people.slice(0, 3).map((p) => (
           <div className="rp-person" key={p.username}>
             <Link to={`/profile/${p.username}`}>
               <Avatar user={{ username: p.username, avatar: p.avatar_url || '' }} size="sm" />
@@ -99,7 +103,7 @@ export function RightPanel() {
               disabled={!!busy[p.username]}
               onClick={() => toggle(p.username)}
             >
-              {following[p.username] ? t('rp.following') : t('rp.follow')}
+              {following[p.username] ? t('rp.following') : 'Kuzatish'}
             </button>
           </div>
         ))}
