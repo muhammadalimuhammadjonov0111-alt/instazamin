@@ -121,7 +121,8 @@
   100% { transform: scale(1); }
 }
 
-.post-actions { display: flex; align-items: center; gap: 14px; padding: 10px 14px 2px; }
+.post-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px 2px; }
+.post-actions-left { display: flex; align-items: center; gap: 16px; }
 .icon-btn { background: none; border: none; padding: 0; display: inline-flex; align-items: center; }
 .icon-btn svg {
   width: 24px;

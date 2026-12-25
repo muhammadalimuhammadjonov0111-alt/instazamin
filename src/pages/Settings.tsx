@@ -23,7 +23,7 @@ import { Modal } from '../components/Modal';
 import { StarfieldToggle } from '../components/StarfieldToggle';
 import { RoomCreator } from '../components/RoomCreator';
 import { ChannelButton } from '../components/ChannelButton';
-import { NotificationBanner } from '../components/NotificationBanner';
+import { NotificationSettings } from '../components/NotificationSettings';
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
 import { Avatar } from '../components/Avatar';
@@ -205,8 +205,8 @@ export default function Settings() {
     <>
       <h2 className="page-title">{t('settings.title')}</h2>
 
-      {/* Telefon ekraniga bildirishnoma — bepul Web Notifications */}
-      <NotificationBanner />
+      {/* Bildirishnomalar — ruxsat berish, holat va sinov xabari */}
+      <NotificationSettings />
 
       {/* Jonli xona ochish — telefon / Telegram tasdiqlash kodi orqali */}
       <RoomCreator />

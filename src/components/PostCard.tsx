@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Check, ChevronLeft, ChevronRight, CirclePlus, Flag, Flame, Gift, Laugh, Link2, Lock, MapPin, Maximize2, Music, QrCode, Rocket, Send, Smile, Star, ThumbsUp, UserMinus } from 'lucide-react';
-import { RiSendInsFill } from 'react-icons/ri';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -9,7 +8,7 @@ import { timeAgo } from '../lib/format';
 import type { MediaItem, Post } from '../types';
 import { Avatar } from './Avatar';
 import { CommentsSection } from './CommentsSection';
-import { ArchiveIcon, CommentIcon, HeartIcon, SaveIcon, TrashIcon } from './Icon';
+import { CommentIcon, HeartIcon } from './Icon';
 import { ShareModal } from './ShareModal';
 import { ReportModal } from './ReportModal';
 import { RoleBadge } from './RoleBadge';
@@ -22,13 +21,12 @@ import { markViewed, useViewed } from '../lib/useViewed';
 import '../styles/spotlight.css';
 import { addCoins, removeCoins } from '../lib/useCoins';
 import { refreshQuestCounters } from '../lib/useQuests';
-import { RadialShare } from './RadialShare';
 import { QRModal } from './QRModal';
 import { GiftButton, type GiftDef } from './GiftButton';
 import { sendGiftTo } from '../lib/giftFlow';
 import { PostVideo } from './PostVideo';
 import { MediaLightbox } from './MediaLightbox';
-import { PostMenu } from './PostMenu';
+import { PostOptionsMenu } from './PostOptionsMenu';
 import '../styles/post.css';
 
 interface PostCardProps {
@@ -243,13 +241,6 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
     }
   };
 
-  const shareItems = [
-    { key: 'direct', label: 'Direct orqali yuborish', icon: RiSendInsFill, tone: 'direct', onClick: () => setShareOpen(true) },
-    { key: 'copy', label: 'Havolani nusxalash', icon: Link2, tone: 'copy', onClick: copyLink },
-    { key: 'story', label: "Story'ga qo'shish", icon: CirclePlus, tone: 'story', onClick: toStory },
-    { key: 'qr', label: 'QR-kod', icon: QrCode, tone: 'qr', onClick: () => setQrOpen(true) },
-    { key: 'save', label: 'Saqlash', icon: Bookmark, tone: 'save', onClick: toggleSave },
-  ];
 
   const openReactions = () => {
     if (reactTimer.current) window.clearTimeout(reactTimer.current);
@@ -296,22 +287,13 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
           </span>
         </div>
         <div className="post-head-actions">
-          {isOwn && (
-            <>
-              <button type="button" className="icon-btn" title="Arxivlash" onClick={archive}>
-                <ArchiveIcon />
-              </button>
-              <button type="button" className="icon-btn" title="O'chirish" onClick={remove}>
-                <TrashIcon />
-              </button>
-            </>
-          )}
-          <PostMenu
+          <PostOptionsMenu
+            postId={String(post.id)}
+            username={post.username ?? 'foydalanuvchi'}
             postUrl={postUrl}
             saved={saved}
-            onSave={toggleSave}
-            onUnfollow={!isOwn ? unfollow : undefined}
-            onBlock={!isOwn ? blockUser : undefined}
+            onToggleSave={toggleSave}
+            onDelete={isOwn ? remove : undefined}
             onReport={() => setReportOpen(true)}
           />
         </div>
@@ -404,74 +386,75 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
       </div>
 
       <div className="post-actions">
-        <div className="like-wrap" onMouseEnter={openReactions} onMouseLeave={closeReactions}>
-          <button
-            type="button"
-            ref={likeRef}
-            className={`icon-btn like-btn${liked ? ' liked' : ''}`}
-            title="Yoqtirish"
-            onClick={handleLikeClick}
-          >
-            <HeartIcon />
-            {btnBurst > 0 && (
-              <span key={btnBurst} className="like-sparks">
-                {Array.from({ length: 6 }, (_, i) => (
-                  <i key={i} style={{ '--i': i } as CSSProperties} />
-                ))}
-              </span>
+        <div className="post-actions-left">
+          <div className="like-wrap" onMouseEnter={openReactions} onMouseLeave={closeReactions}>
+            <button
+              type="button"
+              ref={likeRef}
+              className={`icon-btn like-btn${liked ? ' liked' : ''}`}
+              title="Yoqtirish"
+              onClick={handleLikeClick}
+              aria-label="Yoqtirish"
+            >
+              <HeartIcon size={22} strokeWidth={1.8} />
+              {btnBurst > 0 && (
+                <span key={btnBurst} className="like-sparks">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <i key={i} style={{ '--i': i } as CSSProperties} />
+                  ))}
+                </span>
+              )}
+            </button>
+            {reactOpen && (
+              <div className="quick-reactions">
+                {QUICK_REACTIONS.map((r, i) => {
+                  const Icon = r.Icon;
+                  return (
+                    <button
+                      key={r.key}
+                      type="button"
+                      className={`qr-btn${reaction === r.key ? ' active' : ''}`}
+                      style={{ '--tone': r.tone, '--i': i } as CSSProperties}
+                      title={r.label}
+                      onClick={() => {
+                        setReaction(r.key);
+                        setReactOpen(false);
+                        if (r.key === 'heart' && !liked) toggleLike();
+                      }}
+                    >
+                      <Icon />
+                    </button>
+                  );
+                })}
+              </div>
             )}
+          </div>
+          <button type="button" className="icon-btn" title="Izohlar" aria-label="Izohlar" onClick={() => setCommentsOpen((v) => !v)}>
+            <CommentIcon size={22} strokeWidth={1.8} />
           </button>
-          {reactOpen && (
-            <div className="quick-reactions">
-              {QUICK_REACTIONS.map((r, i) => {
-                const Icon = r.Icon;
-                return (
-                  <button
-                    key={r.key}
-                    type="button"
-                    className={`qr-btn${reaction === r.key ? ' active' : ''}`}
-                    style={{ '--tone': r.tone, '--i': i } as CSSProperties}
-                    title={r.label}
-                    onClick={() => {
-                      setReaction(r.key);
-                      setReactOpen(false);
-                      if (r.key === 'heart' && !liked) toggleLike();
-                    }}
-                  >
-                    <Icon />
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <button type="button" className="icon-btn" title="Ulashish" aria-label="Ulashish" onClick={() => setShareOpen(true)}>
+            <Send size={22} strokeWidth={1.8} />
+          </button>
+          <GiftButton
+            className="icon-btn"
+            onSend={(gift) => {
+              setGiftBurst(gift);
+              setGiftCount((n) => n + 1);
+              window.setTimeout(() => setGiftBurst(null), 1500);
+              if (user?.username) {
+                void sendGiftTo({ from: user.username, to: post.username, giftName: gift.label, giftCoins: gift.price });
+              }
+            }}
+          />
         </div>
-        <button type="button" className="icon-btn" title="Izohlar" onClick={() => setCommentsOpen((v) => !v)}>
-          <CommentIcon />
-        </button>
-        <RadialShare title="Ulashish" trigger={<RiSendInsFill size={22} />} items={shareItems} />
-        <GiftButton
-          onSend={(gift) => {
-            setGiftBurst(gift);
-            setGiftCount((n) => n + 1);
-            window.setTimeout(() => setGiftBurst(null), 1500);
-            if (user?.username) {
-              void sendGiftTo({ from: user.username, to: post.username, giftName: gift.label, giftCoins: gift.price });
-            }
-          }}
-        />
-        {!isOwn && (
-          <button type="button" className="icon-btn" title="Shikoyat qilish" onClick={() => setReportOpen(true)}>
-            <Flag />
-          </button>
-        )}
         <button
           type="button"
           className={`icon-btn save-btn${saved ? ' saved' : ''}`}
           title="Saqlash"
+          aria-label="Saqlash"
           onClick={toggleSave}
-          style={{ marginLeft: 'auto' }}
         >
-          <SaveIcon />
+          <Bookmark size={22} strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
         </button>
       </div>
 

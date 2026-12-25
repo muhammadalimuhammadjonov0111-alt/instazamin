@@ -59,6 +59,9 @@ export function PostVideo({ src, onDoubleTap }: PostVideoProps) {
         muted
         playsInline
         preload={prefs.dataSaver ? 'none' : 'metadata'}
+        controlsList="nodownload noplaybackrate noremoteplayback"
+        disablePictureInPicture
+        onContextMenu={(e) => e.preventDefault()}
         onClick={handleClick}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;

@@ -52,7 +52,12 @@ export async function showPush(title: string, body: string): Promise<void> {
   const options: NotificationOptions = { body, icon: ICON, badge: ICON };
   try {
     if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
+      let reg = await navigator.serviceWorker.getRegistration();
+      // Productionda hali ro'yxatdan o'tmagan bo'lsa — darhol o'natamiz
+      // (bildirishnoma bosilganda notificationclick ishlashi uchun).
+      if (!reg && import.meta.env.PROD) {
+        reg = await navigator.serviceWorker.register('/sw.js');
+      }
       if (reg) {
         await reg.showNotification(title, options);
         return;

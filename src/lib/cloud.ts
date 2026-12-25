@@ -520,3 +520,71 @@ export async function updatePostsAvatar(username: string, avatarUrl: string): Pr
   const { error } = await supabase.from('posts').update({ user_avatar: avatarUrl }).eq('username', username);
   if (error) console.error('Post avatarlarini yangilash xatosi:', error.message);
 }
+
+/* ---------------- saqlangan postlar (Supabase messages orqali, real-time) ----------------
+   "saved_posts" jadvali yo'q, shuning uchun saqlash `messages` jadvalida
+   receiver_username = "save:<username>" ko'rinishida saqlanadi (text = postId).
+   Bu 100% Supabase'da turadi va boshqa qurilmadan ham o'qiladi. */
+
+export async function fetchSavedPostIds(username: string): Promise<string[]> {
+  if (!supabase || !username) return [];
+  const { data } = await supabase
+    .from('messages')
+    .select('id, text')
+    .eq('receiver_username', `save:${username}`)
+    .order('created_at', { ascending: false })
+    .limit(500);
+  return Array.from(new Set(((data as { text: string }[]) || []).map((r) => String(r.text)).filter(Boolean)));
+}
+
+/** Saqlash/bekor qilish. Qaytaradi: hozir saqlanganmi. */
+export async function toggleSavedPost(username: string, postId: string): Promise<boolean> {
+  if (!supabase || !username || !postId) return false;
+  const { data } = await supabase
+    .from('messages')
+    .select('id')
+    .eq('receiver_username', `save:${username}`)
+    .eq('text', postId)
+    .limit(1);
+  const existing = (data as { id: number }[]) || [];
+  if (existing.length > 0) {
+    await supabase.from('messages').delete().eq('id', existing[0].id);
+    return false;
+  }
+  await supabase.from('messages').insert({
+    sender_username: username,
+    receiver_username: `save:${username}`,
+    text: postId,
+  });
+  return true;
+}
+
+export function subscribeSavedPosts(username: string, onChange: () => void): () => void {
+  if (!supabase || !username) return () => {};
+  const channel = supabase
+    .channel(uniqueChannel(`saved-${username}`))
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'messages', filter: `receiver_username=eq.save:${username}` },
+      () => onChange()
+    )
+    .subscribe();
+  return () => {
+    supabase?.removeChannel(channel);
+  };
+}
+
+/** Bitta postni id bo'yicha olish (Postga o'tish / to'liq ko'rish). */
+export async function fetchCloudPostById(id: string): Promise<CloudPost | null> {
+  if (!supabase || !id) return null;
+  const { data } = await supabase.from('posts').select('*').eq('id', id).maybeSingle();
+  return (data as CloudPost) || null;
+}
+
+/** Post captionni yangilash (egasi). */
+export async function updateCloudPostCaption(id: string, caption: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.from('posts').update({ caption }).eq('id', id);
+  if (error) console.error('Post yangilash xatosi:', error.message);
+  return !error;
+}

@@ -1,0 +1,166 @@
+/* ============ Post 3-nuqta menyusi (•••) ============ */
+
+.pom-wrap { position: relative; display: inline-flex; }
+
+.pom-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--muted, #9aa3b5);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, transform 0.15s var(--spring, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+.pom-trigger:hover { color: var(--text, #fff); background: rgba(255, 255, 255, 0.08); }
+.pom-trigger:active { transform: scale(0.92); }
+
+.pom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: rgba(5, 7, 14, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: pom-fade 0.18s ease both;
+}
+
+.pom-menu {
+  position: fixed;
+  top: 76px;
+  right: max(16px, calc(50% - 260px));
+  z-index: 999;
+  width: 264px;
+  max-height: min(72vh, 560px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 18px;
+  /* qoraytirilgan oltin-shisha */
+  background: linear-gradient(160deg, rgba(28, 33, 50, 0.96), rgba(14, 17, 28, 0.97));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 30px 70px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  animation: pom-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pom-pop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pom-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pom-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: none;
+  border-radius: 12px;
+  color: var(--text, #eef1f8);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+}
+.pom-item:hover:not(:disabled) { background: rgba(255, 255, 255, 0.09); }
+.pom-item:active:not(:disabled) { transform: scale(0.98); }
+.pom-item:disabled { opacity: 0.55; cursor: not-allowed; }
+.pom-item svg { flex: none; }
+
+/* qizil yozuv: shikoyat / obuna bekor qilish / o'chirish */
+.pom-item.danger { color: #ff6b81; }
+.pom-item.danger:hover:not(:disabled) { background: rgba(255, 107, 129, 0.12); }
+
+.pom-item.primary {
+  justify-content: center;
+  margin-top: 6px;
+  color: #1a1200;
+  background: linear-gradient(135deg, #ffd75e, #f5b301);
+  font-weight: 800;
+}
+.pom-item.primary:hover:not(:disabled) { background: linear-gradient(135deg, #ffe184, #ffc230); }
+
+.pom-sep {
+  display: block;
+  height: 1px;
+  margin: 6px 8px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ichki panellar (shikoyat / ulashish / akkaunt) */
+.pom-panel { display: flex; flex-direction: column; gap: 4px; }
+.pom-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 4px;
+}
+.pom-panel-head button {
+  margin-left: auto;
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--muted, #9aa3b5);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.pom-panel-head button:hover { background: rgba(255, 255, 255, 0.08); color: var(--text, #fff); }
+
+.pom-search {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text, #fff);
+  font-size: 13px;
+  outline: none;
+}
+.pom-search:focus { border-color: rgba(251, 191, 36, 0.55); }
+.pom-search::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+.pom-loading { margin: 6px 8px; font-size: 12.5px; color: rgba(255, 255, 255, 0.55); }
+
+.pom-about { display: flex; flex-direction: column; gap: 6px; padding: 2px 8px 6px; }
+.pom-about-name { margin: 0; font-size: 14px; font-weight: 800; color: #fff; }
+.pom-about-bio { margin: 0; font-size: 12.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.75); }
+.pom-about-stats { display: flex; gap: 14px; font-size: 12px; color: rgba(255, 255, 255, 0.65); }
+.pom-about-stats b { color: #fff; }
+.pom-about-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.pom-about-date svg { color: #34d399; }
+
+/* mobil: menyu pastdan chiqadi */
+@media (max-width: 560px) {
+  .pom-menu {
+    top: auto;
+    right: 10px;
+    left: 10px;
+    bottom: 12px;
+    width: auto;
+    max-height: 66vh;
+  }
+}

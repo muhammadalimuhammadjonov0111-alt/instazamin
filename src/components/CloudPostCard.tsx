@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BadgeCheck, Cloud, Heart, MessageCircle, Reply, Send, Trash2, X } from 'lucide-react';
+import { BadgeCheck, Bookmark, Cloud, Heart, MessageCircle, Reply, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { timeAgo } from '../lib/format';
 import {
   addCloudComment,
   deleteCloudMessage,
+  deleteCloudPost,
   fetchCloudComments,
+  fetchSavedPostIds,
   getProfileAvatarMap,
   sendCloudNotification,
   subscribeCloudComments,
+  subscribeSavedPosts,
+  toggleSavedPost,
   updateCloudPostLikedBy,
   type CloudMessage,
   type CloudPost,
@@ -18,9 +22,10 @@ import { GiftButton, type GiftDef } from './GiftButton';
 import { addCoins, removeCoins } from '../lib/useCoins';
 import { markViewed } from '../lib/useViewed';
 import { Avatar } from './Avatar';
+import { PostOptionsMenu } from './PostOptionsMenu';
 import '../styles/cloud-post.css';
 
-/** Supabase bulutidan kelgan post (boshqa shahardagi foydalanuvchi). */
+/** Supabase bulutidan kelgan post (boshqa shahardagi foydalanuvchi) — real-time. */
 export function CloudPostCard({ post }: { post: CloudPost }) {
   const { user } = useAuth();
   const media = post.media_url || post.image || post.video_url || '';
@@ -39,7 +44,19 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
   const [replyTo, setReplyTo] = useState<CloudMessage | null>(null);
   const [commentLikes, setCommentLikes] = useState<Record<number, boolean>>({});
   const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [shareHint, setShareHint] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
+
+  // Video boshqaruvi (brauzer controls o'rniga o'zimizniki)
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoPaused, setVideoPaused] = useState(true);
+  const [videoMuted, setVideoMuted] = useState(true);
+  const [videoProgress, setVideoProgress] = useState(0);
+
+  const postUrl = `${window.location.origin}/post/${post.id}`;
 
   // Muallif avatarlari - profiles jadvalidan (keshlangan).
   useEffect(() => {
@@ -47,6 +64,24 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
       .then(setAvatars)
       .catch(() => {});
   }, []);
+
+  // Saqlanganlik holati — Supabase'dan (boshqa qurilmada ham bir xil).
+  useEffect(() => {
+    if (!user?.username) return;
+    let alive = true;
+    const load = () =>
+      fetchSavedPostIds(user.username)
+        .then((ids) => {
+          if (alive) setSaved(ids.includes(String(post.id)));
+        })
+        .catch(() => {});
+    load();
+    const unsub = subscribeSavedPosts(user.username, load);
+    return () => {
+      alive = false;
+      unsub();
+    };
+  }, [user?.username, post.id]);
 
   // Izohlar real vaqtda yangilanadi.
   useEffect(() => {
@@ -88,7 +123,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     };
   }, [post.id]);
 
-  // Hashamatli hadya yuborish (3D Royal Luxury oyna bilan yetib borish kafolatida).
+  // Hashamatli hadya yuborish (3D Royal Luxury oyna).
   const handleGiftSend = async (gift: GiftDef) => {
     if (!user?.username) return;
     await sendGiftTo({ from: user.username, to: post.username, giftName: gift.label, giftCoins: gift.price });
@@ -113,6 +148,42 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
   const onDoubleTap = () => {
     setHeartKey((k) => k + 1);
     if (!liked) toggleLike();
+  };
+
+  const toggleSave = async () => {
+    if (!user?.username) return;
+    const next = await toggleSavedPost(user.username, post.id);
+    setSaved(next);
+  };
+
+  const toggleVideoPlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => {});
+      setVideoPaused(false);
+    } else {
+      v.pause();
+      setVideoPaused(true);
+    }
+  };
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setVideoMuted(v.muted);
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(postUrl);
+      setShareHint(true);
+      window.setTimeout(() => setShareHint(false), 1600);
+    } catch {
+      window.prompt('Havolani nusxalang:', postUrl);
+    }
   };
 
   const submit = async (e: FormEvent) => {
@@ -143,6 +214,13 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
     if (ok) setComments((cs) => cs.filter((c) => c.id !== id));
   };
 
+  const handleDeletePost = async () => {
+    const ok = await deleteCloudPost(post.id);
+    if (ok) setDeleted(true);
+  };
+
+  if (deleted) return null;
+
   const authorAvatar =
     post.username === user?.username ? user?.avatar || avatars[post.username] || '' : avatars[post.username] || '';
 
@@ -157,12 +235,50 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
         <span className="cloud-chip">
           <Cloud /> Bulut
         </span>
+        <PostOptionsMenu
+          postId={post.id}
+          username={post.username}
+          postUrl={postUrl}
+          saved={saved}
+          onToggleSave={() => void toggleSave()}
+          onDelete={() => void handleDeletePost()}
+        />
       </header>
 
       {media && (
         <div className="cloud-media" onDoubleClick={onDoubleTap}>
           {isVideo ? (
-            <video src={media} controls playsInline preload="metadata" />
+            <div className="cloud-video" onClick={toggleVideoPlay}>
+              <video
+                ref={videoRef}
+                src={media}
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                controlsList="nodownload noplaybackrate noremoteplayback"
+                disablePictureInPicture
+                onContextMenu={(e) => e.preventDefault()}
+                onPlay={() => setVideoPaused(false)}
+                onPause={() => setVideoPaused(true)}
+                onTimeUpdate={(e) => {
+                  const v = e.currentTarget;
+                  if (v.duration) setVideoProgress((v.currentTime / v.duration) * 100);
+                }}
+              />
+              {videoPaused && <span className="cloud-video-play" aria-hidden="true" />}
+              <button
+                type="button"
+                className="cloud-video-sound"
+                onClick={toggleMute}
+                aria-label={videoMuted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
+              >
+                {videoMuted ? <VolumeX size={18} strokeWidth={1.8} /> : <Volume2 size={18} strokeWidth={1.8} />}
+              </button>
+              <span className="cloud-video-progress">
+                <i style={{ width: `${videoProgress}%` }} />
+              </span>
+            </div>
           ) : (
             <img src={media} alt="" draggable={false} loading="lazy" />
           )}
@@ -179,25 +295,59 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
         </div>
       )}
 
+      <div className="cloud-actions">
+        <div className="cloud-actions-left">
+          <button
+            type="button"
+            className={`cloud-action-btn${liked ? ' liked' : ''}`}
+            onClick={() => void toggleLike()}
+            aria-label="Yoqtirish"
+          >
+            <Heart size={22} strokeWidth={1.8} fill={liked ? 'currentColor' : 'none'} />
+          </button>
+          <button
+            type="button"
+            className="cloud-action-btn"
+            onClick={() => setCommentsOpen((v) => !v)}
+            aria-label="Izohlar"
+          >
+            <MessageCircle size={22} strokeWidth={1.8} />
+          </button>
+          <button type="button" className="cloud-action-btn" onClick={() => void copyLink()} aria-label="Ulashish">
+            <Send size={22} strokeWidth={1.8} />
+          </button>
+          <GiftButton className="cloud-action-btn gift-inline" onSend={(gift) => void handleGiftSend(gift)} />
+        </div>
+        <button
+          type="button"
+          className={`cloud-action-btn${saved ? ' saved' : ''}`}
+          onClick={() => void toggleSave()}
+          aria-label="Saqlash"
+        >
+          <Bookmark size={22} strokeWidth={1.8} fill={saved ? 'currentColor' : 'none'} />
+        </button>
+      </div>
+
+      <div className="cloud-meta">
+        <span className="cloud-likes">{likes} ta yoqtirish</span>
+        {shareHint && <span className="cloud-share-hint">Havola nusxalandi ✓</span>}
+      </div>
+
       {post.caption && (
         <p className="cloud-caption">
           <b>{post.username || 'foydalanuvchi'}</b> {post.caption}
         </p>
       )}
 
-      <div className="cloud-actions">
-        <GiftButton className="cloud-gift-btn" onSend={(gift) => void handleGiftSend(gift)} />
-        <button type="button" className={`cloud-like${liked ? ' liked' : ''}`} onClick={toggleLike} aria-label="Like">
-          <Heart fill={liked ? 'currentColor' : 'none'} /> {likes}
+      {comments.length > 0 && !commentsOpen && (
+        <button type="button" className="cloud-view-comments" onClick={() => setCommentsOpen(true)}>
+          {comments.length} ta izohni ko&apos;rish
         </button>
-        <span className="cloud-comments-count">
-          <MessageCircle /> {comments.length}
-        </span>
-      </div>
+      )}
 
-      {comments.length > 0 && (
+      {commentsOpen && comments.length > 0 && (
         <div className="cloud-comments">
-          {comments.slice(-5).map((c) => {
+          {comments.slice(-40).map((c) => {
             const isMine = c.sender_username === user?.username;
             const commentLiked = !!commentLikes[c.id];
             return (
@@ -227,7 +377,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
                       <Heart fill={commentLiked ? 'currentColor' : 'none'} />
                     </button>
                     {isMine && (
-                      <button type="button" className="danger" onClick={() => removeComment(c.id)}>
+                      <button type="button" className="danger" onClick={() => void removeComment(c.id)}>
                         <Trash2 />
                       </button>
                     )}
@@ -258,9 +408,10 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
           placeholder="Izoh yozing..."
           maxLength={500}
           aria-label="Izoh"
+          onFocus={() => setCommentsOpen(true)}
         />
         <button type="submit" disabled={!text.trim()} aria-label="Yuborish">
-          <Send />
+          <Send size={18} strokeWidth={1.8} />
         </button>
       </form>
     </article>

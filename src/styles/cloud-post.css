@@ -1,4 +1,4 @@
-/* ============ bulutdan kelgan post ============ */
+/* ============ bulutdan kelgan post (100% Supabase, real-time) ============ */
 .cloud-post { margin-bottom: 18px; overflow: hidden; animation: card-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .cloud-head { display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
 .cloud-avatar {
@@ -29,50 +29,160 @@
   border: 1px solid rgba(56, 189, 248, 0.3);
   padding: 3px 8px;
   border-radius: 999px;
+  margin-right: 4px;
 }
 .cloud-chip svg { width: 11px; height: 11px; }
-.cloud-media { background: #000; }
-.cloud-media img,
-.cloud-media video { width: 100%; max-height: 620px; object-fit: cover; display: block; }
-.cloud-caption { padding: 10px 14px 13px; font-size: 13.5px; line-height: 1.4; }
-.cloud-caption b { margin-right: 5px; }
 
-.cloud-actions { padding: 0 14px 12px; display: flex; align-items: center; gap: 14px; }
-.cloud-like {
+/* ---- media (rasm/video) ---- */
+.cloud-media { background: #000; position: relative; }
+.cloud-media > img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+}
+
+/* video — brauzer controls YO'Q, o'zimizning tugmalar */
+.cloud-video {
+  position: relative;
+  width: 100%;
+  max-height: 520px;
+  background: #000;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 0;
+}
+.cloud-video video {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+}
+.cloud-video-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+.cloud-video-play::before {
+  content: '';
+  position: absolute;
+  left: 24px;
+  top: 18px;
+  border-style: solid;
+  border-width: 12px 0 12px 20px;
+  border-color: transparent transparent transparent #fff;
+}
+.cloud-video-sound {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(18, 20, 30, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.cloud-video-sound:hover { transform: scale(1.06); background: rgba(18, 20, 30, 0.65); }
+.cloud-video-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.cloud-video-progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f5b301, #ffd75e);
+  transition: width 0.12s linear;
+}
+
+.cloud-caption { padding: 0 14px 8px; font-size: 13.5px; line-height: 1.45; }
+.cloud-caption b { margin-right: 5px; }
+
+/* ---- pastki action panel (Instagram uslubi) ---- */
+.cloud-actions {
+  padding: 10px 14px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cloud-actions-left { display: flex; align-items: center; gap: 16px; }
+
+.cloud-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
-  color: var(--muted);
-  font-weight: 700;
-  font-size: 12.5px;
-  transition: color 0.15s, transform 0.15s var(--spring);
+  color: var(--text, #eef1f8);
+  padding: 2px;
+  cursor: pointer;
+  transition: transform 0.15s var(--spring, cubic-bezier(0.2, 0.8, 0.2, 1)), color 0.15s ease, opacity 0.15s;
 }
-.cloud-like svg { width: 17px; height: 17px; }
-.cloud-like:hover { transform: scale(1.08); }
-.cloud-like.liked { color: #ff4d6d; }
-.cloud-like.liked svg { animation: heart-bounce 0.5s var(--spring); }
+.cloud-action-btn:hover { transform: scale(1.1); opacity: 0.85; }
+.cloud-action-btn:active { transform: scale(0.92); }
+.cloud-action-btn.liked { color: #ff3040; }
+.cloud-action-btn.liked svg { animation: heart-bounce 0.45s var(--spring, cubic-bezier(0.2, 0.8, 0.2, 1)); }
+.cloud-action-btn.saved { color: #f5b301; }
 
-/* izohlar */
-.cloud-comments { padding: 0 14px 8px; display: flex; flex-direction: column; gap: 3px; }
-.cloud-comments p { font-size: 12.5px; line-height: 1.4; color: var(--text); }
+/* GiftButton bu qatorda icon-btn ko'rinishida turishi uchun */
+.cloud-action-btn.gift-inline {
+  padding: 2px;
+  background: none;
+  border: none;
+}
+.cloud-action-btn.gift-inline svg { width: 22px; height: 22px; stroke-width: 1.8; }
+
+.cloud-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 4px;
+  min-height: 20px;
+}
+.cloud-likes { font-size: 13px; font-weight: 700; }
+.cloud-share-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #34d399;
+  animation: slide-up 0.2s ease both;
+}
+
+.cloud-view-comments {
+  display: block;
+  padding: 0 14px 6px;
+  border: none;
+  background: none;
+  color: var(--muted, #9aa3b5);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.cloud-view-comments:hover { color: var(--text, #fff); }
+
+/* ---- izohlar ---- */
+.cloud-comments { padding: 0 14px 8px; display: flex; flex-direction: column; gap: 8px; }
+.cloud-comments p { font-size: 12.5px; line-height: 1.4; color: var(--text); margin: 0; }
 .cloud-comments b { margin-right: 5px; }
-.cloud-comments-count { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: 12.5px; color: var(--muted); }
-.cloud-comments-count svg { width: 17px; height: 17px; }
-.cloud-comment-form { display: flex; align-items: center; gap: 8px; padding: 0 14px 12px; }
-.cloud-comment-form input { flex: 1; border: none; background: transparent; font-size: 13px; padding: 4px 0; border-radius: 0; }
-.cloud-comment-form input:not([type]):focus { box-shadow: none; border-color: transparent; }
-.cloud-comment-form button { border: none; background: none; color: var(--accent); display: flex; padding: 4px; }
-.cloud-comment-form button:disabled { opacity: 0.4; }
-.cloud-comment-form button svg { width: 16px; height: 16px; }
-
-.cloud-media { position: relative; }
-.cloud-post .heart-pop { color: #ff3040; }
-.cloud-like.liked { color: #ff3040; }
-
-/* zamonaviy izoh kartochkalari */
-.cloud-comments { gap: 8px; padding-bottom: 6px; }
 .cloud-comment { display: flex; gap: 8px; padding: 7px 8px; border-radius: 10px; background: color-mix(in srgb, var(--card-2) 55%, transparent); border: 1px solid var(--border); animation: slide-up 0.3s ease both; }
 .cloud-comment-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .cloud-comment-top { display: flex; align-items: center; gap: 6px; }
@@ -93,3 +203,12 @@
 .cloud-reply-chip b { color: var(--accent); }
 .cloud-reply-chip button { border: none; background: none; color: var(--muted); display: flex; padding: 2px; }
 .cloud-reply-chip button svg { color: var(--muted); }
+
+.cloud-comment-form { display: flex; align-items: center; gap: 8px; padding: 0 14px 12px; }
+.cloud-comment-form input { flex: 1; border: none; background: transparent; font-size: 13px; padding: 4px 0; border-radius: 0; }
+.cloud-comment-form input:not([type]):focus { box-shadow: none; border-color: transparent; }
+.cloud-comment-form button { border: none; background: none; color: var(--accent); display: flex; padding: 4px; }
+.cloud-comment-form button:disabled { opacity: 0.4; }
+.cloud-comment-form button svg { width: 18px; height: 18px; }
+
+.cloud-post .heart-pop { color: #ff3040; }

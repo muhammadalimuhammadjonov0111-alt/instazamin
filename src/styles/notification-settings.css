@@ -1,0 +1,210 @@
+/* Bildirishnomalar nazorat paneli — Sozlamalar (doimiy, to'liq holat) */
+
+.notif-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  /* qoraytirilgan oltin-shisha */
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(20, 24, 38, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  box-shadow:
+    0 10px 30px -22px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.ns-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ns-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.ns-icon.ok {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.ns-icon.danger {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.ns-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ns-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.ns-title p {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* holat yorlig'i */
+.ns-status {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.ns-granted {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.ns-default {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.ns-denied {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.ns-unsupported {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.ns-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.ns-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ns-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4f4fb;
+  background: rgba(255, 255, 255, 0.08);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ns-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.ns-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ns-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ns-btn.ns-primary {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #1a1200;
+  background: linear-gradient(135deg, #ffd75e, #f5b301);
+  box-shadow: 0 8px 20px -12px rgba(251, 191, 36, 0.9);
+}
+
+/* rad etilgan/yo'q holat uchun yo'riqnoma */
+.ns-help {
+  border-top: 1px dashed rgba(255, 255, 255, 0.18);
+  padding-top: 10px;
+}
+
+.ns-help summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  list-style: none;
+}
+
+.ns-help summary::-webkit-details-marker {
+  display: none;
+}
+
+.ns-help ol {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ns-help li {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.ns-help li b {
+  color: #fff;
+}
+
+.ns-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 560px) {
+  .ns-head {
+    flex-wrap: wrap;
+  }
+
+  .ns-status {
+    order: 3;
+  }
+
+  .ns-actions .ns-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
