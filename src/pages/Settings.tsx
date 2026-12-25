@@ -592,12 +592,10 @@ export default function Settings() {
         <p className="muted">Maxfiy akkaunt, bloklangan foydalanuvchilar, akkauntlar orasida almashish.</p>
       </div>
 
-      {/* Rasmiy Telegram kanali — ko'k-oltin shisha tugma */}
+      {/* Telegram kanal + bot — ikkita shisha tugma */}
       <div className="card settings-card">
-        <h3>Rasmiy Telegram Kanal</h3>
-        <p className="muted small">
-          Yangiliklar, yangilanishlar va e&apos;lonlar — rasmiy kanalimizda. Bosib kiring:
-        </p>
+        <h3>Telegram havolalari</h3>
+        <p className="muted small">Rasmiy kanal va bot — bir bosishda ochiladi.</p>
         <ChannelButton />
       </div>
     </>

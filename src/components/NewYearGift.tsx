@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Gift } from 'lucide-react';
+import { Crown, Gift } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { addCoins } from '../lib/useCoins';
 import '../styles/new-year.css';
@@ -40,7 +40,7 @@ export function NewYearGift({ compact = false }: { compact?: boolean }) {
   return (
     <button type="button" className={`ny-gift${claimed ? ' claimed' : ''}`} onClick={claim}>
       <span className="ny-gift-icon">
-        <Gift />
+        <Crown size={20} color="#fbbf24" />
       </span>
       <span className="ny-gift-text">
         <b>{claimed ? '2027 VIP nishoni' : "Yangi Yil 2027 Sovg'asi"}</b>

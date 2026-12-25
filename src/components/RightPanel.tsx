@@ -80,10 +80,6 @@ export function RightPanel() {
       </div>
 
       <div className="rp-suggestions">
-        <div className="rp-head">
-          <b>{t('rp.forYou')}</b>
-          <Link to="/explore">{t('rp.seeAll')}</Link>
-        </div>
         {people.length === 0 && <p className="rp-empty muted small">Hozircha tavsiyalar yo&apos;q</p>}
         {people.map((p) => (
           <div className="rp-person" key={p.username}>
@@ -113,7 +109,7 @@ export function RightPanel() {
 
       <QuestCard />
 
-      {/* Rasmiy Telegram kanali — ko'k-oltin shisha tugma */}
+      {/* Telegram kanal + bot — ikkita shisha tugma */}
       <ChannelButton />
 
       <div className="rp-footer">

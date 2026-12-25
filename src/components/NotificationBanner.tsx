@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Bell, BellRing } from 'lucide-react';
 import { notificationPermission, requestPushPermission } from '../lib/pushNotifications';
 import '../styles/notification-banner.css';
 
@@ -8,7 +9,7 @@ interface NotificationBannerProps {
 }
 
 /**
- * "🔔 Telefon ekraniga xabarlarni yoqish (Bepul)" — shisha panel.
+ * "Bildirishnomalar" — oltin-shisha panel.
  * Faqat ruxsat hali so'ralmagan ('default') bo'lsa ko'rinadi.
  * Bosilganda Notification.requestPermission() → birinchi sinov bildirishnomasi.
  */
@@ -41,11 +42,11 @@ export function NotificationBanner({ className = '' }: NotificationBannerProps) 
   return (
     <div className={`notif-banner ${className}`.trim()} role="status">
       <span className="notif-banner-icon" aria-hidden="true">
-        🔔
+        <BellRing size={20} color="#fbbf24" />
       </span>
       <div className="notif-banner-text">
-        <strong>Telefon ekraniga xabarlarni yoqish</strong>
-        <span>Bepul — yangi xabarlar va layklar darhol ekraningizga tushadi</span>
+        <strong>Bildirishnomalar</strong>
+        <span>Yangi xabar va layklarni o&apos;tkazib yubormang</span>
       </div>
       <button
         type="button"
@@ -53,7 +54,8 @@ export function NotificationBanner({ className = '' }: NotificationBannerProps) 
         onClick={handleEnable}
         disabled={asking}
       >
-        {asking ? '⏳ Ruxsat so\'ralmoqda…' : '🔔 Telefon ekraniga xabarlarni yoqish (Bepul)'}
+        <Bell size={15} />
+        {asking ? "Ruxsat so'ralmoqda…" : 'Xabarlarni yoqish'}
       </button>
     </div>
   );

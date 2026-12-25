@@ -1,4 +1,10 @@
-/* ============ Rasmiy Telegram kanal tugmasi (ko'k-oltin shisha) ============ */
+/* ============ Telegram kanal + bot tugmalari (ikkita shisha qator) ============ */
+.tg-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .tg-channel {
   position: relative;
   display: flex;
@@ -29,6 +35,10 @@
     transform 0.18s var(--spring, ease),
     box-shadow 0.22s,
     filter 0.22s;
+}
+
+.tg-channel svg {
+  flex-shrink: 0;
 }
 
 /* oltin-moviy gradient chegara */

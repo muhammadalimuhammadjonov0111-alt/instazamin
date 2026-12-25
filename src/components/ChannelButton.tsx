@@ -1,3 +1,4 @@
+import { Bot, Send } from 'lucide-react';
 import '../styles/channel-button.css';
 
 interface ChannelButtonProps {
@@ -6,18 +7,21 @@ interface ChannelButtonProps {
 }
 
 /**
- * "📢 Rasmiy Telegram Kanal (@instazaminn)" — ko'k-oltin shisha tugma.
- * Bosilganda https://t.me/instazaminn yangi tabda ochiladi.
+ * "Telegram Kanal (@instazaminn)" va "InstaZamin Bot" — ikkita shisha tugma.
+ * O'ng panel va Sozlamalarda bir xil ko'rinishda qo'llanadi.
+ * Bosilganda t.me yangi tabda ochiladi.
  */
 export function ChannelButton({ className = '' }: ChannelButtonProps) {
   return (
-    <a
-      className={`tg-channel ${className}`.trim()}
-      href="https://t.me/instazaminn"
-      target="_blank"
-      rel="noreferrer"
-    >
-      📢 Rasmiy Telegram Kanal (@instazaminn)
-    </a>
+    <div className={`tg-links ${className}`.trim()}>
+      <a className="tg-channel" href="https://t.me/instazaminn" target="_blank" rel="noreferrer">
+        <Send size={16} />
+        Telegram Kanal (@instazaminn)
+      </a>
+      <a className="tg-channel" href="https://t.me/instazamin_bot" target="_blank" rel="noreferrer">
+        <Bot size={16} />
+        InstaZamin Bot
+      </a>
+    </div>
   );
 }
