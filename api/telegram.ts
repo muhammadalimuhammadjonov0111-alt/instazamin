@@ -146,10 +146,9 @@ function greetingMarkup(firstName: string): string {
 function mainKeyboard(chatId: string): Array<Array<Record<string, unknown>>> {
   return [
     [{ text: '📱 Telegram ichida ochish', web_app: { url: APP_URL } }],
-    [{ text: "🎁 Do'stlarni taklif qilish", callback_data: 'ref' }],
-    [{ text: '🏆 Reyting (/top)', callback_data: 'top' }],
     [{ text: '📢 Rasmiy Kanal (@instazaminn)', url: CHANNEL_URL }],
-    [{ text: '🔗 Havolani ulashish', url: shareUrl(chatId) }],
+    [{ text: "🎁 Do'stlarni taklif qilish", callback_data: 'ref' }],
+    [{ text: '🏆 Top-10 Reyting', callback_data: 'top' }],
   ];
 }
 
@@ -177,27 +176,29 @@ function helpMarkup(): string {
   );
 }
 
-/** /top — ZaminCoin reytingi (haftalik emas, umumiy). */
+/** /top — eng ko'p do'st taklif qilganlar reytingi. */
 function topMarkup(rows: Record<string, unknown>[]): string {
   const medals = ['🥇', '🥈', '🥉'];
   const lines = rows.map((r, i) => {
-    const name = String(r.username || 'foydalanuvchi');
-    const coins = Number(r.zamin_coins || 0);
+    const name = String(r.username || r.first_name || 'foydalanuvchi');
+    const refs = Number(r.referrals_count || 0);
+    const coins = Number(r.bonus_coins || 0);
     const mark = medals[i] || `${i + 1}.`;
-    return `${mark} <b>@${esc(name)}</b> — ${fmtNum(coins)} 🪙`;
+    const display = String(r.username || '').trim() ? `@${esc(String(r.username))}` : `<b>${esc(String(r.first_name || 'Foydalanuvchi'))}</b>`;
+    return `${mark} ${display} — ${refs} ta do'st • ${fmtNum(coins)} 🪙`;
   });
   return (
-    `🏆 <b>Eng boy foydalanuvchilar</b> — ZaminCoin reytingi\n\n` +
-    (lines.length ? lines.join('\n') : 'Hozircha ma\'lumot yo\'q') +
-    `\n\n📢 Kanal: <a href="${CHANNEL_URL}">@instazaminn</a>`
+    `🏆 <b>Top-10 Reyting</b> — eng ko'p do'st taklif qilganlar\n\n` +
+    (lines.length ? lines.join('\n') : "Hozircha ma'lumot yo'q. Birinchi bo'lib do'stingizni taklif qiling!") +
+    `\n\n🎁 Har bir taklif uchun +${REF_BONUS} ZaminCoin!` +
+    `\n📢 Kanal: <a href="${CHANNEL_URL}">@instazaminn</a>`
   );
 }
 
 function topKeyboard(): Array<Array<Record<string, unknown>>> {
   return [
-    [{ text: '📱 Telegram ichida ochish', web_app: { url: APP_URL } }],
     [{ text: "🎁 Do'stlarni taklif qilish", callback_data: 'ref' }],
-    [{ text: '📢 Rasmiy Kanal (@instazaminn)', url: CHANNEL_URL }],
+    [{ text: '🔙 Boshiga', callback_data: 'home' }],
   ];
 }
 
@@ -360,15 +361,13 @@ async function handleRef(
   });
 }
 
-/** /top — ZaminCoin reytingi (soxta akkauntlarsiz). */
+/** /top — bot_referrals bo'yicha eng ko'p do'st taklif qilganlar. */
 async function handleTop(chatId: string): Promise<void> {
   const { rows } = await sb(
     'GET',
-    'profiles?select=username,zamin_coins&order=zamin_coins.desc&limit=30'
+    'bot_referrals?select=telegram_id,first_name,username,referrals_count,bonus_coins&order=referrals_count.desc,bonus_coins.desc&limit=10'
   );
-  const top = rows
-    .filter((r) => !DEMO_USERS.has(String(r.username || '')))
-    .slice(0, 10);
+  const top = rows.slice(0, 10);
 
   await tg('sendMessage', {
     chat_id: chatId,
