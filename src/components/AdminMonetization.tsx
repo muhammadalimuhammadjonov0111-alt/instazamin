@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check,
+  CreditCard,
   Crown,
   ExternalLink,
   Megaphone,
   Plus,
+  Save,
   ShieldCheck,
   ShoppingBag,
   Trash2,
@@ -31,6 +33,16 @@ import {
   type PaymentRequest,
   type SponsoredAd,
 } from '../lib/monetization';
+import {
+  extractReceiptImage,
+  fetchPaymentReceiver,
+  formatCardNumber,
+  getPaymentReceiver,
+  savePaymentReceiver,
+  subscribePaymentReceiver,
+  subscribeRemotePaymentReceiver,
+  type PaymentReceiver,
+} from '../lib/paymentSettings';
 import '../styles/admin-monetization.css';
 
 type Tab = 'requests' | 'ads' | 'market';
@@ -56,6 +68,24 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
   const [buttonText, setButtonText] = useState('Batafsil');
   const [image, setImage] = useState('');
   const [saving, setSaving] = useState(false);
+  const [receiver, setReceiver] = useState(getPaymentReceiver);
+  const [cardNumber, setCardNumber] = useState(() => getPaymentReceiver().cardNumber);
+  const [cardHolder, setCardHolder] = useState(() => getPaymentReceiver().cardHolder);
+
+  useEffect(() => {
+    const apply = (next: PaymentReceiver) => {
+      setReceiver(next);
+      setCardNumber(next.cardNumber);
+      setCardHolder(next.cardHolder);
+    };
+    void fetchPaymentReceiver().then(apply);
+    const stopLocal = subscribePaymentReceiver(() => apply(getPaymentReceiver()));
+    const stopRemote = subscribeRemotePaymentReceiver(() => apply(getPaymentReceiver()));
+    return () => {
+      stopLocal();
+      stopRemote();
+    };
+  }, []);
 
   const load = useCallback(async () => {
     if (!isAdmin) return;
@@ -169,6 +199,26 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
     }
   };
 
+  const saveReceiver = async (e: FormEvent) => {
+    e.preventDefault();
+    const digits = cardNumber.replace(/\D/g, '');
+    if (digits.length !== 16) {
+      showToast('16 xonali karta raqamini kiriting', 'error');
+      return;
+    }
+    if (!cardHolder.trim()) {
+      showToast('Karta egasi ismini kiriting', 'error');
+      return;
+    }
+    const saved = await savePaymentReceiver({ cardNumber: formatCardNumber(digits), cardHolder: cardHolder.trim() });
+    showToast(
+      saved
+        ? 'Karta ma‘lumotlari saqlandi — barcha to‘lov oynalarida ko‘rinadi'
+        : 'Karta faqat ushbu qurilmada saqlandi (Supabase ulanishini tekshiring)',
+      saved ? 'success' : 'error'
+    );
+  };
+
   const pendingCount = requests.filter((r) => r.status === 'pending').length;
 
   const body = (
@@ -190,6 +240,47 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
           </button>
         )}
       </header>
+
+      <form className="am-card-settings" onSubmit={saveReceiver}>
+        <div className="am-card-settings-head">
+          <span className="am-card-settings-icon"><CreditCard size={17} /></span>
+          <div>
+            <h3>Qabul qiluvchi karta raqami va egasini tahrirlash</h3>
+            <p className="muted small">Kiritilgan karta barcha foydalanuvchilarning Secure Checkout oynasida darhol ko‘rinadi.</p>
+          </div>
+        </div>
+        <div className="am-card-settings-row">
+          <label>
+            <span>16 xonali karta raqami</span>
+            <input
+              value={cardNumber}
+              onChange={(e) => setCardNumber(formatCardNumber(e.target.value))}
+              placeholder="8600 0000 0000 0000"
+              inputMode="numeric"
+              maxLength={19}
+              required
+            />
+          </label>
+          <label>
+            <span>Karta egasi (ism-familiya)</span>
+            <input
+              value={cardHolder}
+              onChange={(e) => setCardHolder(e.target.value)}
+              placeholder="Ism Familiya"
+              maxLength={60}
+              required
+            />
+          </label>
+          <button type="submit" className="am-card-save">
+            <Save size={15} /> Saqlash
+          </button>
+        </div>
+        {receiver.cardNumber && (
+          <span className="am-card-preview muted small">
+            Hozir ko‘rinayotgan: <b>{receiver.cardNumber}</b> · {receiver.cardHolder}
+          </span>
+        )}
+      </form>
 
       <div className="am-tabs">
         <button type="button" className={tab === 'requests' ? 'active' : ''} onClick={() => setTab('requests')}>
@@ -223,7 +314,24 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
                       <span>{SERVICE_LABELS[r.service_type] || r.service_type}</span>
                       <span className="am-req-amount">{formatUzs(r.amount_uzs)}</span>
                     </div>
-                    {r.receipt_note && <p className="am-req-note">{r.receipt_note}</p>}
+                    {r.receipt_note && (
+                      <p className="am-req-note">
+                        {r.receipt_note.replace(/\s*\|\s*Chek:\s*(?:data:image\/[^\s|]+|https?:\/\/[^\s|]+)/, '')}
+                      </p>
+                    )}
+                    {extractReceiptImage(r.receipt_note) && (
+                      <div className="am-req-receipt">
+                        <img src={extractReceiptImage(r.receipt_note) || ''} alt="To'lov cheki" />
+                        <a
+                          href={extractReceiptImage(r.receipt_note) || ''}
+                          download="instazamin-chek.jpg"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <ExternalLink size={13} /> Chek rasmini ochish / yuklab olish
+                        </a>
+                      </div>
+                    )}
                     <span className="muted small">{new Date(r.created_at).toLocaleString('uz-UZ')}</span>
                   </div>
                   {r.status === 'pending' && (
@@ -234,7 +342,7 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
                         disabled={busyId === r.id}
                         onClick={() => approve(r)}
                       >
-                        <Check size={15} /> Tasdiqlash
+                        <Check size={15} /> Tasdiqlash (VIP / TOP yoqish)
                       </button>
                       <button
                         type="button"
@@ -243,7 +351,7 @@ export function AdminMonetization({ onClose }: AdminMonetizationProps) {
                         onClick={() => reject(r.id)}
                         title="Rad etish"
                       >
-                        <X size={15} />
+                        <X size={15} /> Rad etish
                       </button>
                     </div>
                   )}

@@ -22,7 +22,7 @@ const env: Record<string, string | undefined> =
 const BOT_TOKEN =
   env.TELEGRAM_BOT_TOKEN || '9220580414:AAHAzuOFKwgh5dKKVLOrJz0JArKiTF-J620';
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
-const BOT_USERNAME = env.TELEGRAM_BOT_USERNAME || 'instazamin_bot';
+const BOT_USERNAME = env.TELEGRAM_BOT_USERNAME || 'instazamin_uz_bot';
 const APP_URL = env.APP_URL || 'https://instazamin.vercel.app';
 const CHANNEL_URL = 'https://t.me/instazaminn';
 

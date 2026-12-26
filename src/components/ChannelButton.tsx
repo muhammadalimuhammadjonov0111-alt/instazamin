@@ -18,7 +18,7 @@ export function ChannelButton({ className = '' }: ChannelButtonProps) {
         <Send size={16} />
         Telegram Kanal (@instazaminn)
       </a>
-      <a className="tg-channel" href="https://t.me/instazamin_bot" target="_blank" rel="noreferrer">
+      <a className="tg-channel" href="https://t.me/instazamin_uz_bot" target="_blank" rel="noreferrer">
         <Bot size={16} />
         InstaZamin Bot
       </a>

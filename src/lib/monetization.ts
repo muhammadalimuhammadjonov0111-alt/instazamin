@@ -171,7 +171,12 @@ export async function createPaymentRequest(input: {
 }
 
 export async function fetchPaymentRequests(username?: string): Promise<PaymentRequest[]> {
-  let q = db().from('payment_requests').select('*').order('created_at', { ascending: false }).limit(200);
+  let q = db()
+    .from('payment_requests')
+    .select('*')
+    .neq('service_type', 'payment_receiver_config')
+    .order('created_at', { ascending: false })
+    .limit(200);
   if (username) q = q.eq('username', username);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
@@ -211,7 +216,10 @@ export async function approvePaymentRequest(req: PaymentRequest): Promise<void> 
     req.service_type === 'market_listing' ||
     req.service_type === 'market_top_listing'
   ) {
-    const listingId = note.replace(/^(listing:|market-listing:|market-top-listing:)/, '').trim();
+    const listingId = note
+      .split(' | ')[0]
+      .replace(/^(listing:|market-listing:|market-top-listing:)/, '')
+      .trim();
     if (req.service_type !== 'market_listing' && listingId) {
       const { error } = await client
         .from('market_listings')

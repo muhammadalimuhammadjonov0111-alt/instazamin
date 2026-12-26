@@ -66,7 +66,7 @@ export function RoomCreator() {
     }
     setCooldownUntil(Date.now() + COOLDOWN_MS);
     setOtpOpen(true);
-    window.open('https://t.me/instazamin_bot', '_blank', 'noopener,noreferrer');
+    window.open('https://t.me/instazamin_uz_bot', '_blank', 'noopener,noreferrer');
   };
 
   // OTP to'g'ri tasdiqlanganda — xona Supabase'ga qo'shiladi.
@@ -158,7 +158,7 @@ export function RoomCreator() {
 
       <a
         className="rc-bot-link"
-        href="https://t.me/instazamin_bot"
+        href="https://t.me/instazamin_uz_bot"
         target="_blank"
         rel="noopener noreferrer"
       >

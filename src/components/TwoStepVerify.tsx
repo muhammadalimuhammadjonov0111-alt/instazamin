@@ -148,7 +148,7 @@ export function TwoStepVerify({
         // Kod yetkazilmadi — botga avval /start yuborish kerak.
         setStatus('expired');
         statusRef.current = 'expired';
-        setError('Telegramga yuborilmadi — @instazamin_bot ga /start yuboring, so‘ng “Qayta kod yuborish”');
+        setError('Telegramga yuborilmadi — @instazamin_uz_bot ga /start yuboring, so‘ng “Qayta kod yuborish”');
         return;
       }
       setStatus('idle');

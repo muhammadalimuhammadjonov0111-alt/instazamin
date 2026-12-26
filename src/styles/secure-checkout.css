@@ -247,3 +247,62 @@
   .sco-receiver { flex-direction: column; align-items: flex-start; }
   .sco-copy { width: 100%; justify-content: center; }
 }
+
+.sco-fast-pay {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sco-fast-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+.sco-fast-btn:hover { background: rgba(255,255,255,0.12); }
+.sco-fast-btn.payme { border-color: rgba(0, 153, 246, 0.45); color: #7dd3fc; }
+.sco-fast-btn.click { border-color: rgba(69, 170, 242, 0.45); color: #93c5fd; }
+.sco-fast-btn.uzum { border-color: rgba(167, 139, 250, 0.45); color: #c4b5fd; }
+
+.sco-upload { display: flex; flex-direction: column; gap: 8px; }
+.sco-upload input[type='file'] { display: none; }
+.sco-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.85);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sco-upload-btn:hover { border-color: rgba(251, 191, 36, 0.55); color: #fbbf24; }
+.sco-receipt-preview {
+  width: 100%;
+  max-height: 180px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.sco-receipt-preview img { width: 100%; max-height: 180px; object-fit: contain; display: block; }
+.sco-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.55);
+}

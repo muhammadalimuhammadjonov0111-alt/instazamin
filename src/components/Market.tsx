@@ -35,7 +35,6 @@ import {
   type MarketListing,
   type PaymentRequest,
 } from '../lib/monetization';
-import { sendTelegramMessage } from '../utils/telegram';
 import { SecureCheckoutModal } from './SecureCheckoutModal';
 import '../styles/market.css';
 
@@ -100,7 +99,7 @@ export function Market() {
     setCheckoutOpen(true);
   };
 
-  const handleCheckoutConfirm = async (payload: { receiptNote: string }) => {
+  const handleCheckoutConfirm = async (payload: { receiptNote: string; receiptDataUrl?: string }) => {
     if (!username) return;
     const profile = await fetchVipProfile(username).catch(() => null);
     if (!profile) {
@@ -109,6 +108,12 @@ export function Market() {
     }
     setBusy(true);
     try {
+      let receiptNote = payload.receiptNote;
+      if (payload.receiptDataUrl) {
+        const { compressReceiptImage } = await import('../lib/paymentSettings');
+        const dataUrl = await compressReceiptImage(payload.receiptDataUrl);
+        receiptNote = `${receiptNote} | Chek: ${dataUrl}`;
+      }
       await createPaidMarketListing(
         {
           seller_id: profile.id,
@@ -121,19 +126,9 @@ export function Market() {
           image_url: image || null,
         },
         tariff,
-        payload.receiptNote
+        receiptNote
       );
       const amount = tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE;
-      void sendTelegramMessage(
-        [
-          "💳 Yangi to'lov keldi!",
-          `Foydalanuvchi: @${username}`,
-          `Paket: ${tariff === 'top' ? "TOP e'lon (7 kun)" : "Oddiy e'lon (7 kun)"}`,
-          `Summa: ${formatUzs(amount)}`,
-          `E'lon: ${title.trim()}`,
-          `Izoh: ${payload.receiptNote || '-'}`,
-        ].join(String.fromCharCode(10))
-      );
       setTitle('');
       setPrice('');
       setPhone('');

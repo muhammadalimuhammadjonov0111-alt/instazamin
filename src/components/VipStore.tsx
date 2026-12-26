@@ -23,7 +23,6 @@ import {
   type ServiceType,
   type VipProfile,
 } from '../lib/monetization';
-import { sendTelegramMessage } from '../utils/telegram';
 import { SecureCheckoutModal } from './SecureCheckoutModal';
 import '../styles/vip-store.css';
 
@@ -71,24 +70,21 @@ export function VipStore({ onClose }: VipStoreProps) {
   const vipActive = Boolean(profile?.vip_until && Date.parse(profile.vip_until) > Date.now());
   const verifiedActive = Boolean(profile?.is_verified);
 
-  const handleConfirm = async (payload: { receiptNote: string }) => {
+  const handleConfirm = async (payload: { receiptNote: string; receiptDataUrl?: string }) => {
     if (!selected || !username) return;
     try {
+      let receiptNote = payload.receiptNote;
+      if (payload.receiptDataUrl) {
+        const { compressReceiptImage } = await import('../lib/paymentSettings');
+        const dataUrl = await compressReceiptImage(payload.receiptDataUrl);
+        receiptNote = `${receiptNote} | Chek: ${dataUrl}`;
+      }
       await createPaymentRequest({
         username,
         service_type: selected.key as ServiceType,
         amount_uzs: selected.price,
-        receipt_note: payload.receiptNote,
+        receipt_note: receiptNote,
       });
-      void sendTelegramMessage(
-        [
-          "💳 Yangi to'lov keldi!",
-          `Foydalanuvchi: @${username}`,
-          `Paket: ${selected.name}`,
-          `Summa: ${formatUzs(selected.price)}`,
-          `Izoh: ${payload.receiptNote || '-'}`,
-        ].join('\n')
-      );
       showToast("To'lov so'rovi yuborildi. Admin tasdiqlagach faollashadi", 'success');
       setSelected(null);
       load();

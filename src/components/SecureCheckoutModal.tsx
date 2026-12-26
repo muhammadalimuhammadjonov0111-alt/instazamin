@@ -1,23 +1,30 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BadgeCheck,
-  Bot,
   CheckCircle2,
   ChevronDown,
   Copy,
   CreditCard,
   ExternalLink,
   Globe,
+  ImagePlus,
+  Landmark,
   Lock,
-  Send,
   ShieldCheck,
+  Upload,
   X,
 } from 'lucide-react';
 import { formatUzs } from '../lib/monetization';
+import {
+  fetchPaymentReceiver,
+  getPaymentReceiver,
+  subscribePaymentReceiver,
+  subscribeRemotePaymentReceiver,
+} from '../lib/paymentSettings';
 import '../styles/secure-checkout.css';
 
-export type CheckoutMethod = 'card' | 'international' | 'telegram';
+export type CheckoutMethod = 'card' | 'international';
 
 export interface CheckoutOrder {
   title: string;
@@ -32,32 +39,41 @@ export interface CheckoutOrder {
 interface Props {
   order: CheckoutOrder;
   onClose: () => void;
-  onConfirm: (payload: { method: CheckoutMethod; receiptNote: string }) => Promise<void>;
+  onConfirm: (payload: { method: CheckoutMethod; receiptNote: string; receiptDataUrl?: string }) => Promise<void>;
 }
-
-const RECEIVER_CARD = '8600 0000 0000 0000';
-const RECEIVER_NAME = 'InstaZamin Admin';
-const TELEGRAM_BOT = 'https://t.me/instazamin_bot';
 
 export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
   const [openMethod, setOpenMethod] = useState<CheckoutMethod>('card');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [receiver, setReceiver] = useState(getPaymentReceiver());
 
   const [cardName, setCardName] = useState('');
   const [cardLast4, setCardLast4] = useState('');
   const [cardReceipt, setCardReceipt] = useState('');
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string>('');
 
   const [intlName, setIntlName] = useState('');
   const [intlReceipt, setIntlReceipt] = useState('');
 
-  const [tgNote, setTgNote] = useState('');
+  useEffect(() => {
+    void fetchPaymentReceiver().then(setReceiver);
+    const stopLocal = subscribePaymentReceiver(() => setReceiver(getPaymentReceiver()));
+    const stopRemote = subscribeRemotePaymentReceiver(() => setReceiver(getPaymentReceiver()));
+    return () => {
+      stopLocal();
+      stopRemote();
+    };
+  }, []);
 
   const discount = Math.max(0, order.discountAmount || 0);
 
   const copyCard = async () => {
+    const value = (receiver.cardNumber || '').replace(/\s/g, '');
+    if (!value) return;
     try {
-      await navigator.clipboard.writeText(RECEIVER_CARD.replace(/\s/g, ''));
+      await navigator.clipboard.writeText(value);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -65,16 +81,31 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
     }
   };
 
+  const onReceiptFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setReceiptFile(file);
+    if (!file) {
+      setReceiptPreview('');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setReceiptPreview(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     let receiptNote = '';
     if (openMethod === 'card') {
       if (!cardName.trim() || !cardLast4.trim()) return;
+      if (!cardReceipt.trim() && !receiptFile) return;
       receiptNote = [
-        'Usul: Uzcard/Humo (Payme/Click)',
+        'Usul: Uzcard/Humo (Payme/Click/Uzum)',
+        `Qabul qiluvchi: ${receiver.cardHolder || 'Admin'} ${receiver.cardNumber ? '(' + receiver.cardNumber + ')' : ''}`.trim(),
         `To'lovchi: ${cardName.trim()}`,
         `Karta oxirgi 4: ${cardLast4.replace(/\D/g, '').slice(-4)}`,
-        cardReceipt.trim() ? `Chek/izoh: ${cardReceipt.trim()}` : '',
+        cardReceipt.trim() ? `Izoh: ${cardReceipt.trim()}` : '',
+        receiptFile ? `Chek fayl: ${receiptFile.name}` : '',
       ]
         .filter(Boolean)
         .join(' | ');
@@ -88,15 +119,12 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
         .filter(Boolean)
         .join(' | ');
     } else {
-      receiptNote = ['Usul: Telegram Bot/Stars', tgNote.trim() ? `Izoh: ${tgNote.trim()}` : '']
-        .filter(Boolean)
-        .join(' | ');
-      window.open(TELEGRAM_BOT, '_blank', 'noopener,noreferrer');
+      return;
     }
 
     setBusy(true);
     try {
-      await onConfirm({ method: openMethod, receiptNote });
+      await onConfirm({ method: openMethod, receiptNote, receiptDataUrl: receiptPreview || undefined });
       onClose();
     } finally {
       setBusy(false);
@@ -192,9 +220,9 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
               <div>
                 <b>100% xavfsiz va qonuniy</b>
                 <p>
-                  To&apos;lovingiz to&apos;g&apos;ridan-to&apos;g&apos;ri Payme/Click/Telegram orqali amalga
-                  oshiriladi. InstaZamin sizning karta CVV yoki to&apos;liq maxfiy ma&apos;lumotlaringizni so&apos;ramaydi
-                  va saqlamaydi.
+                  To&apos;lovingiz Payme / Click / Uzum Bank orqali admin kartasiga o&apos;tkaziladi va chek
+                  orqali Admin Panelda tasdiqlanadi. InstaZamin karta CVV yoki to&apos;liq maxfiy
+                  ma&apos;lumotlaringizni so&apos;ramaydi va saqlamaydi.
                 </p>
               </div>
             </div>
@@ -216,17 +244,29 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
                   <div className="sco-receiver">
                     <div>
                       <span className="sco-receiver-label">Qabul qiluvchi karta</span>
-                      <b className="sco-receiver-card">{RECEIVER_CARD}</b>
-                      <span className="sco-receiver-name">{RECEIVER_NAME}</span>
+                      <b className="sco-receiver-card">{receiver.cardNumber || 'Admin karta raqami kiritilmagan'}</b>
+                      <span className="sco-receiver-name">{receiver.cardHolder || "Karta egasi ko'rsatilmagan"}</span>
                     </div>
-                    <button type="button" className="sco-copy" onClick={copyCard}>
+                    <button type="button" className="sco-copy" onClick={copyCard} disabled={!receiver.cardNumber}>
                       {copied ? <CheckCircle2 size={15} /> : <Copy size={15} />}
                       {copied ? 'Nusxalandi' : 'Nusxalash'}
                     </button>
                   </div>
 
+                  <div className="sco-fast-pay">
+                    <a className="sco-fast-btn payme" href="https://payme.uz/home/transfer" target="_blank" rel="noopener noreferrer">
+                      <CreditCard size={14} /> Payme orqali o'tkazish
+                    </a>
+                    <a className="sco-fast-btn click" href="https://my.click.uz/" target="_blank" rel="noopener noreferrer">
+                      <Landmark size={14} /> Click orqali o'tkazish
+                    </a>
+                    <a className="sco-fast-btn uzum" href="https://uzumbank.uz/transfer" target="_blank" rel="noopener noreferrer">
+                      <ExternalLink size={14} /> Uzum Bank
+                    </a>
+                  </div>
+
                   <label className="sco-field">
-                    <span>Ism-familiya</span>
+                    <span>Ism-familiya (to'lovchi)</span>
                     <input
                       value={cardName}
                       onChange={(e) => setCardName(e.target.value)}
@@ -245,8 +285,24 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
                       required={openMethod === 'card'}
                     />
                   </label>
+
                   <label className="sco-field">
-                    <span>To&apos;lov cheki / izoh</span>
+                    <span>Chek rasmini yuklash</span>
+                    <div className="sco-upload">
+                      <input id="sco-receipt-file" type="file" accept="image/*" onChange={onReceiptFile} />
+                      <label htmlFor="sco-receipt-file" className="sco-upload-btn">
+                        <Upload size={15} /> {receiptFile ? receiptFile.name : 'Chek rasmini tanlash'}
+                      </label>
+                      {receiptPreview && (
+                        <div className="sco-receipt-preview">
+                          <img src={receiptPreview} alt="Chek" />
+                        </div>
+                      )}
+                    </div>
+                  </label>
+
+                  <label className="sco-field">
+                    <span>O'tkazma izohi (ixtiyoriy)</span>
                     <textarea
                       value={cardReceipt}
                       onChange={(e) => setCardReceipt(e.target.value)}
@@ -254,8 +310,9 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
                       rows={2}
                     />
                   </label>
+                  <p className="sco-hint"><ImagePlus size={13} /> Chek rasmi yoki izohdan kamida bittasini kiriting.</p>
                   <button type="submit" className="sco-pay-btn" disabled={busy}>
-                    <Lock size={15} /> {busy ? 'Yuborilmoqda...' : `To'lash (Pay) — ${formatUzs(order.total)}`}
+                    <ShieldCheck size={15} /> {busy ? 'Yuborilmoqda...' : "To'lovni tasdiqlashga yuborish"}
                   </button>
                 </div>
               )}
@@ -272,8 +329,8 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
                 <div className="sco-acc-body">
                   <div className="sco-info-box">
                     <p>
-                      Xalqaro Visa/Mastercard orqali to&apos;lov uchun admin bilan bog&apos;laning yoki Telegram bot orqali
-                      to&apos;lov yo&apos;riqnomasini oling. To&apos;lovdan so&apos;ng chek/izohni kiriting — admin tasdiqlaydi.
+                      Xalqaro Visa/Mastercard orqali to&apos;lov uchun admin bilan bog&apos;lanib yo&apos;riqnoma oling.
+                      To&apos;lovdan so&apos;ng chek/izohni kiriting — Admin Panelda tasdiqlanadi.
                     </p>
                   </div>
                   <label className="sco-field">
@@ -301,38 +358,6 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
               )}
             </div>
 
-            <div className={`sco-acc${openMethod === 'telegram' ? ' open' : ''}`}>
-              <MethodHead
-                id="telegram"
-                icon={<Bot size={18} />}
-                title="Telegram Stars / Bot"
-                sub="Tezkor to'lov"
-              />
-              {openMethod === 'telegram' && (
-                <div className="sco-acc-body">
-                  <div className="sco-info-box">
-                    <p>
-                      Telegram bot orqali tezkor to&apos;lov qiling. To&apos;lovdan keyin so&apos;rov adminga yuboriladi va
-                      tasdiqlangach xizmat faollashadi.
-                    </p>
-                  </div>
-                  <a className="sco-tg-link" href={TELEGRAM_BOT} target="_blank" rel="noopener noreferrer">
-                    <Send size={15} /> @instazamin_bot ni ochish <ExternalLink size={14} />
-                  </a>
-                  <label className="sco-field">
-                    <span>Izoh (ixtiyoriy)</span>
-                    <input
-                      value={tgNote}
-                      onChange={(e) => setTgNote(e.target.value)}
-                      placeholder="Telegram username yoki to'lov izohi"
-                    />
-                  </label>
-                  <button type="submit" className="sco-pay-btn" disabled={busy}>
-                    <Bot size={15} /> {busy ? 'Yuborilmoqda...' : "Bot orqali to'lovni yuborish"}
-                  </button>
-                </div>
-              )}
-            </div>
           </section>
         </div>
       </form>
