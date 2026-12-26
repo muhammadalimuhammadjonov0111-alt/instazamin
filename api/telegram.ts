@@ -26,9 +26,6 @@ const BOT_USERNAME = env.TELEGRAM_BOT_USERNAME || 'instazamin_uz_bot';
 const APP_URL = env.APP_URL || 'https://instazamin.vercel.app';
 const CHANNEL_URL = 'https://t.me/instazaminn';
 
-/** Webhook maxfiylik tokeni (setWebhook secret_token bilan bir xil). */
-const WEBHOOK_SECRET = env.TELEGRAM_WEBHOOK_SECRET || 'instazamin_wh_2027';
-
 const SUPABASE_URL =
   env.SUPABASE_URL || env.VITE_SUPABASE_URL || 'https://xvcocgnoegfgabfzbccy.supabase.co';
 const SUPABASE_KEY =
@@ -395,36 +392,57 @@ async function handleHelp(chatId: string): Promise<void> {
   });
 }
 
-/** Oddiy matn/savolga bepul AI orqali javob. */
+/** Oddiy matn/savolga bepul AI orqali javob (askSmartAI). */
 async function handleAiReply(chatId: string, text: string, firstName?: string): Promise<void> {
   const prompt =
-    `Sen InstaZamin ijtimoiy tarmog'ining yordamchi Telegram botisan. ` +
+    `Sen InstaZamin rasmiy aqlli AI yordamchisisan. Foydalanuvchiga o'zbek tilida aniq, samimiy va foydali javob ber. ` +
+    `InstaZamin - O'zbekiston ijtimoiy tarmoqi: postlar, reels, jonli xona, chat, bozor va VIP imkoniyatlar. ` +
     `Foydalanuvchi ismi: ${firstName || "Do'st"}. ` +
-    `InstaZamin - O'zbekiston ijtimoiy tarmog'i: postlar, reels, jonli xona, chat, bozor va VIP imkoniyatlar bor. ` +
     `Foydalanuvchi savoli: ${text}\n\n` +
     `Javobni o'zbek tilida, qisqa, aniq, do'stona va foydali qilib yoz. Kerak bo'lsa punktlar bilan yoz.`;
+
+  // 1) "yozmoqda..." ko'rsatish
+  await tg('sendChatAction', { chat_id: chatId, action: 'typing' });
+
+  // 2) pollinations orqali javob (6 soniya timeout)
+  let answer: string | null = null;
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 6000);
     const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`, {
       signal: controller.signal,
       headers: { Accept: 'text/plain' },
     });
     clearTimeout(timer);
-    const answer = (await res.text()).trim();
-    const safe = (answer || "Kechirasiz, hozir javob bera olmadim. Qayta urinib ko'ring.").slice(0, 3800);
-    await tg('sendMessage', {
-      chat_id: chatId,
-      text: safe,
-      disable_web_page_preview: true,
-    });
-  } catch (err) {
-    console.error('[telegram] AI javob xatosi:', err);
-    await tg('sendMessage', {
-      chat_id: chatId,
-      text: "Kechirasiz, hozir javob bera olmadim. Birozdan so'ng qayta urinib ko'ring.",
-    });
+    const t = (await res.text()).trim();
+    if (t) answer = t;
+  } catch {
+    // timeout / xato — fallback ga tushir
   }
+
+  // 3) fallback: popcat (hech qachon jim turmasdan javob)
+  if (!answer) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(`https://api.popcat.xyz/chatbot?msg=${encodeURIComponent(prompt)}`, {
+        signal: controller.signal,
+        headers: { Accept: 'text/plain' },
+      });
+      clearTimeout(timer);
+      const t = (await res.text()).trim();
+      if (t) answer = t;
+    } catch {
+      // e'tibot
+    }
+  }
+
+  if (!answer) answer = "Kechirasiz, hozir javob bera olmadim. Qayta urinib ko'ring.";
+  await tg('sendMessage', {
+    chat_id: chatId,
+    text: answer.slice(0, 3800),
+    disable_web_page_preview: true,
+  });
 }
 
 /* ---------------- webhook qayta ishlash ---------------- */
@@ -516,17 +534,8 @@ function readBody(req: any): Promise<Record<string, any>> {
 /* ---------------- Vercel serverless handler ---------------- */
 
 export default async function handler(req: any, res: any): Promise<any> {
-  // Webhook maxfiylik tokenini tekshirish.
-  if (req?.method === 'POST') {
-    const provided = req.headers?.['x-telegram-bot-api-secret-token'];
-    const secret = Array.isArray(provided) ? provided[0] : provided;
-    if (WEBHOOK_SECRET && secret !== WEBHOOK_SECRET) {
-      return res.status(401).json({ ok: false, error: 'invalid secret token' });
-    }
-  }
-
   if (req?.method === 'GET') {
-    return res.status(200).json({ ok: true, service: 'instazamin-telegram-webhook' });
+    return res.status(200).json({ ok: true, bot: 'InstaZamin AI Active' });
   }
 
   if (req?.method !== 'POST') {
