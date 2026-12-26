@@ -19,12 +19,10 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { MediaPicker } from './MediaPicker';
 import {
-  MARKET_LISTING_DAYS,
   MARKET_LISTING_PRICE,
   MARKET_TOP_PRICE,
   TOP_PROMO_DAYS,
   TOP_PROMO_PRICE,
-  createPaidMarketListing,
   deleteMarketListing,
   fetchMarketListings,
   fetchPaymentRequests,
@@ -35,7 +33,7 @@ import {
   type MarketListing,
   type PaymentRequest,
 } from '../lib/monetization';
-import { SecureCheckoutModal } from './SecureCheckoutModal';
+import { ComingSoonModal } from './ComingSoonModal';
 import '../styles/market.css';
 
 const CATEGORIES = ['Umumiy', 'Elektronika', 'Kiyim', 'Uy va jihoz', 'Avtomobil', 'Xizmatlar'];

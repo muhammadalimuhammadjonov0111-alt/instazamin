@@ -55,11 +55,11 @@
 .msg.theirs { background: var(--card-2); border-bottom-left-radius: 6px; }
 .msg.mine {
   background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #a855f7 100%);
-  color: #fff;
+  color: #f1f5f9;
   border-bottom-right-radius: 6px;
   box-shadow: 0 8px 20px -12px rgba(124, 58, 237, 0.6);
 }
-.msg.deleted { background: var(--card-2); color: var(--muted); font-size: 13px; }
+.msg.deleted { background: var(--card-2); color: var(--muted); font-size: 14px; }
 .msg-img { border-radius: 10px; max-width: 100%; max-height: 260px; object-fit: cover; }
 
 .msg-shared {
@@ -89,7 +89,7 @@
 .msg-tools { display: none; gap: 6px; }
 .msg-wrap:hover .msg-tools,
 .msg-wrap:focus-within .msg-tools { display: flex; }
-.msg-tools button { background: none; border: none; font-size: 13px; opacity: 0.85; }
+.msg-tools button { background: none; border: none; font-size: 14px; opacity: 0.9; }
 @media (hover: none) {
   .msg-tools { display: flex; }
 }
@@ -205,7 +205,7 @@
   align-items: center;
   gap: 7px;
   padding: 7px 16px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #c4b5fd;
   background: rgba(124, 58, 237, 0.12);

@@ -33,7 +33,7 @@ function GoogleMark() {
 
 type Mode = 'login' | 'register';
 
-/** Kirish / ro'yxatdan o'tish sahifasi: chapda telefon maketi, o'ngda forma. */
+/** Kirish / ro'yxatdan o'tish sahifasi: chapda liquid glass backdrop, o'ngda qalabli forma. */
 export default function Auth() {
   const [mode, setMode] = useState<Mode>('login');
   const [loginValue, setLoginValue] = useState('');
@@ -80,6 +80,7 @@ export default function Auth() {
   return (
     <div className="auth-screen">
       <section className="auth-visual">
+        <div className="auth-liquid" aria-hidden="true" />
         <div className="auth-grid-dots" />
         <div className="auth-visual-inner">
           <AuthPhoneMockup />
@@ -99,11 +100,10 @@ export default function Auth() {
         <div className="auth-card">
           <div className="auth-brand">
             <h1 className="logo">InstaZamin</h1>
-            <p className="auth-sub">Dunyo bilan ulashing, dunyo bilan gaplashing.</p>
+            <p className="auth-sub">O&apos;zbekistonning Yangi Avlod Ijtimoiy Tarmog&apos;</p>
           </div>
 
           <div className="auth-tabs">
-            <span className={`auth-tab-pill ${mode}`} />
             <button
               type="button"
               className={`auth-tab${mode === 'login' ? ' active' : ''}`}
@@ -111,6 +111,9 @@ export default function Auth() {
             >
               Kirish
             </button>
+            <div className="auth-divider">
+              <span>yori</span>
+            </div>
             <button
               type="button"
               className={`auth-tab${mode === 'register' ? ' active' : ''}`}
@@ -129,8 +132,8 @@ export default function Auth() {
                 <input
                   value={loginValue}
                   onChange={(e) => setLoginValue(e.target.value)}
-                  placeholder="Username yoki email"
-                  aria-label="Username yoki email"
+                  placeholder="Username yori email"
+                  aria-label="Username yori email"
                   autoComplete="username"
                   required
                 />
@@ -144,8 +147,8 @@ export default function Auth() {
                   <input
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Username (masalan: aziz_01)"
-                    aria-label="Username"
+                    placeholder="Ism-familiya"
+                    aria-label="Ism-familiya"
                     autoComplete="username"
                     minLength={3}
                     maxLength={20}
@@ -160,8 +163,8 @@ export default function Auth() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email"
-                    aria-label="Email"
+                    placeholder="Foydalanuvchi nomi"
+                    aria-label="Foydalanuvchi nomi"
                     autoComplete="email"
                     required
                   />
@@ -177,7 +180,7 @@ export default function Auth() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === 'login' ? 'Parol' : 'Parol (kamida 6 belgi)'}
+                placeholder="Parol"
                 aria-label="Parol"
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 required
@@ -199,7 +202,7 @@ export default function Auth() {
                 <span />
                 <span />
                 <em>
-                  {strength <= 1 ? 'Zaif parol' : strength === 2 ? "O'rtacha parol" : 'Kuchli parol'}
+                  {strength <= 1 ? 'Kuchsiz' : strength === 2 ? "O'rtacha" : 'Kuchli'}
                 </em>
               </div>
             )}
@@ -233,7 +236,7 @@ export default function Auth() {
           </form>
 
           <div className="auth-divider">
-            <span>yoki</span>
+            <span>yori</span>
           </div>
 
           <button
@@ -247,7 +250,7 @@ export default function Auth() {
 
           <p className="auth-terms">
             Davom etish orqali siz <a href="#terms">Shartlar</a>, <a href="#privacy">Maxfiylik siyosati</a> va{' '}
-            <a href="#cookies">Cookie siyosati</a>ga rozilik bildirasiz.
+            <a href="#cookies">Cookie siyosati</a>ga rozlik bildirasiz.
           </p>
         </div>
 

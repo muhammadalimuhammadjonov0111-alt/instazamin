@@ -13,19 +13,16 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../lib/useLanguage';
-import { useToast } from '../context/ToastContext';
 import {
   SERVICE_LABELS,
   VIP_PLANS,
-  createPaymentRequest,
   fetchPaymentRequests,
   fetchVipProfile,
   formatUzs,
   type PaymentRequest,
-  type ServiceType,
   type VipProfile,
 } from '../lib/monetization';
-import { SecureCheckoutModal } from './SecureCheckoutModal';
+import { ComingSoonModal } from './ComingSoonModal';
 import '../styles/vip-store.css';
 
 const PLAN_ICONS = { BadgeCheck, Crown, BriefcaseBusiness, Gem } as const;
@@ -56,11 +53,10 @@ interface VipStoreProps {
 /** VIP Obuna & Verified Nishon — 2027 Royal Luxury 3D Glass & 24K Gold. */
 export function VipStore({ onClose }: VipStoreProps) {
   const { user } = useAuth();
-  const { showToast } = useToast();
   const { t } = useLang();
   const [profile, setProfile] = useState<VipProfile | null>(null);
   const [requests, setRequests] = useState<PaymentRequest[]>([]);
-  const [selected, setSelected] = useState<(typeof VIP_PLANS)[number] | null>(null);
+  const [comingSoonOpen, setComingSoonOpen] = useState(false);
   const username = user?.username || '';
 
   const load = useCallback(async () => {
@@ -91,30 +87,6 @@ export function VipStore({ onClose }: VipStoreProps) {
 
   const vipActive = Boolean(profile?.vip_until && Date.parse(profile.vip_until) > Date.now());
   const verifiedActive = Boolean(profile?.is_verified);
-
-  const handleConfirm = async (payload: { receiptNote: string; receiptDataUrl?: string }) => {
-    if (!selected || !username) return;
-    try {
-      let receiptNote = payload.receiptNote;
-      if (payload.receiptDataUrl) {
-        const { compressReceiptImage } = await import('../lib/paymentSettings');
-        const dataUrl = await compressReceiptImage(payload.receiptDataUrl);
-        receiptNote = `${receiptNote} | Chek: ${dataUrl}`;
-      }
-      await createPaymentRequest({
-        username,
-        service_type: selected.key as ServiceType,
-        amount_uzs: selected.price,
-        receipt_note: receiptNote,
-      });
-      showToast("To'lov so'rovi yuborildi. Admin tasdiqlagach faollashadi", 'success');
-      setSelected(null);
-      load();
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
-      throw err;
-    }
-  };
 
   const body = (
     <div className={`vip-store${onClose ? ' vip-store-modal' : ''}`}>
@@ -186,7 +158,7 @@ export function VipStore({ onClose }: VipStoreProps) {
               <button
                 type="button"
                 className={`vip-plan-btn ${tone}${plan.featured ? ' gold' : ''}`}
-                onClick={() => setSelected(plan)}
+                onClick={() => setComingSoonOpen(true)}
               >
                 {plan.key === 'vip' ? <Crown size={16} /> : <CreditCard size={16} />}
                 <span>{t('vip.choose', 'Tanlash va to‘lash')}</span>
@@ -231,20 +203,8 @@ export function VipStore({ onClose }: VipStoreProps) {
     </div>
   );
 
-  const paymentModal = selected ? (
-    <SecureCheckoutModal
-      order={{
-        title: selected.name,
-        subtitle: cleanFeature(selected.features[0]),
-        subtotal: selected.price,
-        discountLabel: 'Chegirma / bonus',
-        discountAmount: 0,
-        total: selected.price,
-        note: "To'lovdan so'ng admin tasdiqlaydi va VIP/Verified maqomi avtomatik yoqiladi.",
-      }}
-      onClose={() => setSelected(null)}
-      onConfirm={handleConfirm}
-    />
+  const comingSoonModal = comingSoonOpen ? (
+    <ComingSoonModal onClose={() => setComingSoonOpen(false)} />
   ) : null;
 
   if (onClose) {
@@ -256,7 +216,7 @@ export function VipStore({ onClose }: VipStoreProps) {
         }}
       >
         {body}
-        {paymentModal}
+        {comingSoonModal}
       </div>,
       document.body
     );
@@ -265,7 +225,7 @@ export function VipStore({ onClose }: VipStoreProps) {
   return (
     <>
       {body}
-      {paymentModal}
+      {comingSoonModal}
     </>
   );
 }

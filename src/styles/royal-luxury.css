@@ -24,15 +24,52 @@ body {
 .ny-countdown.ny-countdown,
 .rp-suggestions.rp-suggestions,
 .profile.profile,
-.admin-card.admin-card {
-  background: linear-gradient(155deg, rgba(28, 33, 54, 0.72) 0%, rgba(10, 12, 22, 0.88) 100%) !important;
+.admin-card.admin-card,
+.chat,
+.chat-head,
+.chat-form,
+.chat-messages,
+.story-shell,
+.msg.theirs,
+.reaction,
+.emoji-picker,
+.quick-reactions {
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(212, 175, 55, 0.16), transparent 60%),
+    radial-gradient(800px 380px at 105% 0%, rgba(168, 85, 247, 0.14), transparent 60%),
+    linear-gradient(155deg, rgba(28, 33, 54, 0.72) 0%, rgba(10, 12, 22, 0.88) 100%) !important;
   backdrop-filter: blur(28px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-top: 1px solid rgba(212, 175, 55, 0.35) !important;
+  border: 1px solid rgba(212, 175, 55, 0.3) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.45) !important;
   box-shadow:
     0 24px 60px -12px rgba(0, 0, 0, 0.8),
     inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+}
+
+/* 3D Glass: yumshoq hover animatsiyalari (asosiy to'g'risli joylar) */
+.post,
+.chat,
+.chat-head,
+.chat-messages,
+.profile,
+.stories-panel,
+.story-shell,
+.more-menu,
+.modal {
+  transition: transform 0.25s var(--spring), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.post:hover,
+.profile:hover,
+.story-shell:hover,
+.more-menu:hover,
+.modal:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 28px 64px -14px rgba(0, 0, 0, 0.9),
+    0 0 40px -8px rgba(212, 175, 55, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(212, 175, 55, 0.55) !important;
 }
 
 /* Ambient cinema glow + 20px radius */
@@ -122,3 +159,19 @@ body {
 .cc-head,
 .cc-form { flex-shrink: 0; }
 .cc-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* ============ 2027 Royal Luxury 3D Glass: button gold glow ============ */
+.btn-primary:hover,
+.btn-admin:hover,
+.btn-ghost:hover,
+.btn-outline:hover,
+.mini-wheel:hover,
+.install-btn:hover,
+.quest-claim:hover,
+.ny-gift:hover {
+  box-shadow: 0 14px 34px -12px rgba(212, 175, 55, 0.45);
+}
+
+/* Yashil matn / tushirilgan meta (kontrast palitka) */
+body { color: #f1f5f9; }
+.muted, .time, .meta, .stat-label { color: #cbd5e1; }
