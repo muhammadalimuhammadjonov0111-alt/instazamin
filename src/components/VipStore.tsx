@@ -6,6 +6,7 @@ import {
   Check,
   Crown,
   CreditCard,
+  Gem,
   ShieldCheck,
   Sparkles,
   X,
@@ -26,13 +27,32 @@ import {
 import { SecureCheckoutModal } from './SecureCheckoutModal';
 import '../styles/vip-store.css';
 
-const PLAN_ICONS = { BadgeCheck, Crown, BriefcaseBusiness };
+const PLAN_ICONS = { BadgeCheck, Crown, BriefcaseBusiness, Gem } as const;
+
+function planIcon(key: string) {
+  if (key === 'verified') return BadgeCheck;
+  if (key === 'vip') return Crown;
+  return Gem;
+}
+
+function planTone(key: string) {
+  if (key === 'verified') return 'sapphire';
+  if (key === 'vip') return 'gold';
+  return 'emerald';
+}
+
+function cleanFeature(text: string) {
+  return text
+    .replace(/\s*\((BadgeCheck|Crown|Gem|BriefcaseBusiness)\)\s*/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
 
 interface VipStoreProps {
   onClose?: () => void;
 }
 
-/** VIP Obuna & Verified Nishon — 3 ta halol tarif va Supabase to'lov so'rovi. */
+/** VIP Obuna & Verified Nishon — 2027 Royal Luxury 3D Glass & 24K Gold. */
 export function VipStore({ onClose }: VipStoreProps) {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -97,15 +117,16 @@ export function VipStore({ onClose }: VipStoreProps) {
   const body = (
     <div className={`vip-store${onClose ? ' vip-store-modal' : ''}`}>
       <header className="vip-store-hero">
-        <div className="vip-store-hero-icon">
-          <Crown size={26} color="#fbbf24" />
+        <div className="vip-store-hero-icon" aria-hidden="true">
+          <span className="vip-store-hero-icon-glow" />
+          <Crown size={30} />
         </div>
         <div className="vip-store-hero-text">
           <span className="vip-store-eyebrow">
-            <Sparkles size={13} /> Royal Luxury
+            <Sparkles size={13} /> 2027 Royal Luxury
           </span>
           <h1>VIP Obuna &amp; Verified Nishon</h1>
-          <p>Rasmiy tasdiq, oltin maqom va biznes imtiyozlari — to‘liq Supabase orqali.</p>
+          <p>Rasmiy tasdiqlash nishoni, oltin VIP maqomi va biznes imtiyozlari</p>
         </div>
         {onClose && (
           <button type="button" className="vip-store-close" onClick={onClose} aria-label="Yopish">
@@ -115,25 +136,35 @@ export function VipStore({ onClose }: VipStoreProps) {
       </header>
 
       <div className="vip-status-bar">
-        <span className={`vip-status-chip${verifiedActive ? ' on' : ''}`}>
-          <BadgeCheck size={15} /> Verified: {verifiedActive ? 'Faol' : 'Faol emas'}
+        <span className={`vip-status-chip glass${verifiedActive ? ' on verified' : ''}`}>
+          <span className="vip-status-chip-icon"><BadgeCheck size={15} /></span>
+          <span className="vip-status-chip-label">Verified</span>
+          <b>{verifiedActive ? 'Faol' : 'Faol emas'}</b>
         </span>
-        <span className={`vip-status-chip${vipActive ? ' on' : ''}`}>
-          <Crown size={15} /> VIP:{' '}
-          {vipActive && profile?.vip_until
-            ? `${new Date(profile.vip_until).toLocaleDateString('uz-UZ')} gacha`
-            : 'Faol emas'}
+        <span className={`vip-status-chip glass${vipActive ? ' on vip' : ''}`}>
+          <span className="vip-status-chip-icon"><Crown size={15} /></span>
+          <span className="vip-status-chip-label">VIP</span>
+          <b>
+            {vipActive && profile?.vip_until
+              ? `${new Date(profile.vip_until).toLocaleDateString('uz-UZ')} gacha`
+              : 'Faol emas'}
+          </b>
         </span>
       </div>
 
       <div className="vip-plans">
         {VIP_PLANS.map((plan) => {
-          const Icon = PLAN_ICONS[plan.Icon as keyof typeof PLAN_ICONS] ?? Crown;
+          const Icon = planIcon(plan.key);
+          const tone = planTone(plan.key);
           return (
-            <article key={plan.key} className={`vip-plan${plan.featured ? ' featured' : ''}`}>
+            <article
+              key={plan.key}
+              className={`vip-plan tone-${tone}${plan.featured ? ' featured' : ''}`}
+            >
+              <div className="vip-plan-glow" aria-hidden="true" />
               <div className="vip-plan-top">
-                <span className="vip-plan-icon">
-                  <Icon size={22} />
+                <span className={`vip-plan-icon ${tone}`}>
+                  <Icon size={24} />
                 </span>
                 <span className="vip-plan-badge">{plan.badge}</span>
               </div>
@@ -145,16 +176,18 @@ export function VipStore({ onClose }: VipStoreProps) {
               <ul className="vip-plan-features">
                 {plan.features.map((f) => (
                   <li key={f}>
-                    <Check size={14} /> {f}
+                    <Check size={15} />
+                    <span>{cleanFeature(f)}</span>
                   </li>
                 ))}
               </ul>
               <button
                 type="button"
-                className={`vip-plan-btn${plan.featured ? ' gold' : ''}`}
+                className={`vip-plan-btn ${tone}${plan.featured ? ' gold' : ''}`}
                 onClick={() => setSelected(plan)}
               >
-                <CreditCard size={15} /> Tanlash va to‘lash
+                {plan.key === 'vip' ? <Crown size={16} /> : <CreditCard size={16} />}
+                <span>Tanlash va to‘lash</span>
               </button>
             </article>
           );
@@ -162,7 +195,7 @@ export function VipStore({ onClose }: VipStoreProps) {
       </div>
 
       <section className="vip-store-info">
-        <ShieldCheck size={18} color="#fbbf24" />
+        <ShieldCheck size={20} className="vip-store-info-icon" />
         <div>
           <b>Halol va shaffof to‘lov</b>
           <p>
@@ -200,7 +233,7 @@ export function VipStore({ onClose }: VipStoreProps) {
     <SecureCheckoutModal
       order={{
         title: selected.name,
-        subtitle: selected.features[0],
+        subtitle: cleanFeature(selected.features[0]),
         subtotal: selected.price,
         discountLabel: 'Chegirma / bonus',
         discountAmount: 0,

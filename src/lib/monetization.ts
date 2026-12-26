@@ -64,7 +64,7 @@ export const VIP_PLANS = [
     period: '/ oy',
     badge: 'Rasmiy tasdiq',
     Icon: 'BadgeCheck',
-    features: ['Profil yonida rasmiy ko‘k tasdiqlash galochkasi (BadgeCheck)', 'Postlarda ustuvor ko‘rinish', 'Ishonchli akkaunt belgisi'],
+    features: ['Profil yonida rasmiy ko‘k tasdiqlash galochkasi', 'Postlarda ustuvor ko‘rinish', 'Ishonchli akkaunt belgisi'],
   },
   {
     key: 'vip' as const,
@@ -73,7 +73,7 @@ export const VIP_PLANS = [
     period: '/ oy',
     badge: 'Eng mashhur',
     Icon: 'Crown',
-    features: ['Oltin VIP maqomi (Crown)', 'Jonli Xona ochish huquqi', 'Maxsus profil ramkasi', 'Kunlik +200 ZaminCoin'],
+    features: ['Oltin VIP maqomi', 'Jonli Xona ochish huquqi', 'Maxsus profil ramkasi', 'Kunlik +200 ZaminCoin'],
     featured: true,
   },
   {
