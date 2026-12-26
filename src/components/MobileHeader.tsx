@@ -4,6 +4,7 @@ import { Heart, Menu, Send } from 'lucide-react';
 import { useRealtime } from '../context/RealtimeContext';
 import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
 import { MoreMenu } from './MoreMenu';
+import { AdminGate } from './AdminGate';
 import '../styles/mobile-header.css';
 
 /** Telefon uchun yuqori header: logo + bildirishnoma, xabar va menyu. */
@@ -13,6 +14,7 @@ export function MobileHeader() {
   const cloudNotifUnread = useCloudNotifUnread();
   const totalUnread = unread + cloudUnread;
   const [moreOpen, setMoreOpen] = useState(false);
+  const [adminGateOpen, setAdminGateOpen] = useState(false);
   const navigate = useNavigate();
   const logoClicks = useRef(0);
   const logoTimer = useRef<number | null>(null);
@@ -23,7 +25,7 @@ export function MobileHeader() {
     if (logoClicks.current >= 5) {
       e.preventDefault();
       logoClicks.current = 0;
-      navigate('/admin');
+      setAdminGateOpen(true);
       return;
     }
     logoTimer.current = window.setTimeout(() => {
@@ -57,6 +59,18 @@ export function MobileHeader() {
         </button>
       </div>
       {moreOpen && <MoreMenu onClose={() => setMoreOpen(false)} />}
+      {adminGateOpen && (
+        <div className="admin-gate-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setAdminGateOpen(false); }}>
+          <div className="admin-gate-modal-wrap">
+            <AdminGate
+              onUnlock={() => {
+                setAdminGateOpen(false);
+                navigate('/admin');
+              }}
+            />
+          </div>
+        </div>
+      )}
     </header>
   );
 }

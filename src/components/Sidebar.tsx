@@ -7,6 +7,7 @@ import { useLang } from '../lib/useLanguage';
 import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
 import { Avatar } from './Avatar';
 import { MoreMenu } from './MoreMenu';
+import { AdminGate } from './AdminGate';
 import { NavCreate, NavHeart, NavHome, NavMenu, NavMessages, NavReels, NavSearch, type NavIconProps } from './NavIcons';
 import { SideSparkle } from './SideIcons';
 import '../styles/layout.css';
@@ -54,6 +55,7 @@ export function Sidebar({ width, onWidthChange }: SidebarProps) {
   const totalUnread = unread + cloudUnread;
   const [moreOpen, setMoreOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [adminGateOpen, setAdminGateOpen] = useState(false);
   const dragRef = useRef<{ startX: number; startW: number } | null>(null);
   const logoClicks = useRef(0);
   const logoTimer = useRef<number | null>(null);
@@ -97,7 +99,7 @@ export function Sidebar({ width, onWidthChange }: SidebarProps) {
     if (logoClicks.current >= 5) {
       e.preventDefault();
       logoClicks.current = 0;
-      navigate('/admin');
+      setAdminGateOpen(true);
       return;
     }
     logoTimer.current = window.setTimeout(() => {
@@ -183,6 +185,19 @@ export function Sidebar({ width, onWidthChange }: SidebarProps) {
           <GripVertical size={14} />
         </span>
       </button>
+
+      {adminGateOpen && (
+        <div className="admin-gate-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setAdminGateOpen(false); }}>
+          <div className="admin-gate-modal-wrap">
+            <AdminGate
+              onUnlock={() => {
+                setAdminGateOpen(false);
+                navigate('/admin');
+              }}
+            />
+          </div>
+        </div>
+      )}
     </aside>
   );
 }

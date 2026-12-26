@@ -4,13 +4,16 @@ import { sendTelegramMessage } from '../utils/telegram';
  * Admin panel uchun 2 bosqichli xavfsiz kirish.
  * 1-bosqich: maxfiy parol (SHA-256 xesh bilan tekshiriladi).
  * 2-bosqich: Telegram bot orqali yuborilgan 6 xonali kod (2 daqiqa).
+ * Xavfsizlik: faqat joriy SPA sessiyada (memory) + sessionStorage belgisi.
+ * Sahifa refresh bo'lsa memory tozalanadi va qayta 2FA talab qilinadi.
  */
 const PASS_HASH = '2889f546afa7a669a56e12b44b8815913f5f9ed5ad9add4f834a182d4c200504';
-const KEY = 'instazamin_admin_gate';
+const KEY = 'admin_2fa_verified';
 const FAILS = 'instazamin_admin_fails';
 const OTP_KEY = 'instazamin_admin_otp';
-const TTL = 30 * 60 * 1000; // 30 daqiqa
 const OTP_TTL = 2 * 60 * 1000; // 2 daqiqa
+
+let memoryVerified = false;
 
 async function sha256(text: string): Promise<string> {
   const data = new TextEncoder().encode(text);
@@ -27,14 +30,7 @@ function randomCode(): string {
 }
 
 export function isAdminUnlocked(): boolean {
-  const raw = sessionStorage.getItem(KEY);
-  if (!raw) return false;
-  const at = Number(raw);
-  if (!at || Date.now() - at > TTL) {
-    sessionStorage.removeItem(KEY);
-    return false;
-  }
-  return true;
+  return memoryVerified && sessionStorage.getItem(KEY) === 'true';
 }
 
 async function registerFail(): Promise<void> {
@@ -64,8 +60,7 @@ export async function sendAdminOtp(): Promise<boolean> {
     '',
     'Agar bu siz bo‘lmasangiz, kodni hech kimga bermang.',
   ].join('\n');
-  const sent = await sendTelegramMessage(msg);
-  return sent;
+  return sendTelegramMessage(msg);
 }
 
 export async function verifyAdminOtp(code: string): Promise<boolean> {
@@ -92,15 +87,17 @@ export async function verifyAdminOtp(code: string): Promise<boolean> {
 }
 
 export function unlockAdmin() {
-  sessionStorage.setItem(KEY, String(Date.now()));
+  memoryVerified = true;
+  sessionStorage.setItem(KEY, 'true');
 }
 
 export function lockAdmin() {
+  memoryVerified = false;
   sessionStorage.removeItem(KEY);
   sessionStorage.removeItem(OTP_KEY);
 }
 
-// Backward-compatible export (old AdminGate import)
+// Backward-compatible export (old imports)
 export async function checkAdminStep(step: 1 | 2, value: string): Promise<boolean> {
   if (step === 1) return checkAdminPassword(value);
   return verifyAdminOtp(value);

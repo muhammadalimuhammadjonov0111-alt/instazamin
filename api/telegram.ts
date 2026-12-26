@@ -20,7 +20,7 @@ const env: Record<string, string | undefined> =
 
 /** Bot tokeni: avval TELEGRAM_BOT_TOKEN env, aks holda ishlaydigan token. */
 const BOT_TOKEN =
-  env.TELEGRAM_BOT_TOKEN || '9220580414:AAFT5H4A-CgFi34PJeR_p5eFa-SIGtFokb0';
+  env.TELEGRAM_BOT_TOKEN || '9220227741:AAHcsodZuyp23VyKS6Bi2YKtGBdYbV_90sY';
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const BOT_USERNAME = env.TELEGRAM_BOT_USERNAME || 'instazamin_uz_bot';
 const APP_URL = env.APP_URL || 'https://instazamin.vercel.app';
@@ -396,6 +396,38 @@ async function handleHelp(chatId: string): Promise<void> {
   });
 }
 
+/** Oddiy matn/savolga bepul AI orqali javob. */
+async function handleAiReply(chatId: string, text: string, firstName?: string): Promise<void> {
+  const prompt =
+    `Sen InstaZamin ijtimoiy tarmog'ining yordamchi Telegram botisan. ` +
+    `Foydalanuvchi ismi: ${firstName || "Do'st"}. ` +
+    `InstaZamin - O'zbekiston ijtimoiy tarmog'i: postlar, reels, jonli xona, chat, bozor va VIP imkoniyatlar bor. ` +
+    `Foydalanuvchi savoli: ${text}\n\n` +
+    `Javobni o'zbek tilida, qisqa, aniq, do'stona va foydali qilib yoz. Kerak bo'lsa punktlar bilan yoz.`;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`, {
+      signal: controller.signal,
+      headers: { Accept: 'text/plain' },
+    });
+    clearTimeout(timer);
+    const answer = (await res.text()).trim();
+    const safe = (answer || "Kechirasiz, hozir javob bera olmadim. Qayta urinib ko'ring.").slice(0, 3800);
+    await tg('sendMessage', {
+      chat_id: chatId,
+      text: safe,
+      disable_web_page_preview: true,
+    });
+  } catch (err) {
+    console.error('[telegram] AI javob xatosi:', err);
+    await tg('sendMessage', {
+      chat_id: chatId,
+      text: "Kechirasiz, hozir javob bera olmadim. Birozdan so'ng qayta urinib ko'ring.",
+    });
+  }
+}
+
 /* ---------------- webhook qayta ishlash ---------------- */
 
 async function processUpdate(update: Record<string, any>): Promise<void> {
@@ -421,7 +453,7 @@ async function processUpdate(update: Record<string, any>): Promise<void> {
         await handleHelp(chatId);
         return;
       default:
-        if (msg.chat.type === 'private') await handleHelp(chatId);
+        if (msg.chat.type === 'private') await handleAiReply(chatId, text, msg.from?.first_name);
         return;
     }
   }

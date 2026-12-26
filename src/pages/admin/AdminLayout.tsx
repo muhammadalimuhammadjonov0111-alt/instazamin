@@ -25,7 +25,7 @@ import { AppSkeleton } from '../../components/Skeleton';
 import { VerifiedBadge } from '../../components/VerifiedBadge';
 import { CommandPalette } from './CommandPalette';
 import { AdminGate } from '../../components/AdminGate';
-import { isAdminUnlocked } from '../../lib/adminGate';
+import { isAdminUnlocked, lockAdmin } from '../../lib/adminGate';
 import '../../styles/admin-layout.css';
 import '../../styles/admin-hacker.css';
 
@@ -61,6 +61,12 @@ export default function AdminLayout() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      lockAdmin();
+    };
   }, []);
 
   if (loading) return <AppSkeleton />;
