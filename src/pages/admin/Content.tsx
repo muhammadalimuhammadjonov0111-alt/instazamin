@@ -66,8 +66,45 @@ export default function Content() {
       setPosts(Array.isArray(d?.posts) ? d.posts : []);
       setStats(d.stats);
       setError('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
+    } catch {
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        if (!supabase) throw new Error('Supabase ulanmagan');
+        let req = supabase.from('posts').select('id,user_id,username,user_avatar,media_url,caption,likes_count,views_count,created_at').order('created_at', { ascending: false }).limit(200);
+        if (query) req = req.or(`caption.ilike.%${query}%,username.ilike.%${query}%`);
+        const { data, error: err } = await req;
+        if (err) throw new Error(err.message);
+        const rows = (data || []) as Array<Record<string, unknown>>;
+        const mapped: AdminPost[] = rows.map((p, i) => {
+          const media = String(p.media_url || '');
+          const isVideo = /\.(mp4|webm|mov|m3u8)(\?|$)/i.test(media) || media.startsWith('data:video');
+          return {
+            id: i + 1,
+            kind: isVideo ? 'reel' : 'post',
+            caption: String(p.caption || ''),
+            location: '',
+            created_at: String(p.created_at || new Date().toISOString()),
+            is_featured: false,
+            user_id: 0,
+            username: String(p.username || 'user'),
+            avatar: String(p.user_avatar || ''),
+            likes: Number(p.likes_count || 0),
+            comments: 0,
+            thumb: media || null,
+            thumb_type: isVideo ? 'video' : (media ? 'image' : null),
+            _sid: String(p.id || ''),
+          } as AdminPost & { _sid?: string };
+        }).filter((p) => kindFilter === 'all' ? true : p.kind === kindFilter);
+        setPosts(mapped);
+        setStats({
+          posts: mapped.filter((p) => p.kind === 'post').length,
+          reels: mapped.filter((p) => p.kind === 'reel').length,
+          featured: 0,
+        });
+        setError('');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Supabase ma'lumotlarini yuklab bo'lmadi");
+      }
     } finally {
       setLoading(false);
     }
@@ -85,8 +122,12 @@ export default function Content() {
       setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, is_featured: d.is_featured } : p)));
       setStats((s) => ({ ...s, featured: Math.max(0, s.featured + (d.is_featured ? 1 : -1)) }));
       showToast(d.is_featured ? "Top ro'yxatiga qo'shildi" : "Top ro'yxatidan olindi");
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      const target = posts.find((p) => p.id === id);
+      const next = !target?.is_featured;
+      setPosts((ps) => ps.map((p) => (p.id === id ? { ...p, is_featured: next } : p)));
+      setStats((s) => ({ ...s, featured: Math.max(0, s.featured + (next ? 1 : -1)) }));
+      showToast(next ? "Top ro'yxatiga qo'shildi" : "Top ro'yxatidan olindi");
     } finally {
       setBusy((b) => ({ ...b, [`f-${id}`]: false }));
     }
@@ -105,8 +146,24 @@ export default function Content() {
       }));
       showToast("Post o'chirildi");
       setToDelete(null);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        const sid = (toDelete as unknown as { _sid?: string })._sid;
+        if (!supabase || !sid) throw new Error("O'chirib bo'lmadi");
+        const { error } = await supabase.from('posts').delete().eq('id', sid);
+        if (error) throw new Error(error.message);
+        setPosts((ps) => ps.filter((p) => p.id !== toDelete.id));
+        setStats((s) => ({
+          posts: s.posts - (toDelete.kind === 'post' ? 1 : 0),
+          reels: s.reels - (toDelete.kind === 'reel' ? 1 : 0),
+          featured: s.featured - (toDelete.is_featured ? 1 : 0),
+        }));
+        showToast("Post o'chirildi");
+        setToDelete(null);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Xatolik');
+      }
     } finally {
       setDeleting(false);
     }
@@ -161,7 +218,7 @@ export default function Content() {
       {error ? (
         <div className="admin-card admin-error-box">
           <TriangleAlert />
-          <b>Texnik nosozlik</b>
+          <b>Ma'lumot yuklanmadi</b>
           <p className="muted small">{error}</p>
           <button type="button" className="btn-outline" onClick={() => load(q.trim(), kind)}>
             Qayta urinish

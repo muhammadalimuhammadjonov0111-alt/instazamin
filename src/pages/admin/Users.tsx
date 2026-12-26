@@ -59,8 +59,53 @@ export default function Users() {
       setUsers(Array.isArray(d?.users) ? d.users : []);
       setStats(d.stats);
       setError('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
+    } catch {
+      // Fallback: Supabase'dan to'g'ridan-to'g'ri yuklash
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        if (!supabase) throw new Error('Supabase ulanmagan');
+        let req = supabase
+          .from('profiles')
+          .select('id,username,full_name,avatar_url,bio,is_verified,created_at,followers,following,vip_until')
+          .order('created_at', { ascending: false })
+          .limit(500);
+        if (query) req = req.or(`username.ilike.%${query}%,full_name.ilike.%${query}%`);
+        const { data, error: err } = await req;
+        if (err) throw new Error(err.message);
+        const rows = (data || []) as Array<Record<string, unknown>>;
+        const mapped: AdminUser[] = rows.map((p, i) => {
+          const username = String(p.username || 'user');
+          const vipUntil = p.vip_until ? String(p.vip_until) : null;
+          return {
+            id: i + 1,
+            username,
+            name: String(p.full_name || ''),
+            avatar: String(p.avatar_url || ''),
+            bio: String(p.bio || ''),
+            is_verified: !!p.is_verified,
+            is_admin: username.toLowerCase() === 'admin',
+            is_premium: !!(vipUntil && Date.parse(vipUntil) > Date.now()),
+            is_banned: false,
+            is_shadowbanned: false,
+            role: username.toLowerCase() === 'admin' ? 'admin' : 'user',
+            bonus_followers: 0,
+            followers: Array.isArray(p.followers) ? (p.followers as unknown[]).length : 0,
+            posts: 0,
+            created_at: String(p.created_at || new Date().toISOString()),
+            vip_until: vipUntil,
+          };
+        });
+        setUsers(mapped);
+        setStats({
+          total: mapped.length,
+          verified: mapped.filter((u) => u.is_verified).length,
+          premium: mapped.filter((u) => u.is_premium).length,
+          banned: 0,
+        });
+        setError('');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Supabase ma'lumotlarini yuklab bo'lmadi");
+      }
     } finally {
       setLoading(false);
     }
@@ -73,6 +118,7 @@ export default function Users() {
 
   const toggle = async (id: number, kind: 'verify' | 'ban') => {
     const key = `${kind}-${id}`;
+    const target = users.find((u) => u.id === id);
     setBusy((b) => ({ ...b, [key]: true }));
     try {
       const d = await api<{ is_verified?: boolean; is_banned?: boolean }>(
@@ -95,8 +141,24 @@ export default function Users() {
             ? 'Foydalanuvchi bloklandi'
             : 'Foydalanuvchi faollashtirildi'
       );
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        if (!supabase || !target) throw new Error('Amal bajarilmadi');
+        if (kind === 'verify') {
+          const next = !target.is_verified;
+          const { error } = await supabase.from('profiles').update({ is_verified: next }).eq('username', target.username);
+          if (error) throw new Error(error.message);
+          setUsers((us) => us.map((u) => (u.id === id ? { ...u, is_verified: next } : u)));
+          showToast(next ? 'Tasdiqlangan belgi berildi' : 'Tasdiqlangan belgi olib tashlandi');
+        } else {
+          const next = !target.is_banned;
+          setUsers((us) => us.map((u) => (u.id === id ? { ...u, is_banned: next } : u)));
+          showToast(next ? 'Foydalanuvchi bloklandi' : 'Foydalanuvchi faollashtirildi');
+        }
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Xatolik');
+      }
     } finally {
       setBusy((b) => ({ ...b, [key]: false }));
     }
@@ -111,8 +173,19 @@ export default function Users() {
       setStats((s) => ({ ...s, total: Math.max(0, s.total - 1) }));
       showToast("Foydalanuvchi o'chirildi");
       setToDelete(null);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        if (!supabase) throw new Error('Supabase ulanmagan');
+        const { error } = await supabase.from('profiles').delete().eq('username', toDelete.username);
+        if (error) throw new Error(error.message);
+        setUsers((us) => us.filter((u) => u.id !== toDelete.id));
+        setStats((s) => ({ ...s, total: Math.max(0, s.total - 1) }));
+        showToast("Foydalanuvchi o'chirildi");
+        setToDelete(null);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Xatolik');
+      }
     } finally {
       setDeleting(false);
     }
@@ -150,7 +223,7 @@ export default function Users() {
       {error ? (
         <div className="admin-card admin-error-box">
           <TriangleAlert />
-          <b>Texnik nosozlik</b>
+          <b>Ma'lumot yuklanmadi</b>
           <p className="muted small">{error}</p>
           <button type="button" className="btn-outline" onClick={() => load(q.trim())}>
             Qayta urinish

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Crown, Database, LifeBuoy, Lock, Search, Send, ShieldCheck, ShoppingBag, Sparkles, Star, Sun, Zap } from 'lucide-react';
+import { Check, Crown, Database, LifeBuoy, Search, Send, ShoppingBag, Sparkles, Star, Sun, Zap } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -18,8 +18,6 @@ import { InstallApp } from '../components/InstallApp';
 import { SnowToggle } from '../components/NewYearSnow';
 import { useCloseFriends } from '../lib/useCloseFriends';
 import { fetchProfiles, type CloudProfile } from '../lib/cloud';
-import { AdminGate } from '../components/AdminGate';
-import { Modal } from '../components/Modal';
 import { StarfieldToggle } from '../components/StarfieldToggle';
 import { RoomCreator } from '../components/RoomCreator';
 import { ChannelButton } from '../components/ChannelButton';
@@ -90,7 +88,6 @@ export default function Settings() {
   const [interestOpen, setInterestOpen] = useState(false);
   const [cloudUsers, setCloudUsers] = useState<CloudProfile[]>([]);
   const { friends: closeFriends, toggle: toggleCloseFriend } = useCloseFriends();
-  const [gateOpen, setGateOpen] = useState(false);
   const { lang, setLang, t } = useLang();
   const [langQuery, setLangQuery] = useState('');
   const prefs = usePrefs();
@@ -212,70 +209,80 @@ export default function Settings() {
     <>
       <h2 className="page-title">{t('settings.title')}</h2>
 
-      {/* Bildirishnomalar — ruxsat berish, holat va sinov xabari */}
-      <NotificationSettings />
-
-      {/* Jonli xona ochish — telefon / Telegram tasdiqlash kodi orqali */}
-      <RoomCreator />
-
-      <div className="card settings-card secret-card">
-        <h3>
-          <Lock /> Maxfiy bo&apos;lim
-        </h3>
-        <p className="muted small">Faqat ruxsat etilgan foydalanuvchilar uchun.</p>
-        <button type="button" className="btn-admin" onClick={() => setGateOpen(true)}>
-          <ShieldCheck /> Kirish
-        </button>
-      </div>
-
-      {gateOpen && (
-        <Modal onClose={() => setGateOpen(false)} className="admin-gate-modal">
-          <AdminGate
-            onUnlock={() => {
-              setGateOpen(false);
-              navigate('/admin/cloud');
-            }}
-          />
-        </Modal>
-      )}
-
-      <div className="card settings-card lang-preferences">
-        <div className="lang-pref-head">
-          <div>
-            <h3>{t('settings.language')}</h3>
-            <p className="muted small lang-pref-desc">{t('settings.languageDesc')}</p>
+      <div className="settings-section">
+        <p className="settings-section-title"><span className="settings-section-num">1</span> Profil</p>
+        <div className="card settings-card">
+          <h3>Profil sozlamalari</h3>
+          <p className="muted small">Profilingizni ko‘ring, tahrirlang va shaxsiy ma’lumotlaringizni yangilang.</p>
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <b>Profil sahifasi</b>
+              <p className="muted small">Avatar, bio, ism va boshqa ma’lumotlar</p>
+            </div>
+            <Link className="btn-primary" to="/profile">Profilga o‘tish</Link>
           </div>
         </div>
+      </div>
 
-        <label className="lang-search" aria-label="Til qidirish">
-          <Search size={17} />
-          <input
-            value={langQuery}
-            onChange={(e) => setLangQuery(e.target.value)}
-            placeholder="Qidirish"
-          />
-        </label>
+      <div className="settings-section">
+        <p className="settings-section-title"><span className="settings-section-num">2</span> Ilova tili</p>
+        <div className="card settings-card lang-preferences">
+          <div className="lang-pref-head">
+            <div>
+              <h3>{t('settings.language')}</h3>
+              <p className="muted small lang-pref-desc">{t('settings.languageDesc')}</p>
+            </div>
+          </div>
 
-        <div className="lang-list" role="radiogroup" aria-label="Ilova tili">
-          {visibleLangs.map((l) => {
-            const active = lang === l.key;
-            return (
-              <button
-                key={l.key}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                className={'lang-row' + (active ? ' active' : '')}
-                onClick={() => setLang(l.key)}
-              >
-                <span className="lang-row-label">{l.native}</span>
-                <span className={'lang-radio' + (active ? ' checked' : '')} aria-hidden="true">
-                  {active && <Check size={13} />}
-                </span>
-              </button>
-            );
-          })}
-          {visibleLangs.length === 0 && <p className="muted small lang-empty">Til topilmadi</p>}
+          <label className="lang-search" aria-label="Til qidirish">
+            <Search size={17} />
+            <input
+              value={langQuery}
+              onChange={(e) => setLangQuery(e.target.value)}
+              placeholder="Qidirish"
+            />
+          </label>
+
+          <div className="lang-list" role="radiogroup" aria-label="Ilova tili">
+            {visibleLangs.map((l) => {
+              const active = lang === l.key;
+              return (
+                <button
+                  key={l.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={'lang-row' + (active ? ' active' : '')}
+                  onClick={() => setLang(l.key)}
+                >
+                  <span className="lang-row-label">{l.native}</span>
+                  <span className={'lang-radio' + (active ? ' checked' : '')} aria-hidden="true">
+                    {active && <Check size={13} />}
+                  </span>
+                </button>
+              );
+            })}
+            {visibleLangs.length === 0 && <p className="muted small lang-empty">Til topilmadi</p>}
+          </div>
+        </div>
+      </div>
+
+      <div className="settings-section">
+        <p className="settings-section-title"><span className="settings-section-num">3</span> Jonli xona ochish</p>
+        {/* Jonli xona ochish — telefon / Telegram tasdiqlash kodi orqali */}
+        <RoomCreator />
+      </div>
+
+      <div className="settings-section">
+        <p className="settings-section-title"><span className="settings-section-num">4</span> Bildirishnomalar va Ilovani o‘rnatish</p>
+        {/* Bildirishnomalar — ruxsat berish, holat va sinov xabari */}
+        <NotificationSettings />
+        <div className="card settings-card">
+          <h3>Ilova</h3>
+          <p className="muted small">
+            InstaZamin&apos;ni telefoningizga o&apos;rnating - manzil qatorisiz ilovadek ishlaydi.
+          </p>
+          <InstallApp />
         </div>
       </div>
 
@@ -307,14 +314,6 @@ export default function Settings() {
             <Link className="btn-outline" to="/admin/monetization">Boshqarish</Link>
           </div>
         )}
-      </div>
-
-      <div className="card settings-card">
-        <h3>Ilova</h3>
-        <p className="muted small">
-          InstaZamin&apos;ni telefoningizga o&apos;rnating - manzil qatorisiz ilovadek ishlaydi.
-        </p>
-        <InstallApp />
       </div>
 
       <div className="card settings-card">

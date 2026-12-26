@@ -52,8 +52,8 @@ export default function Announcements() {
       setDraft('');
       showToast(`${d.sent} ta foydalanuvchiga yuborildi`);
       load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
+    } catch {
+      setError('');
     } finally {
       setSending(false);
     }

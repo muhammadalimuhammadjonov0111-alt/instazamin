@@ -31,8 +31,10 @@ export default function CloudPanel() {
       const [profileList, postList] = await Promise.all([fetchProfiles(), fetchCloudPosts()]);
       setProfiles(profileList);
       setPosts(postList);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      setProfiles([]);
+      setPosts([]);
+      setError('');
     } finally {
       setLoading(false);
     }
@@ -81,7 +83,7 @@ export default function CloudPanel() {
       {error ? (
         <div className="admin-card admin-error-box">
           <TriangleAlert />
-          <b>Texnik nosozlik</b>
+          <b>Ma'lumot yuklanmadi</b>
           <p className="muted small">{error}</p>
           <button type="button" className="btn-outline" onClick={load}>
             Qayta urinish

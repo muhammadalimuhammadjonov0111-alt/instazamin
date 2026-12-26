@@ -1,6 +1,6 @@
-import { useState, type ComponentType } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Crown, Settings, ShoppingBag } from 'lucide-react';
+import { useEffect, useRef, useState, type ComponentType, type MouseEvent as ReactMouseEvent } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Crown, GripVertical, Settings, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useLang } from '../lib/useLanguage';
@@ -36,32 +36,78 @@ const navItems: NavItem[] = [
 ];
 
 interface SidebarProps {
-  collapsed: boolean;
-  onToggle: () => void;
+  width: number;
+  onWidthChange: (width: number) => void;
 }
 
-/** Kompyuter uchun chap yon panel - "God-Tier Glass Navigation". */
-export function Sidebar({ collapsed, onToggle }: SidebarProps) {
+const MIN_W = 76;
+const MAX_W = 250;
+
+/** Kompyuter uchun chap yon panel — kengligi sichqoncha bilan sozlanadi. */
+export function Sidebar({ width, onWidthChange }: SidebarProps) {
   const { unread, notifUnread } = useRealtime();
   const { user } = useAuth();
   const { t } = useLang();
+  const navigate = useNavigate();
   const cloudUnread = useCloudUnread();
   const cloudNotifUnread = useCloudNotifUnread();
   const totalUnread = unread + cloudUnread;
   const [moreOpen, setMoreOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{ startX: number; startW: number } | null>(null);
+  const logoClicks = useRef(0);
+  const logoTimer = useRef<number | null>(null);
+
+  const collapsed = width <= 100;
+
+  useEffect(() => {
+    if (!dragging) return;
+    const onMove = (e: MouseEvent) => {
+      if (!dragRef.current) return;
+      const next = Math.min(MAX_W, Math.max(MIN_W, dragRef.current.startW + (e.clientX - dragRef.current.startX)));
+      onWidthChange(next);
+    };
+    const onUp = () => {
+      setDragging(false);
+      dragRef.current = null;
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'ew-resize';
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+    };
+  }, [dragging, onWidthChange]);
+
+  const startDrag = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    dragRef.current = { startX: e.clientX, startW: width };
+    setDragging(true);
+  };
+
+  const handleLogoClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    logoClicks.current += 1;
+    if (logoTimer.current) window.clearTimeout(logoTimer.current);
+    if (logoClicks.current >= 5) {
+      e.preventDefault();
+      logoClicks.current = 0;
+      navigate('/admin');
+      return;
+    }
+    logoTimer.current = window.setTimeout(() => {
+      logoClicks.current = 0;
+    }, 1200);
+  };
 
   return (
-    <aside className="sidebar">
-      <button
-        type="button"
-        className="sidebar-collapse"
-        onClick={onToggle}
-        aria-label={collapsed ? 'Kengaytirish' : "Yig'ish"}
-      >
-        {collapsed ? <ChevronRight /> : <ChevronLeft />}
-      </button>
-
-      <Link to="/" className="logo side-logo">
+    <aside className={`sidebar${dragging ? ' resizing' : ''}`}>
+      <Link to="/" className="logo side-logo" onClick={handleLogoClick} title="InstaZamin">
         <img src="/mock/logo.jpg" alt="" className="side-logo-img" />
         <span className="side-logo-text">InstaZamin</span>
         <SideSparkle className="side-logo-star" />
@@ -84,6 +130,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             to={to}
             end={end}
             className={({ isActive }) => `nav-link icon-${anim}${isActive ? ' active' : ''}`}
+            title={collapsed ? t(labelKey) : undefined}
           >
             {({ isActive }) => (
               <>
@@ -115,6 +162,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           data-more-trigger
           onClick={() => setMoreOpen((v) => !v)}
           aria-expanded={moreOpen}
+          title={collapsed ? t('nav.more') : undefined}
         >
           <span className="nav-icon-wrap">
             <NavMenu className="nav-icon" />
@@ -122,6 +170,19 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <span className="nav-label">{t('nav.more')}</span>
         </button>
       </div>
+
+      <button
+        type="button"
+        className={`sidebar-resize-handle${dragging ? ' active' : ''}`}
+        aria-label="Yon menyu kengligini sozlash"
+        title="Kenglikni sozlash"
+        onMouseDown={startDrag}
+      >
+        <span className="sidebar-resize-line" />
+        <span className="sidebar-resize-grip">
+          <GripVertical size={14} />
+        </span>
+      </button>
     </aside>
   );
 }

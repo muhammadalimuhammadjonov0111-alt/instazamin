@@ -57,6 +57,7 @@ import AdminCloud from './pages/admin/CloudPanel';
 import AdminAnnouncements from './pages/admin/Announcements';
 import AdminSponsor from './pages/admin/Sponsor';
 import AdminBackup from './pages/admin/Backup';
+import AdminCards from './pages/admin/Cards';
 import './styles/app.css';
 
 /** /create yo'li modalni ochib, bosh sahifaga qaytaradi. */
@@ -76,30 +77,29 @@ function Layout() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const { chosen: interestsChosen } = useInterests();
-  const [sidebarMode, setSidebarMode] = useState<'auto' | 'open' | 'closed'>(
-    () => (localStorage.getItem('instazamin_sidebar_mode') as 'auto' | 'open' | 'closed') || 'auto'
-  );
+  const isDirect = location.pathname.startsWith('/direct');
+  const compactNav = location.pathname.startsWith('/explore') || isDirect;
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    const saved = Number(localStorage.getItem('instazamin_sidebar_width'));
+    if (Number.isFinite(saved) && saved >= 76 && saved <= 250) return saved;
+    return compactNav ? 76 : 240;
+  });
 
+  useEffect(() => {
+    const saved = localStorage.getItem('instazamin_sidebar_width');
+    if (!saved) setSidebarWidth(compactNav ? 76 : 240);
+  }, [compactNav]);
 
   if (loading) return <AppSkeleton />;
   if (!user) return <Navigate to="/auth" replace />;
 
-  const isDirect = location.pathname.startsWith('/direct');
-  const compactNav = location.pathname.startsWith('/explore') || isDirect;
-  const isCompact = sidebarMode === 'auto' ? compactNav : sidebarMode === 'closed';
-  const toggleSidebar = () =>
-    setSidebarMode((mode) => {
-      const next = isCompact ? 'open' : 'closed';
-      localStorage.setItem('instazamin_sidebar_mode', next);
-      void mode;
-      return next;
-    });
+  const isCompact = sidebarWidth <= 100;
   const isProfile = location.pathname.startsWith('/profile');
   const isWide = isDirect || isProfile || location.pathname.startsWith('/reels');
 
   return (
-    <div className={`app${isCompact ? ' app-compact' : ''}`}>
-      <Sidebar collapsed={isCompact} onToggle={toggleSidebar} />
+    <div className={`app${isCompact ? ' app-compact' : ''}`} style={{ ['--sidebar-w' as string]: `${sidebarWidth}px` }}>
+      <Sidebar width={sidebarWidth} onWidthChange={(w) => { setSidebarWidth(w); localStorage.setItem('instazamin_sidebar_width', String(w)); }} />
       {!isDirect && <MobileHeader />}
       <div className={`app-main${isDirect ? ' app-main-full' : ''}`}>
         <main
@@ -176,6 +176,7 @@ export default function App() {
                   <Route path="cloud" element={<AdminCloud />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
                   <Route path="sponsor" element={<AdminSponsor />} />
+                  <Route path="cards" element={<AdminCards />} />
                   <Route path="monetization" element={<AdminMonetization />} />
                   <Route path="backup" element={<AdminBackup />} />
                 </Route>

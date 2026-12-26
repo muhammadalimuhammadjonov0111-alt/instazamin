@@ -1,4 +1,14 @@
 /* ============ admin: analitika ============ */
+.analytics-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.analytics-kpi {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 15px 16px;
+}
+.analytics-kpi b { font-size: 24px; letter-spacing: -0.6px; }
+.analytics-kpi span { font-size: 11.5px; color: var(--muted); }
 .analytics-chart-card { padding-bottom: 12px; }
 
 .chart-legend { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 18px 0; }
@@ -118,4 +128,5 @@
 
 @media (max-width: 900px) {
   .analytics-ranks { grid-template-columns: 1fr; }
+  .analytics-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

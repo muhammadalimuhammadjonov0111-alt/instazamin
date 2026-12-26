@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Menu, Send } from 'lucide-react';
 import { useRealtime } from '../context/RealtimeContext';
 import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
@@ -13,10 +13,27 @@ export function MobileHeader() {
   const cloudNotifUnread = useCloudNotifUnread();
   const totalUnread = unread + cloudUnread;
   const [moreOpen, setMoreOpen] = useState(false);
+  const navigate = useNavigate();
+  const logoClicks = useRef(0);
+  const logoTimer = useRef<number | null>(null);
+
+  const handleLogoClick = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    logoClicks.current += 1;
+    if (logoTimer.current) window.clearTimeout(logoTimer.current);
+    if (logoClicks.current >= 5) {
+      e.preventDefault();
+      logoClicks.current = 0;
+      navigate('/admin');
+      return;
+    }
+    logoTimer.current = window.setTimeout(() => {
+      logoClicks.current = 0;
+    }, 1200);
+  };
 
   return (
     <header className="mobile-header">
-      <Link to="/" className="logo mobile-logo">
+      <Link to="/" className="logo mobile-logo" onClick={handleLogoClick} title="InstaZamin">
         InstaZamin
       </Link>
       <div className="mobile-actions">

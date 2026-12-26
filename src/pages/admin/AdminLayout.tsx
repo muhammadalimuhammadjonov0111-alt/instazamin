@@ -3,6 +3,7 @@ import { Link, Navigate, NavLink, Outlet } from 'react-router-dom';
 import {
   ArrowLeft,
   BarChart3,
+  CreditCard,
   Database,
   Flag,
   Images,
@@ -39,6 +40,7 @@ const navItems = [
   { to: '/admin/wishes', label: 'Millioner Buyurtmalari', icon: Lightbulb },
   { to: '/admin/announcements', label: "E'lonlar", icon: Megaphone },
   { to: '/admin/sponsor', label: 'Rasmiy post', icon: Send },
+  { to: '/admin/cards', label: "Karta va To'lovlar", icon: CreditCard },
   { to: '/admin/monetization', label: 'Monetizatsiya', icon: Wallet },
   { to: '/admin/backup', label: 'Zaxira', icon: Database },
   { to: '/admin/cloud', label: 'Bulut boshqaruvi', icon: Cloud },

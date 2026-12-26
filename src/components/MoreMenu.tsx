@@ -1,32 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bookmark, Coins, Crown, EyeOff, LogOut, Palette, Settings, ShoppingBag, Snowflake, Sparkles, Wallet } from 'lucide-react';
+import { Bookmark, LogOut, Palette, Settings, Shield, SlidersHorizontal, Snowflake, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { THEMES, normalizeTheme } from '../lib/themes';
 import { useLang } from '../lib/useLanguage';
-import { useCoins } from '../lib/useCoins';
 import { useStarfield } from '../lib/useStarfield';
-import { CoinShop } from './CoinShop';
 import { SnowToggle } from './NewYearSnow';
-import { AdminMonetization } from './AdminMonetization';
 import '../styles/more-menu.css';
 
 interface MoreMenuProps {
   onClose: () => void;
 }
 
-/** Chap menyudagi "Yana" tugmasi uchun yuqoriga chiqadigan menyu. */
+/** Chap menyudagi "Yana" tugmasi uchun menyu. */
 export function MoreMenu({ onClose }: MoreMenuProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const ref = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState(() => normalizeTheme(localStorage.getItem('theme')));
   const { t } = useLang();
-  const [shopOpen, setShopOpen] = useState(false);
-  const [monetizationOpen, setMonetizationOpen] = useState(false);
-  const balance = useCoins();
   const [starOn, toggleStar] = useStarfield();
+  const isAdmin = user?.username?.toLowerCase() === 'admin';
 
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
@@ -63,101 +58,68 @@ export function MoreMenu({ onClose }: MoreMenuProps) {
       <p className="more-title">Yana</p>
 
       <Link to="/settings" className="more-item" onClick={onClose} role="menuitem">
-        <Settings />
-        <span>{t('nav.settings')}</span>
+        <Settings size={20} />
+        <span>Sozlamalar</span>
       </Link>
-
-      <div className="more-themes">
-        <span className="more-themes-label">
-          <Palette /> {t('more.theme')}
-        </span>
-        <div className="theme-swatches">
-          {THEMES.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              className={`theme-swatch${theme === t.key ? ' active' : ''}`}
-              title={t.label}
-              aria-label={t.label}
-              style={{ background: t.swatch }}
-              onClick={() => changeTheme(t.key)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="more-item more-static">
-        <Snowflake />
-        <span>Qor yog&apos;ishi</span>
-        <SnowToggle />
-      </div>
-
-      <button type="button" className="more-item" onClick={() => setShopOpen(true)} role="menuitem">
-        <Coins />
-        <span>{t('more.zamincoin')}</span>
-        {user?.is_admin ? (
-          <span className="more-mask">
-            <EyeOff /> Maxfiy
-          </span>
-        ) : (
-          <span className="more-balance">{balance.toLocaleString()}</span>
-        )}
-      </button>
-
-      <button type="button" className="more-item" onClick={toggleStar} role="menuitem">
-        <Sparkles />
-        <span>{t('more.starfield')}</span>
-        <span className={`theme-pill${starOn ? ' light' : ''}`}>
-          <i />
-        </span>
-      </button>
 
       <Link to="/profile?tab=saved" className="more-item" onClick={onClose} role="menuitem">
-        <Bookmark />
-        <span>{t('more.saved')}</span>
+        <Bookmark size={20} />
+        <span>Saqlanganlar</span>
       </Link>
 
-      <Link to="/market" className="more-item" onClick={onClose} role="menuitem">
-        <ShoppingBag />
-        <span>Bozor (Market)</span>
-      </Link>
+      <div className="more-group">
+        <div className="more-group-head">
+          <SlidersHorizontal size={18} />
+          <span>Ko‘rinish</span>
+        </div>
 
-      <Link to="/vip" className="more-item" onClick={onClose} role="menuitem">
-        <Crown />
-        <span>VIP &amp; Verified</span>
-        {user?.is_premium && <span className="more-tag">Faol</span>}
-      </Link>
+        <div className="more-themes more-themes-compact">
+          <span className="more-themes-label">
+            <Palette size={16} /> {t('more.theme') || 'Mavzu'}
+          </span>
+          <div className="theme-swatches">
+            {THEMES.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`theme-swatch${theme === item.key ? ' active' : ''}`}
+                title={item.label}
+                aria-label={item.label}
+                style={{ background: item.swatch }}
+                onClick={() => changeTheme(item.key)}
+              />
+            ))}
+          </div>
+        </div>
 
-      <Link to="/premium" className="more-item" onClick={onClose} role="menuitem">
-        <Sparkles />
-        <span>{t('more.premium')}</span>
-        {user?.is_premium && <span className="more-tag">Faol</span>}
-      </Link>
+        <div className="more-item more-static">
+          <Snowflake size={20} />
+          <span>Qor yog‘ishi</span>
+          <SnowToggle />
+        </div>
 
-      {user?.username?.toLowerCase() === 'admin' && (
-        <button
-          type="button"
-          className="more-item"
-          onClick={() => {
-            onClose();
-            setMonetizationOpen(true);
-          }}
-          role="menuitem"
-        >
-          <Wallet />
-          <span>Monetizatsiya Boshqaruvi</span>
+        <button type="button" className="more-item" onClick={toggleStar} role="menuitem">
+          <Sparkles size={20} />
+          <span>Yulduzli tun</span>
+          <span className={`theme-pill${starOn ? ' light' : ''}`}>
+            <i />
+          </span>
         </button>
+      </div>
+
+      {isAdmin && (
+        <Link to="/admin" className="more-item more-item-admin" onClick={onClose} role="menuitem">
+          <Shield size={20} />
+          <span>Admin Panel</span>
+        </Link>
       )}
 
       <div className="more-sep" />
 
       <button type="button" className="more-item danger" onClick={handleLogout} role="menuitem">
-        <LogOut />
-        <span>{t('more.logout')}</span>
+        <LogOut size={20} />
+        <span>Chiqish</span>
       </button>
-
-      {shopOpen && <CoinShop onClose={() => setShopOpen(false)} />}
-      {monetizationOpen && <AdminMonetization onClose={() => setMonetizationOpen(false)} />}
     </div>,
     document.body
   );

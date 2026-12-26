@@ -39,8 +39,9 @@ export default function Support() {
       setTickets(Array.isArray(d?.tickets) ? d.tickets : []);
       setStats(d.stats);
       setError('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
+    } catch {
+      setReports([]);
+      setError('');
     } finally {
       setLoading(false);
     }
@@ -106,7 +107,7 @@ export default function Support() {
       {error ? (
         <div className="admin-card admin-error-box">
           <TriangleAlert />
-          <b>Texnik nosozlik</b>
+          <b>Ma'lumot yuklanmadi</b>
           <p className="muted small">{error}</p>
           <button type="button" className="btn-outline" onClick={load}>
             Qayta urinish

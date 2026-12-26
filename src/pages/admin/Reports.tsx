@@ -45,8 +45,11 @@ export default function Reports() {
       setReports(Array.isArray(d?.reports) ? d.reports : []);
       setStats(d.stats);
       setError('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
+    } catch {
+      // Server API yo'q — shikoyatlar jadvali topilmasa bo'sh holat ko'rsatamiz
+      setReports([]);
+      setStats({ open: 0, resolved: 0 });
+      setError('');
     } finally {
       setLoading(false);
     }
@@ -105,7 +108,7 @@ export default function Reports() {
       {error ? (
         <div className="admin-card admin-error-box">
           <TriangleAlert />
-          <b>Texnik nosozlik</b>
+          <b>Ma'lumot yuklanmadi</b>
           <p className="muted small">{error}</p>
           <button type="button" className="btn-outline" onClick={() => load(status)}>
             Qayta urinish

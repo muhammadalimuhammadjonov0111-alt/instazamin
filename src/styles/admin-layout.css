@@ -38,7 +38,23 @@
   border-radius: 6px;
 }
 
-.admin-nav { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.admin-nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.admin-sidebar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.admin-sidebar::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .admin-nav-link {
   display: flex;
   align-items: center;

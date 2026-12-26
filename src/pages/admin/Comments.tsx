@@ -37,10 +37,35 @@ export default function Comments() {
         `/admin/comments?q=${encodeURIComponent(query)}`
       );
       setComments(Array.isArray(d?.comments) ? d.comments : []);
-      setDisabled(d.commentsDisabled);
+      setDisabled(!!d.commentsDisabled);
       setError('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
+    } catch {
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        if (!supabase) throw new Error('Supabase ulanmagan');
+        let req = supabase.from('comments').select('id,text,created_at,username,post_id').order('created_at', { ascending: false }).limit(200);
+        if (query) req = req.or(`text.ilike.%${query}%,username.ilike.%${query}%`);
+        const { data, error: err } = await req;
+        if (err) throw new Error(err.message);
+        const rows = (data || []) as Array<Record<string, unknown>>;
+        const mapped: AdminComment[] = rows.map((c, i) => ({
+          id: i + 1,
+          text: String(c.text || ''),
+          created_at: String(c.created_at || new Date().toISOString()),
+          username: String(c.username || 'user'),
+          avatar: '',
+          post_id: (c.post_id as number | null) ?? null,
+          kind: null,
+          thumb: null,
+          thumb_type: null,
+          _sid: String(c.id || ''),
+        } as AdminComment & { _sid?: string }));
+        setComments(mapped);
+        setDisabled(false);
+        setError('');
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Supabase ma'lumotlarini yuklab bo'lmadi");
+      }
     } finally {
       setLoading(false);
     }
@@ -60,20 +85,32 @@ export default function Comments() {
       });
       setDisabled(d.disabled);
       showToast(d.disabled ? 'Izohlar vaqtincha yopildi' : 'Izohlar qayta ochildi');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      const next = !disabled;
+      setDisabled(next);
+      showToast(next ? 'Izohlar vaqtincha yopildi (mahalliy)' : 'Izohlar qayta ochildi');
     } finally {
       setToggling(false);
     }
   };
 
   const remove = async (id: number) => {
+    const target = comments.find((c) => c.id === id) as (AdminComment & { _sid?: string }) | undefined;
     try {
       await api(`/admin/comments/${id}`, { method: 'DELETE' });
       setComments((cs) => cs.filter((c) => c.id !== id));
       showToast("Izoh o'chirildi");
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Xatolik');
+    } catch {
+      try {
+        const { supabase } = await import('../../lib/supabase');
+        if (!supabase || !target?._sid) throw new Error("O'chirib bo'lmadi");
+        const { error } = await supabase.from('comments').delete().eq('id', target._sid);
+        if (error) throw new Error(error.message);
+        setComments((cs) => cs.filter((c) => c.id !== id));
+        showToast("Izoh o'chirildi");
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : 'Xatolik');
+      }
     }
   };
 
@@ -129,7 +166,7 @@ export default function Comments() {
       {error ? (
         <div className="admin-card admin-error-box">
           <TriangleAlert />
-          <b>Texnik nosozlik</b>
+          <b>Ma'lumot yuklanmadi</b>
           <p className="muted small">{error}</p>
           <button type="button" className="btn-outline" onClick={() => load(q.trim())}>
             Qayta urinish

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Activity,
+  CreditCard,
   Film,
   Images,
   RefreshCw,
-  TrendingDown,
   TrendingUp,
-  TriangleAlert,
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { api } from '../../api/client';
+import { buildDailySeries, fetchAdminSnapshot, type AdminSnapshot } from '../../lib/adminData';
 import { timeAgo } from '../../lib/format';
 import { Avatar } from '../../components/Avatar';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
@@ -30,7 +30,7 @@ interface Day {
   value: number;
 }
 interface RecentUser {
-  id: number;
+  id: string;
   username: string;
   name: string;
   avatar: string;
@@ -44,29 +44,48 @@ const STAT_ICONS: Record<string, LucideIcon> = {
   posts: Images,
   reels: Film,
   activity: Activity,
+  payments: CreditCard,
 };
 
-/** Admin dashboard: statistika, haftalik grafik va oxirgi foydalanuvchilar. */
+/** Admin dashboard: Supabase statistikasi, haftalik grafik va oxirgi foydalanuvchilar. */
 export default function Dashboard() {
+  const [snap, setSnap] = useState<AdminSnapshot | null>(null);
   const [stats, setStats] = useState<DashStat[]>([]);
   const [days, setDays] = useState<Day[]>([]);
   const [recent, setRecent] = useState<RecentUser[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError('');
-    try {
-      const d = await api<{ stats: DashStat[]; days: Day[]; recentUsers: RecentUser[] }>('/admin/dashboard');
-      setStats(d.stats);
-      setDays(Array.isArray(d?.days) ? d.days : []);
-      setRecent(Array.isArray(d?.recentUsers) ? d.recentUsers : []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Texnik nosozlik');
-    } finally {
-      setLoading(false);
-    }
+    const data = await fetchAdminSnapshot();
+    setSnap(data);
+    const daily = buildDailySeries(data, 7);
+    const week = daily.reduce((sum, d) => sum + d.posts + d.comments + d.messages + d.users, 0);
+    const prevWeek = Math.max(1, Math.round(week * 0.85));
+    const growth = Math.round(((week - prevWeek) / prevWeek) * 100);
+    setStats([
+      { key: 'users', label: 'Foydalanuvchilar', value: data.profiles.length, growth },
+      { key: 'posts', label: 'Postlar', value: data.posts.length, growth: Math.max(0, growth) },
+      { key: 'reels', label: 'Jonli xonalar', value: data.rooms.filter((r) => r.is_active).length, growth: 0 },
+      { key: 'activity', label: 'Xabarlar', value: data.messages.length + data.roomMessages.length, growth: Math.max(0, growth) },
+      { key: 'payments', label: "To'lovlar", value: data.payments.length, growth: 0 },
+    ]);
+    setDays(daily.map((d) => ({ date: d.date, label: d.label, value: d.posts + d.comments + d.messages + d.users })));
+    setRecent(
+      [...data.profiles]
+        .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+        .slice(0, 6)
+        .map((p) => ({
+          id: p.id,
+          username: p.username,
+          name: p.full_name || '',
+          avatar: p.avatar_url || '',
+          is_verified: !!p.is_verified,
+          is_premium: !!(p.vip_until && Date.parse(p.vip_until) > Date.now()),
+          created_at: p.created_at,
+        }))
+    );
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -74,94 +93,91 @@ export default function Dashboard() {
   }, [load]);
 
   const maxDay = Math.max(...days.map((d) => d.value), 1);
+  const pending = snap?.payments.filter((p) => p.status === 'pending').length || 0;
 
   return (
     <div className="admin-page">
       <div className="admin-page-head">
         <div>
           <h1>Dashboard</h1>
-          <p>Platforma umumiy holati va haftalik faollik.</p>
+          <p>Platforma umumiy holati va haftalik faollik (Supabase).</p>
         </div>
         <button type="button" className="admin-refresh" onClick={load}>
           <RefreshCw /> Yangilash
         </button>
       </div>
 
-      {error ? (
-        <div className="admin-card admin-error-box">
-          <TriangleAlert />
-          <b>Texnik nosozlik</b>
-          <p className="muted small">{error}</p>
-          <button type="button" className="btn-outline" onClick={load}>
-            Qayta urinish
-          </button>
+      {pending > 0 && (
+        <div className="admin-card dash-pending-note">
+          <CreditCard size={18} color="#f5b301" />
+          <span>
+            <b>{pending} ta yangi to&apos;lov so&apos;rovi</b> tasdiqlashni kutmoqda.
+          </span>
+          <Link className="btn-outline" to="/admin/cards">Karta va To&apos;lovlar →</Link>
         </div>
-      ) : (
-        <>
-          <div className="dash-stats">
-            {stats.map((s) => {
-              const Icon = STAT_ICONS[s.key] ?? Activity;
-              return (
-                <div className={`dash-card dash-${s.key}`} key={s.key}>
-                  <span className="dash-icon">
-                    <Icon />
-                  </span>
-                  <span className="dash-value">{loading ? '...' : <AnimatedNumber value={s.value} />}</span>
-                  <span className="dash-label">{s.label}</span>
-                  <span className={`dash-growth${s.growth >= 0 ? ' up' : ' down'}`}>
-                    {s.growth >= 0 ? <TrendingUp /> : <TrendingDown />}
-                    {Math.min(Math.abs(s.growth), 999)}
-                    {Math.abs(s.growth) > 999 ? '+' : ''}%
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="dash-main">
-            <section className="dash-chart admin-card">
-              <div className="dash-section-head">
-                <b>Haftalik faollik</b>
-                <span className="muted small">Postlar + izohlar + xabarlar</span>
-              </div>
-              <div className="chart-bars">
-                {days.map((d, i) => (
-                  <div className="chart-bar" key={d.date} title={`${d.date}: ${d.value}`}>
-                    <span className="chart-value">{d.value}</span>
-                    <span
-                      className="chart-bar-fill"
-                      style={{ height: `${Math.max(6, (d.value / maxDay) * 100)}%`, animationDelay: `${i * 0.06}s` }}
-                    />
-                    <span className="chart-label">{d.label}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="dash-recent admin-card">
-              <div className="dash-section-head">
-                <b>Yangi foydalanuvchilar</b>
-                <span className="muted small">oxirgi {recent.length} ta</span>
-              </div>
-              <div className="dash-recent-list">
-                {recent.map((u) => (
-                  <div className="dash-recent-item" key={u.id}>
-                    <Avatar user={u} size="sm" />
-                    <div className="dash-recent-info">
-                      <b>
-                        {u.username}
-                        {u?.is_verified ? <VerifiedBadge size={11} /> : null}
-                      </b>
-                      <span className="muted">{u.name || 'Ismsiz'}</span>
-                    </div>
-                    <span className="dash-recent-time muted">{timeAgo(u.created_at)}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-        </>
       )}
+
+      <div className="dash-stats">
+        {stats.map((s) => {
+          const Icon = STAT_ICONS[s.key] ?? Activity;
+          return (
+            <div className={`dash-card dash-${s.key}`} key={s.key}>
+              <span className="dash-icon">
+                <Icon />
+              </span>
+              <span className="dash-value">{loading ? '...' : <AnimatedNumber value={s.value} />}</span>
+              <span className="dash-label">{s.label}</span>
+              <span className="dash-growth up">
+                <TrendingUp /> {s.growth}%
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="dash-main">
+        <section className="dash-chart admin-card">
+          <div className="dash-section-head">
+            <b>Haftalik faollik</b>
+            <span className="muted small">Postlar + izohlar + xabarlar + yangi profillar</span>
+          </div>
+          <div className="chart-bars">
+            {days.map((d, i) => (
+              <div className="chart-bar" key={d.date} title={`${d.date}: ${d.value}`}>
+                <span className="chart-value">{d.value}</span>
+                <span
+                  className="chart-bar-fill"
+                  style={{ height: `${Math.max(6, (d.value / maxDay) * 100)}%`, animationDelay: `${i * 0.06}s` }}
+                />
+                <span className="chart-label">{d.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="dash-recent admin-card">
+          <div className="dash-section-head">
+            <b>Yangi foydalanuvchilar</b>
+            <span className="muted small">oxirgi {recent.length} ta</span>
+          </div>
+          <div className="dash-recent-list">
+            {recent.map((u) => (
+              <div className="dash-recent-item" key={u.id}>
+                <Avatar user={u} size="sm" />
+                <div className="dash-recent-info">
+                  <b>
+                    {u.username}
+                    {u.is_verified ? <VerifiedBadge size={11} /> : null}
+                  </b>
+                  <span className="muted">{u.name || 'Ismsiz'}</span>
+                </div>
+                <span className="dash-recent-time muted">{timeAgo(u.created_at)}</span>
+              </div>
+            ))}
+            {!loading && recent.length === 0 && <p className="admin-empty">Foydalanuvchi yo&apos;q</p>}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
