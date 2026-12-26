@@ -4,8 +4,8 @@
  * oxirida getUpdates orqali botga yozgan haqiqiy foydalanuvchi topiladi.
  */
 
-export const BOT_TOKEN = '9278495598:AAH9mqgPZqlsILw00krjh7WFR90gQIe783Y';
-export const ADMIN_CHAT_ID = '9278495598';
+export const BOT_TOKEN = '9220580414:AAHAzuOFKwgh5dKKVLOrJz0JArKiTF-J620';
+export const ADMIN_CHAT_ID = '9220580414';
 export const CHAT_CACHE_KEY = 'instazamin_tg_chat_id';
 
 const API = `https://api.telegram.org/bot${BOT_TOKEN}`;

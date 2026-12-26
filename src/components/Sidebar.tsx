@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Crown, ShoppingBag } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, Settings, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useLang } from '../lib/useLanguage';
@@ -31,6 +31,7 @@ const navItems: NavItem[] = [
   { to: '/activity', labelKey: 'nav.activity', icon: NavHeart, anim: 'activity' },
   { to: '/market', labelKey: 'nav.market', icon: ShoppingBag, anim: 'market' },
   { to: '/vip', labelKey: 'nav.vip', icon: Crown, anim: 'vip' },
+  { to: '/settings', labelKey: 'nav.settings', icon: Settings, anim: 'settings' },
   { to: '/profile', labelKey: 'nav.profile', avatar: true, anim: 'profile' },
 ];
 
@@ -105,10 +106,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           </NavLink>
         ))}
       </nav>
-  const cloudUnread = useCloudUnread();
-  const cloudNotifUnread = useCloudNotifUnread();
-  const totalUnread = unread + cloudUnread;
-  const [moreOpen, setMoreOpen] = useState(false);
+
       <div className="side-more">
         {moreOpen && <MoreMenu onClose={() => setMoreOpen(false)} />}
         <button
@@ -124,10 +122,6 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <span className="nav-label">{t('nav.more')}</span>
         </button>
       </div>
-
-  const cloudUnread = useCloudUnread();
-  const cloudNotifUnread = useCloudNotifUnread();
-  const totalUnread = unread + cloudUnread;
-  const [moreOpen, setMoreOpen] = useState(false);    </aside>
+    </aside>
   );
 }

@@ -20,7 +20,7 @@ const env: Record<string, string | undefined> =
 
 /** Bot tokeni: avval TELEGRAM_BOT_TOKEN env, aks holda ishlaydigan token. */
 const BOT_TOKEN =
-  env.TELEGRAM_BOT_TOKEN || '9278495598:AAH9mqgPZqlsILw00krjh7WFR90gQIe783Y';
+  env.TELEGRAM_BOT_TOKEN || '9220580414:AAHAzuOFKwgh5dKKVLOrJz0JArKiTF-J620';
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 const BOT_USERNAME = env.TELEGRAM_BOT_USERNAME || 'instazamin_bot';
 const APP_URL = env.APP_URL || 'https://instazamin.vercel.app';
