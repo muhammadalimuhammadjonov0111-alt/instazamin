@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { sendTelegramMessage, sendTelegramPhoto } from '../utils/telegram';
-import { generateOtpCardBlob, OTP_CARD_CAPTION } from '../utils/otpCardCanvas';
+import { generateOtpCardBlob } from '../utils/otpCardCanvas';
 import '../styles/two-step.css';
 
 /*
@@ -48,7 +48,7 @@ async function deliverCode(input: {
   telegram?: string;
 }): Promise<boolean> {
   try {
-    const blob = await generateOtpCardBlob({
+    const card = await generateOtpCardBlob({
       code: input.code,
       username: input.username,
       telegram: input.telegram,
@@ -57,7 +57,7 @@ async function deliverCode(input: {
       issuedAt: new Date(),
       expiresInMs: TTL_MS,
     });
-    if (await sendTelegramPhoto(blob, OTP_CARD_CAPTION)) return true;
+    if (await sendTelegramPhoto(card.blob, card.caption)) return true;
   } catch {
     /* canvas ishlamasa — matn xabari bilan davom etamiz */
   }
