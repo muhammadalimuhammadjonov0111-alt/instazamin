@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Play, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import { getPrefs } from '../lib/usePrefs';
 import '../styles/post-video.css';
 
@@ -16,10 +16,32 @@ export function PostVideo({ src, onDoubleTap }: PostVideoProps) {
   const [paused, setPaused] = useState(!prefs.autoplay);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [offlineBlocked, setOfflineBlocked] = useState(false);
+
+  useEffect(() => {
+    const on = () => {
+      setIsOnline(true);
+      setOfflineBlocked(false);
+      const v = videoRef.current;
+      if (v && v.paused) {
+        v.play().catch(() => {});
+        setPaused(false);
+      }
+    };
+    const off = () => setIsOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
 
   const togglePlay = () => {
     const v = videoRef.current;
     if (!v) return;
+    if (offlineBlocked && !navigator.onLine) return;
     if (v.paused) {
       v.play().catch(() => {});
       setPaused(false);
@@ -65,13 +87,31 @@ export function PostVideo({ src, onDoubleTap }: PostVideoProps) {
         onClick={handleClick}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
-          if (v.duration) setProgress((v.currentTime / v.duration) * 100);
+          if (v.duration) {
+            const ratio = v.currentTime / v.duration;
+            setProgress(ratio * 100);
+            if (!navigator.onLine && ratio >= 0.3) {
+              v.pause();
+              setPaused(true);
+              setOfflineBlocked(true);
+            }
+          }
         }}
       />
-      {paused && (
+      {paused && !offlineBlocked && (
         <span className="video-play-overlay">
           <Play fill="currentColor" />
         </span>
+      )}
+      {offlineBlocked && !isOnline && (
+        <div className="video-offline-gate" role="status" aria-live="polite">
+          <div className="video-offline-gate-card">
+            <span className="video-offline-gate-icon"><WifiOff size={22} /></span>
+            <b>Internet kerak</b>
+            <p>🌐 Videoning davomini ko‘rish uchun internetga ulaning</p>
+            <span className="video-offline-gate-hint">Internet yonganda video avtomatik davom etadi</span>
+          </div>
+        </div>
       )}
       <button
         type="button"

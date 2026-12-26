@@ -60,3 +60,57 @@
   box-shadow: 0 0 8px rgba(255, 215, 94, 0.8);
   transition: width 0.15s linear;
 }
+
+/* Offline 30% gate */
+.video-offline-gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 10, 18, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 4;
+}
+.video-offline-gate-card {
+  max-width: 320px;
+  width: 100%;
+  padding: 20px 18px;
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(15, 20, 34, 0.78);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.12);
+  color: #f8fafc;
+}
+.video-offline-gate-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  color: #fbbf24;
+}
+.video-offline-gate-card b {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: #fff;
+}
+.video-offline-gate-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(241,245,249,0.9);
+}
+.video-offline-gate-hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  color: rgba(253,230,138,0.82);
+}

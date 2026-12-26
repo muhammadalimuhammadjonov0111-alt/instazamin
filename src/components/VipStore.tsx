@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLang } from '../lib/useLanguage';
 import { useToast } from '../context/ToastContext';
 import {
   SERVICE_LABELS,
@@ -56,6 +57,7 @@ interface VipStoreProps {
 export function VipStore({ onClose }: VipStoreProps) {
   const { user } = useAuth();
   const { showToast } = useToast();
+  const { t } = useLang();
   const [profile, setProfile] = useState<VipProfile | null>(null);
   const [requests, setRequests] = useState<PaymentRequest[]>([]);
   const [selected, setSelected] = useState<(typeof VIP_PLANS)[number] | null>(null);
@@ -125,8 +127,8 @@ export function VipStore({ onClose }: VipStoreProps) {
           <span className="vip-store-eyebrow">
             <Sparkles size={13} /> 2027 Royal Luxury
           </span>
-          <h1>VIP Obuna &amp; Verified Nishon</h1>
-          <p>Rasmiy tasdiqlash nishoni, oltin VIP maqomi va biznes imtiyozlari</p>
+          <h1>{t('vip.title', 'VIP Obuna & Verified Nishon')}</h1>
+          <p>{t('vip.subtitle', 'Rasmiy tasdiqlash nishoni, oltin VIP maqomi va biznes imtiyozlari')}</p>
         </div>
         {onClose && (
           <button type="button" className="vip-store-close" onClick={onClose} aria-label="Yopish">
@@ -138,12 +140,12 @@ export function VipStore({ onClose }: VipStoreProps) {
       <div className="vip-status-bar">
         <span className={`vip-status-chip glass${verifiedActive ? ' on verified' : ''}`}>
           <span className="vip-status-chip-icon"><BadgeCheck size={15} /></span>
-          <span className="vip-status-chip-label">Verified</span>
+          <span className="vip-status-chip-label">{t('vip.verified', 'Verified')}</span>
           <b>{verifiedActive ? 'Faol' : 'Faol emas'}</b>
         </span>
         <span className={`vip-status-chip glass${vipActive ? ' on vip' : ''}`}>
           <span className="vip-status-chip-icon"><Crown size={15} /></span>
-          <span className="vip-status-chip-label">VIP</span>
+          <span className="vip-status-chip-label">{t('vip.vip', 'VIP')}</span>
           <b>
             {vipActive && profile?.vip_until
               ? `${new Date(profile.vip_until).toLocaleDateString('uz-UZ')} gacha`
@@ -187,7 +189,7 @@ export function VipStore({ onClose }: VipStoreProps) {
                 onClick={() => setSelected(plan)}
               >
                 {plan.key === 'vip' ? <Crown size={16} /> : <CreditCard size={16} />}
-                <span>Tanlash va to‘lash</span>
+                <span>{t('vip.choose', 'Tanlash va to‘lash')}</span>
               </button>
             </article>
           );
@@ -197,7 +199,7 @@ export function VipStore({ onClose }: VipStoreProps) {
       <section className="vip-store-info">
         <ShieldCheck size={20} className="vip-store-info-icon" />
         <div>
-          <b>Halol va shaffof to‘lov</b>
+          <b>{t('vip.honest', 'Halol va shaffof to‘lov')}</b>
           <p>
             To‘lov cheki yuborilgandan so‘ng Admin 5–15 daqiqa ichida tekshirib tasdiqlaydi va profilingizda VIP /
             Verified maqomi avtomatik yonadi.
@@ -207,7 +209,7 @@ export function VipStore({ onClose }: VipStoreProps) {
 
       {requests.length > 0 && (
         <section className="vip-requests">
-          <h3>Mening to‘lov so‘rovlarim</h3>
+          <h3>{t('vip.my_requests', 'Mening to‘lov so‘rovlarim')}</h3>
           <div className="vip-request-list">
             {requests.slice(0, 8).map((r) => (
               <div className="vip-request" key={r.id}>

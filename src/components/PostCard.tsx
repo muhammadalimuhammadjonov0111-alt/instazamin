@@ -341,7 +341,7 @@ export function PostCard({ post, onRemoved, top = false }: PostCardProps) {
           <div key={heartKey} className="heart-pop show">
             <HeartIcon fill="currentColor" strokeWidth={0} />
             <span className="heart-sparks">
-              {Array.from({ length: 8 }, (_, i) => (
+              {Array.from({ length: 14 }, (_, i) => (
                 <i key={i} style={{ '--i': i } as CSSProperties} />
               ))}
             </span>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BadgeCheck, Bookmark, Cloud, Heart, MessageCircle, Reply, Send, Trash2, Volume2, VolumeX, X } from 'lucide-react';
+import { BadgeCheck, Bookmark, Cloud, Heart, MessageCircle, Reply, Send, Trash2, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { timeAgo } from '../lib/format';
 import {
@@ -56,6 +56,27 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
   const [videoPaused, setVideoPaused] = useState(true);
   const [videoMuted, setVideoMuted] = useState(true);
   const [videoProgress, setVideoProgress] = useState(0);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [offlineBlocked, setOfflineBlocked] = useState(false);
+
+  useEffect(() => {
+    const on = () => {
+      setIsOnline(true);
+      setOfflineBlocked(false);
+      const v = videoRef.current;
+      if (v && v.paused) {
+        v.play().catch(() => {});
+        setVideoPaused(false);
+      }
+    };
+    const off = () => setIsOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
 
   const postUrl = `${window.location.origin}/post/${post.id}`;
 
@@ -167,6 +188,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
   const toggleVideoPlay = () => {
     const v = videoRef.current;
     if (!v) return;
+    if (offlineBlocked && !navigator.onLine) return;
     if (v.paused) {
       v.play().catch(() => {});
       setVideoPaused(false);
@@ -271,10 +293,28 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
                 onPause={() => setVideoPaused(true)}
                 onTimeUpdate={(e) => {
                   const v = e.currentTarget;
-                  if (v.duration) setVideoProgress((v.currentTime / v.duration) * 100);
+                  if (v.duration) {
+                    const ratio = v.currentTime / v.duration;
+                    setVideoProgress(ratio * 100);
+                    if (!navigator.onLine && ratio >= 0.3) {
+                      v.pause();
+                      setVideoPaused(true);
+                      setOfflineBlocked(true);
+                    }
+                  }
                 }}
               />
-              {videoPaused && <span className="cloud-video-play" aria-hidden="true" />}
+              {videoPaused && !offlineBlocked && <span className="cloud-video-play" aria-hidden="true" />}
+              {offlineBlocked && !isOnline && (
+                <div className="video-offline-gate" role="status" aria-live="polite">
+                  <div className="video-offline-gate-card">
+                    <span className="video-offline-gate-icon"><WifiOff size={22} /></span>
+                    <b>Internet kerak</b>
+                    <p>🌐 Videoning davomini ko‘rish uchun internetga ulaning</p>
+                    <span className="video-offline-gate-hint">Internet yonganda video avtomatik davom etadi</span>
+                  </div>
+                </div>
+              )}
               <button
                 type="button"
                 className="cloud-video-sound"
@@ -294,7 +334,7 @@ export function CloudPostCard({ post }: { post: CloudPost }) {
             <div key={heartKey} className="heart-pop show">
               <Heart fill="currentColor" strokeWidth={0} />
               <span className="heart-sparks">
-                {Array.from({ length: 8 }, (_, i) => (
+                {Array.from({ length: 14 }, (_, i) => (
                   <i key={i} style={{ '--i': i } as React.CSSProperties} />
                 ))}
               </span>

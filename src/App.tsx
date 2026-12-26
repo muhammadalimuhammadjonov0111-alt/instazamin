@@ -24,7 +24,6 @@ import { AmbientOrbs } from './components/AmbientOrbs';
 import { Starfield } from './components/Starfield';
 import { Aurora, MagicTrail } from './components/WinterMagic';
 import { ScrollProgress } from './components/ScrollProgress';
-import { FaceUnlock } from './components/FaceUnlock';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PinLock } from './components/PinLock';
 import { AppSkeleton } from './components/Skeleton';
@@ -120,7 +119,6 @@ function Layout() {
 
 /** Faqat routing: qaysi yo'l qaysi sahifani ko'rsatadi. */
 export default function App() {
-  const [unlocked, setUnlocked] = useState(false);
   return (
     <AuthProvider>
       <ToastProvider>
@@ -135,7 +133,6 @@ export default function App() {
             <Aurora />
             <MagicTrail />
             <ScrollProgress />
-            {!unlocked && <FaceUnlock onDone={() => setUnlocked(true)} />}
             <BrowserRouter>
               <ClickRipple />
               <CoinBurst />

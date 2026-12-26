@@ -39,6 +39,13 @@ const uz: Dict = {
   'settings.title': 'Sozlamalar',
   'settings.language': 'Ilova tili',
   'settings.languageDesc': "InstaZamin tugmalari va matnlarini o'zingizga qulay tilda ko'ring",
+  'vip.title': 'VIP Obuna & Verified Nishon',
+  'vip.subtitle': 'Rasmiy tasdiqlash nishoni, oltin VIP maqomi va biznes imtiyozlari',
+  'vip.choose': 'Tanlash va to‘lash',
+  'vip.verified': 'Verified',
+  'vip.vip': 'VIP',
+  'vip.honest': 'Halol va shaffof to‘lov',
+  'vip.my_requests': 'Mening to‘lov so‘rovlarim',
   'settings.appearance': "Ko'rinish",
   'settings.account': 'Hisob',
   'settings.archive': 'Arxiv',
@@ -146,6 +153,13 @@ const kz: Dict = {
   'settings.title': 'Параметрлер',
   'settings.language': 'Қолданба тілі',
   'settings.languageDesc': 'InstaZamin түймелері мен мәтіндерін өзіңізге ыңғайлы тілде көріңіз',
+  'vip.title': 'VIP Жазылым & Verified Белгісі',
+  'vip.subtitle': 'Ресми растау белгісі, алтын VIP мәртебесі және бизнес артықшылықтары',
+  'vip.choose': 'Таңдау және төлеу',
+  'vip.verified': 'Verified',
+  'vip.vip': 'VIP',
+  'vip.honest': 'Адал және ашық төлем',
+  'vip.my_requests': 'Менің төлем сұрауларым',
   'settings.appearance': 'Көрініс',
   'settings.account': 'Аккаунт',
   'settings.archive': 'Мұрағат',
@@ -246,6 +260,13 @@ const ru: Dict = {
   'settings.title': 'Настройки',
   'settings.language': 'Язык приложения',
   'settings.languageDesc': 'Смотрите кнопки и тексты InstaZamin на удобном для вас языке',
+  'vip.title': 'VIP Подписка и Значок Verified',
+  'vip.subtitle': 'Официальный значок подтверждения, золотой VIP-статус и бизнес-привилегии',
+  'vip.choose': 'Выбрать и оплатить',
+  'vip.verified': 'Verified',
+  'vip.vip': 'VIP',
+  'vip.honest': 'Честная и прозрачная оплата',
+  'vip.my_requests': 'Мои запросы на оплату',
   'settings.appearance': 'Внешний вид',
   'settings.account': 'Аккаунт',
   'settings.archive': 'Архив',
@@ -346,6 +367,13 @@ const en: Dict = {
   'settings.title': 'Settings',
   'settings.language': 'App language',
   'settings.languageDesc': 'See InstaZamin buttons and texts in the language that suits you best.',
+  'vip.title': 'VIP Subscription & Verified Badge',
+  'vip.subtitle': 'Official verification badge, golden VIP status, and business benefits',
+  'vip.choose': 'Choose and pay',
+  'vip.verified': 'Verified',
+  'vip.vip': 'VIP',
+  'vip.honest': 'Honest and transparent payment',
+  'vip.my_requests': 'My payment requests',
   'settings.appearance': 'Appearance',
   'settings.account': 'Account',
   'settings.archive': 'Archive',
@@ -427,7 +455,7 @@ const en: Dict = {
 };
 
 
-const tr: Dict = { ...en, 'nav.home': 'Ana sayfa', 'nav.search': 'Ara', 'nav.messages': 'Mesajlar', 'nav.profile': 'Profil', 'nav.settings': 'Ayarlar', 'settings.title': 'Ayarlar', 'settings.language': 'Uygulama dili', 'settings.languageDesc': 'InstaZamin düğmelerini ve metinlerini size uygun dilde görün.' };
+const tr: Dict = { ...en, 'nav.home': 'Ana sayfa', 'nav.search': 'Ara', 'nav.messages': 'Mesajlar', 'nav.profile': 'Profil', 'nav.settings': 'Ayarlar', 'settings.title': 'Ayarlar', 'settings.language': 'Uygulama dili', 'settings.languageDesc': 'InstaZamin düğmelerini ve metinlerini size uygun dilde görün.', 'vip.title': 'VIP Abonelik ve Doğrulanmış Rozet', 'vip.subtitle': 'Resmi doğrulama rozeti, altın VIP durumu ve iş avantajları', 'vip.choose': 'Seç ve öde', 'vip.honest': 'Dürüst ve şeffaf ödeme', 'vip.my_requests': 'Ödeme taleplerim' };
 const ar: Dict = { ...en, 'nav.home': 'الرئيسية', 'nav.search': 'بحث', 'nav.messages': 'الرسائل', 'nav.profile': 'الملف الشخصي', 'nav.settings': 'الإعدادات', 'settings.title': 'الإعدادات', 'settings.language': 'لغة التطبيق', 'settings.languageDesc': 'اعرض أزرار ونصوص InstaZamin باللغة التي تناسبك.' };
 const de: Dict = { ...en, 'nav.home': 'Startseite', 'nav.search': 'Suche', 'nav.messages': 'Nachrichten', 'nav.profile': 'Profil', 'nav.settings': 'Einstellungen', 'settings.title': 'Einstellungen', 'settings.language': 'App-Sprache', 'settings.languageDesc': 'Sieh dir die Schaltflächen und Texte von InstaZamin in deiner bevorzugten Sprache an.' };
 const es: Dict = { ...en, 'nav.home': 'Inicio', 'nav.search': 'Buscar', 'nav.messages': 'Mensajes', 'nav.profile': 'Perfil', 'nav.settings': 'Configuración', 'settings.title': 'Configuración', 'settings.language': 'Idioma de la app', 'settings.languageDesc': 'Mira los botones y textos de InstaZamin en el idioma que prefieras.' };

@@ -19,9 +19,11 @@ export function OfflineBanner() {
 
   if (!offline) return null;
   return (
-    <div className="offline-banner" role="alert">
-      <WifiOff /> Internet aloqasi uzildi!
-      <span className="offline-banner-sub">Ba'zi ma'lumotlar yangilanmasligi mumkin</span>
+    <div className="offline-banner" role="status" aria-live="polite">
+      <span className="offline-banner-pill">
+        <WifiOff size={14} />
+        <span>Offline rejim — keshlangan ma'lumotlar</span>
+      </span>
     </div>
   );
 }
