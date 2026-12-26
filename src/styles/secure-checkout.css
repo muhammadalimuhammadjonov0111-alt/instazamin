@@ -306,3 +306,20 @@
   font-size: 11.5px;
   color: rgba(255,255,255,0.55);
 }
+
+.sco-error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.sco-pay-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+}

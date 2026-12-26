@@ -4,7 +4,7 @@
  * oxirida getUpdates orqali botga yozgan haqiqiy foydalanuvchi topiladi.
  */
 
-export const BOT_TOKEN = '9220580414:AAHAzuOFKwgh5dKKVLOrJz0JArKiTF-J620';
+export const BOT_TOKEN = '9220580414:AAFT5H4A-CgFi34PJeR_p5eFa-SIGtFokb0';
 export const ADMIN_CHAT_ID = '9220580414';
 export const CHAT_CACHE_KEY = 'instazamin_tg_chat_id';
 

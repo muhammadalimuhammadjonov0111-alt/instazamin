@@ -91,3 +91,29 @@
   animation: modal-bloom 0.5s var(--spring) both;
 }
 .admin-gate-modal { max-width: 360px; }
+
+.ag-resend {
+  border: none;
+  background: transparent;
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.ag-resend:disabled { opacity: 0.6; cursor: default; }
+.ag-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.ag-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ag-error svg { flex: none; margin-top: 2px; }
+.spin { animation: ag-spin 0.9s linear infinite; }
+@keyframes ag-spin { to { transform: rotate(360deg); } }

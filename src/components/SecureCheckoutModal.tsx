@@ -56,6 +56,7 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
 
   const [intlName, setIntlName] = useState('');
   const [intlReceipt, setIntlReceipt] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     void fetchPaymentReceiver().then(setReceiver);
@@ -93,12 +94,24 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
     reader.readAsDataURL(file);
   };
 
+  const cardNameOk = cardName.trim().length >= 3;
+  const cardLast4Ok = cardLast4.replace(/\D/g, '').length === 4;
+  const cardReceiptOk = !!receiptFile;
+  const canSubmitCard = cardNameOk && cardLast4Ok && cardReceiptOk && !busy;
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    setError('');
     let receiptNote = '';
     if (openMethod === 'card') {
-      if (!cardName.trim() || !cardLast4.trim()) return;
-      if (!cardReceipt.trim() && !receiptFile) return;
+      if (!cardReceiptOk) {
+        setError("❌ Avval kartaga to'lov qiling va chek rasmini yuklang!");
+        return;
+      }
+      if (!cardNameOk || !cardLast4Ok) {
+        setError("❌ To'lovchi ismi (kamida 3 harf) va karta oxirgi 4 raqamini to'liq kiriting!");
+        return;
+      }
       receiptNote = [
         'Usul: Uzcard/Humo (Payme/Click/Uzum)',
         `Qabul qiluvchi: ${receiver.cardHolder || 'Admin'} ${receiver.cardNumber ? '(' + receiver.cardNumber + ')' : ''}`.trim(),
@@ -110,7 +123,10 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
         .filter(Boolean)
         .join(' | ');
     } else if (openMethod === 'international') {
-      if (!intlName.trim()) return;
+      if (!intlName.trim()) {
+        setError("❌ To'lovchi ismini kiriting!");
+        return;
+      }
       receiptNote = [
         'Usul: Visa/Mastercard (xalqaro)',
         `To'lovchi: ${intlName.trim()}`,
@@ -310,8 +326,9 @@ export function SecureCheckoutModal({ order, onClose, onConfirm }: Props) {
                       rows={2}
                     />
                   </label>
-                  <p className="sco-hint"><ImagePlus size={13} /> Chek rasmi yoki izohdan kamida bittasini kiriting.</p>
-                  <button type="submit" className="sco-pay-btn" disabled={busy}>
+                  <p className="sco-hint"><ImagePlus size={13} /> Chek rasmi majburiy. Ism (kamida 3 harf) va karta oxirgi 4 raqami to‘liq bo‘lsin.</p>
+                  {error && openMethod === 'card' && <p className="sco-error" role="alert">{error}</p>}
+                  <button type="submit" className="sco-pay-btn" disabled={openMethod === 'card' ? !canSubmitCard : (busy || !intlName.trim())}>
                     <ShieldCheck size={15} /> {busy ? 'Yuborilmoqda...' : "To'lovni tasdiqlashga yuborish"}
                   </button>
                 </div>

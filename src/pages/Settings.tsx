@@ -209,8 +209,27 @@ export default function Settings() {
     <>
       <h2 className="page-title">{t('settings.title')}</h2>
 
-      <div className="settings-section">
-        <p className="settings-section-title"><span className="settings-section-num">1</span> Profil</p>
+      <div className="settings-tabs" aria-label="Sozlamalar bo'limlari">
+        {([
+          ['sec-profile', 'Profil va Akkaunt'],
+          ['sec-language', 'Ilova tili'],
+          ['sec-appearance', "Ko'rinish"],
+          ['sec-live', 'Jonli Xona'],
+          ['sec-notifications', 'Xabarnomalar va Ilova'],
+        ] as const).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className="settings-tab"
+            onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="settings-section" id="sec-profile">
+        <p className="settings-section-title"><span className="settings-section-num">1</span> Profil va Akkaunt</p>
         <div className="card settings-card">
           <h3>Profil sozlamalari</h3>
           <p className="muted small">Profilingizni ko‘ring, tahrirlang va shaxsiy ma’lumotlaringizni yangilang.</p>
@@ -224,7 +243,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="settings-section">
+      <div className="settings-section" id="sec-language">
         <p className="settings-section-title"><span className="settings-section-num">2</span> Ilova tili</p>
         <div className="card settings-card lang-preferences">
           <div className="lang-pref-head">
@@ -267,14 +286,14 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="settings-section">
-        <p className="settings-section-title"><span className="settings-section-num">3</span> Jonli xona ochish</p>
+      <div className="settings-section" id="sec-live">
+        <p className="settings-section-title"><span className="settings-section-num">4</span> Jonli xona ochish</p>
         {/* Jonli xona ochish — telefon / Telegram tasdiqlash kodi orqali */}
         <RoomCreator />
       </div>
 
-      <div className="settings-section">
-        <p className="settings-section-title"><span className="settings-section-num">4</span> Bildirishnomalar va Ilovani o‘rnatish</p>
+      <div className="settings-section" id="sec-notifications">
+        <p className="settings-section-title"><span className="settings-section-num">5</span> Bildirishnomalar va Ilova</p>
         {/* Bildirishnomalar — ruxsat berish, holat va sinov xabari */}
         <NotificationSettings />
         <div className="card settings-card">
@@ -316,7 +335,7 @@ export default function Settings() {
         )}
       </div>
 
-      <div className="card settings-card">
+      <div className="card settings-card" id="sec-appearance">
         <h3>{t('settings.appearance')}</h3>
         <div className="settings-row">
           <div className="settings-row-info">
