@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, Crown, Flame, Heart, Radio, Send, Sparkles, Users, X } from 'lucide-react';
+import { ChevronRight, Clock, Crown, Flame, Heart, Radio, Send, Sparkles, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Modal } from './Modal';
 import { Avatar } from './Avatar';
 import { supabase } from '../lib/supabase';
 import {
+  formatRoomRemaining,
+  roomRemainingMs,
   sendRoomMessage,
   subscribeLiveRooms,
   subscribeRoomMessages,
@@ -50,6 +52,7 @@ export function LiveRooms() {
   const [rooms, setRooms] = useState<LiveRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState<LiveRoom | null>(null);
+  const [now, setNow] = useState(Date.now());
 
   // Real-time ro'yxat (Postgres Changes + zaxira polling).
   useEffect(() => {
@@ -58,6 +61,16 @@ export function LiveRooms() {
       setLoading(false);
     });
     return unsub;
+  }, []);
+
+  // Qolgan vaqtni yangilab turadi va 12 soat tugaganda ro'yxatdan olib tashlaydi.
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const nextNow = Date.now();
+      setNow(nextNow);
+      setRooms((prev) => prev.filter((r) => roomRemainingMs(r, nextNow) > 0));
+    }, 30000);
+    return () => window.clearInterval(t);
   }, []);
 
   const totalViewers = useMemo(
@@ -91,36 +104,42 @@ export function LiveRooms() {
               Hozircha jonli xona yo&apos;q — Sozlamalar bo&apos;limidan yangi xona oching! 🎙️
             </p>
           ) : (
-            rooms.map((room) => (
-              <button key={room.id} type="button" className="lr-room" onClick={() => setActive(room)}>
-                <span className="lr-room-wave" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="lr-room-main">
-                  <b>{room.title}</b>
-                  <span className="muted">
-                    @{room.host_username} · {room.listeners_count || 1} ishtirokchi
+            rooms.map((room) => {
+              const left = roomRemainingMs(room, now);
+              return (
+                <button key={room.id} type="button" className="lr-room" onClick={() => setActive(room)}>
+                  <span className="lr-room-wave" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
                   </span>
-                </span>
-                <span className="lr-room-meta">
-                  <span className="lr-viewers">
-                    <Users /> {room.listeners_count || 1}
+                  <span className="lr-room-main">
+                    <b>{room.title}</b>
+                    <span className="muted">
+                      @{room.host_username} · {room.listeners_count || 1} ishtirokchi
+                    </span>
                   </span>
-                  <span className="lr-room-cta">
-                    Qo&apos;shilish <ChevronRight />
+                  <span className="lr-room-meta">
+                    <span className="lr-viewers">
+                      <Users /> {room.listeners_count || 1}
+                    </span>
+                    <span className="lr-ttl">
+                      <Clock /> {formatRoomRemaining(left)}
+                    </span>
+                    <span className="lr-room-cta">
+                      Qo&apos;shilish <ChevronRight />
+                    </span>
                   </span>
-                </span>
-              </button>
-            ))
+                </button>
+              );
+            })
           )}
         </div>
       </section>
 
       {active &&
         createPortal(
-          <LiveRoomModal room={active} me={me} onClose={() => setActive(null)} />,
+          <LiveRoomModal room={active} me={me} onClose={() => setActive(null)} now={now} />,
           document.body
         )}
     </>
@@ -133,10 +152,11 @@ interface LiveRoomModalProps {
   room: LiveRoom;
   me: string;
   onClose: () => void;
+  now: number;
 }
 
 /** Jonli xona: ishtirokchilar (presence), real-time chat va reaksiyalar. */
-function LiveRoomModal({ room, me, onClose }: LiveRoomModalProps) {
+function LiveRoomModal({ room, me, onClose, now }: LiveRoomModalProps) {
   const [text, setText] = useState('');
   const [messages, setMessages] = useState<LiveRoomMessage[]>([]);
   const [people, setPeople] = useState<string[]>([]);
@@ -214,7 +234,7 @@ function LiveRoomModal({ room, me, onClose }: LiveRoomModalProps) {
         <div className="lr-modal-title">
           <b>{room.title}</b>
           <span className="muted">
-            @{room.host_username} · {participants.length} ishtirokchi
+            @{room.host_username} · {participants.length} ishtirokchi · {formatRoomRemaining(roomRemainingMs(room, now))}
           </span>
         </div>
         <button type="button" className="lr-modal-close" onClick={onClose} aria-label="Yopish">

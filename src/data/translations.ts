@@ -1,11 +1,19 @@
-/** Ilova matnlari - 4 tilda. */
-export type Lang = 'uz' | 'kz' | 'ru' | 'en';
+/** Ilova matnlari. */
+export type Lang = 'uz' | 'kz' | 'ru' | 'en' | 'tr' | 'ar' | 'de' | 'es' | 'fr' | 'it' | 'ko' | 'ja';
 
-export const LANGS: { key: Lang; label: string; short: string }[] = [
-  { key: 'uz', label: "O'zbekcha", short: 'UZ' },
-  { key: 'kz', label: 'Қазақша', short: 'KZ' },
-  { key: 'ru', label: 'Русский', short: 'RU' },
-  { key: 'en', label: 'English', short: 'EN' },
+export const LANGS: { key: Lang; label: string; native: string }[] = [
+  { key: 'uz', label: "O'zbekcha", native: "O'zbekcha" },
+  { key: 'kz', label: 'Қазақша', native: 'Қазақша' },
+  { key: 'ru', label: 'Русский', native: 'Русский' },
+  { key: 'en', label: 'English', native: 'English' },
+  { key: 'tr', label: 'Türkçe', native: 'Türkçe' },
+  { key: 'ar', label: 'العربية', native: 'العربية' },
+  { key: 'de', label: 'Deutsch', native: 'Deutsch' },
+  { key: 'es', label: 'Español', native: 'Español' },
+  { key: 'fr', label: 'Français', native: 'Français' },
+  { key: 'it', label: 'Italiano', native: 'Italiano' },
+  { key: 'ko', label: '한국어', native: '한국어' },
+  { key: 'ja', label: '日本語', native: '日本語' },
 ];
 
 type Dict = Record<string, string>;
@@ -30,6 +38,7 @@ const uz: Dict = {
   'more.starfield': 'Yulduzli tun',
   'settings.title': 'Sozlamalar',
   'settings.language': 'Ilova tili',
+  'settings.languageDesc': "InstaZamin tugmalari va matnlarini o'zingizga qulay tilda ko'ring",
   'settings.appearance': "Ko'rinish",
   'settings.account': 'Hisob',
   'settings.archive': 'Arxiv',
@@ -136,6 +145,7 @@ const kz: Dict = {
   'more.starfield': 'Жұлдызды түн',
   'settings.title': 'Параметрлер',
   'settings.language': 'Қолданба тілі',
+  'settings.languageDesc': 'InstaZamin түймелері мен мәтіндерін өзіңізге ыңғайлы тілде көріңіз',
   'settings.appearance': 'Көрініс',
   'settings.account': 'Аккаунт',
   'settings.archive': 'Мұрағат',
@@ -235,6 +245,7 @@ const ru: Dict = {
   'more.starfield': 'Звёздная ночь',
   'settings.title': 'Настройки',
   'settings.language': 'Язык приложения',
+  'settings.languageDesc': 'Смотрите кнопки и тексты InstaZamin на удобном для вас языке',
   'settings.appearance': 'Внешний вид',
   'settings.account': 'Аккаунт',
   'settings.archive': 'Архив',
@@ -334,6 +345,7 @@ const en: Dict = {
   'more.starfield': 'Starfield',
   'settings.title': 'Settings',
   'settings.language': 'App language',
+  'settings.languageDesc': 'See InstaZamin buttons and texts in the language that suits you best.',
   'settings.appearance': 'Appearance',
   'settings.account': 'Account',
   'settings.archive': 'Archive',
@@ -414,4 +426,13 @@ const en: Dict = {
   'status.offline': 'Offline',
 };
 
-export const translations: Record<Lang, Dict> = { uz, kz, ru, en };
+
+const tr: Dict = { ...en, 'nav.home': 'Ana sayfa', 'nav.search': 'Ara', 'nav.messages': 'Mesajlar', 'nav.profile': 'Profil', 'nav.settings': 'Ayarlar', 'settings.title': 'Ayarlar', 'settings.language': 'Uygulama dili', 'settings.languageDesc': 'InstaZamin düğmelerini ve metinlerini size uygun dilde görün.' };
+const ar: Dict = { ...en, 'nav.home': 'الرئيسية', 'nav.search': 'بحث', 'nav.messages': 'الرسائل', 'nav.profile': 'الملف الشخصي', 'nav.settings': 'الإعدادات', 'settings.title': 'الإعدادات', 'settings.language': 'لغة التطبيق', 'settings.languageDesc': 'اعرض أزرار ونصوص InstaZamin باللغة التي تناسبك.' };
+const de: Dict = { ...en, 'nav.home': 'Startseite', 'nav.search': 'Suche', 'nav.messages': 'Nachrichten', 'nav.profile': 'Profil', 'nav.settings': 'Einstellungen', 'settings.title': 'Einstellungen', 'settings.language': 'App-Sprache', 'settings.languageDesc': 'Sieh dir die Schaltflächen und Texte von InstaZamin in deiner bevorzugten Sprache an.' };
+const es: Dict = { ...en, 'nav.home': 'Inicio', 'nav.search': 'Buscar', 'nav.messages': 'Mensajes', 'nav.profile': 'Perfil', 'nav.settings': 'Configuración', 'settings.title': 'Configuración', 'settings.language': 'Idioma de la app', 'settings.languageDesc': 'Mira los botones y textos de InstaZamin en el idioma que prefieras.' };
+const fr: Dict = { ...en, 'nav.home': 'Accueil', 'nav.search': 'Recherche', 'nav.messages': 'Messages', 'nav.profile': 'Profil', 'nav.settings': 'Paramètres', 'settings.title': 'Paramètres', 'settings.language': "Langue de l'application", 'settings.languageDesc': "Affichez les boutons et les textes d'InstaZamin dans la langue de votre choix." };
+const it: Dict = { ...en, 'nav.home': 'Home', 'nav.search': 'Cerca', 'nav.messages': 'Messaggi', 'nav.profile': 'Profilo', 'nav.settings': 'Impostazioni', 'settings.title': 'Impostazioni', 'settings.language': "Lingua dell'app", 'settings.languageDesc': 'Visualizza pulsanti e testi di InstaZamin nella lingua che preferisci.' };
+const ko: Dict = { ...en, 'nav.home': '홈', 'nav.search': '검색', 'nav.messages': '메시지', 'nav.profile': '프로필', 'nav.settings': '설정', 'settings.title': '설정', 'settings.language': '앱 언어', 'settings.languageDesc': 'InstaZamin 버튼과 텍스트를 원하는 언어로 확인하세요.' };
+const ja: Dict = { ...en, 'nav.home': 'ホーム', 'nav.search': '検索', 'nav.messages': 'メッセージ', 'nav.profile': 'プロフィール', 'nav.settings': '設定', 'settings.title': '設定', 'settings.language': 'アプリの言語', 'settings.languageDesc': 'InstaZamin のボタンやテキストを好みの言語で表示します。' };
+export const translations: Record<Lang, Dict> = { uz, kz, ru, en, tr, ar, de, es, fr, it, ko, ja };

@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Crown, Database, LifeBuoy, Lock, Send, ShieldCheck, Sparkles, Star, Sun, Zap } from 'lucide-react';
+import { Check, Crown, Database, LifeBuoy, Lock, Search, Send, ShieldCheck, ShoppingBag, Sparkles, Star, Sun, Zap } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -24,7 +24,7 @@ import { StarfieldToggle } from '../components/StarfieldToggle';
 import { RoomCreator } from '../components/RoomCreator';
 import { ChannelButton } from '../components/ChannelButton';
 import { NotificationSettings } from '../components/NotificationSettings';
-import { ShoppingBag } from 'lucide-react';
+
 import { MoodPicker } from '../components/MoodPicker';
 import { WalletRow } from '../components/WalletRow';
 import { Avatar } from '../components/Avatar';
@@ -92,7 +92,13 @@ export default function Settings() {
   const { friends: closeFriends, toggle: toggleCloseFriend } = useCloseFriends();
   const [gateOpen, setGateOpen] = useState(false);
   const { lang, setLang, t } = useLang();
+  const [langQuery, setLangQuery] = useState('');
   const prefs = usePrefs();
+  const visibleLangs = useMemo(() => {
+    const q = langQuery.trim().toLowerCase();
+    if (!q) return LANGS;
+    return LANGS.filter((l) => l.label.toLowerCase().includes(q) || l.native.toLowerCase().includes(q));
+  }, [langQuery]);
   const { pin } = usePin();
   const [pinInput, setPinInput] = useState('');
   const [blocked, setBlocked] = useState<User[]>([]);
@@ -233,21 +239,43 @@ export default function Settings() {
         </Modal>
       )}
 
-      <div className="card settings-card">
-        <h3>{t('settings.language')}</h3>
-        <div className="lang-grid">
-          {LANGS.map((l) => (
-            <button
-              key={l.key}
-              type="button"
-              className={'lang-btn' + (lang === l.key ? ' active' : '')}
-              onClick={() => setLang(l.key)}
-            >
-              <span className="lang-short">{l.short}</span>
-              <span>{l.label}</span>
-              {lang === l.key && <Check className="lang-check" />}
-            </button>
-          ))}
+      <div className="card settings-card lang-preferences">
+        <div className="lang-pref-head">
+          <div>
+            <h3>{t('settings.language')}</h3>
+            <p className="muted small lang-pref-desc">{t('settings.languageDesc')}</p>
+          </div>
+        </div>
+
+        <label className="lang-search" aria-label="Til qidirish">
+          <Search size={17} />
+          <input
+            value={langQuery}
+            onChange={(e) => setLangQuery(e.target.value)}
+            placeholder="Qidirish"
+          />
+        </label>
+
+        <div className="lang-list" role="radiogroup" aria-label="Ilova tili">
+          {visibleLangs.map((l) => {
+            const active = lang === l.key;
+            return (
+              <button
+                key={l.key}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={'lang-row' + (active ? ' active' : '')}
+                onClick={() => setLang(l.key)}
+              >
+                <span className="lang-row-label">{l.native}</span>
+                <span className={'lang-radio' + (active ? ' checked' : '')} aria-hidden="true">
+                  {active && <Check size={13} />}
+                </span>
+              </button>
+            );
+          })}
+          {visibleLangs.length === 0 && <p className="muted small lang-empty">Til topilmadi</p>}
         </div>
       </div>
 

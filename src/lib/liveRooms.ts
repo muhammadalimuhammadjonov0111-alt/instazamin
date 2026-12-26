@@ -19,6 +19,26 @@ export interface LiveRoom {
   created_at: string;
 }
 
+export const LIVE_ROOM_TTL_MS = 12 * 60 * 60 * 1000;
+
+export function roomRemainingMs(room: Pick<LiveRoom, 'created_at'>, now = Date.now()): number {
+  const created = Date.parse(room.created_at);
+  if (Number.isNaN(created)) return 0;
+  return Math.max(0, created + LIVE_ROOM_TTL_MS - now);
+}
+
+export function isRoomExpired(room: Pick<LiveRoom, 'created_at'>, now = Date.now()): boolean {
+  return roomRemainingMs(room, now) <= 0;
+}
+
+export function formatRoomRemaining(ms: number): string {
+  const totalMin = Math.max(0, Math.ceil(ms / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h <= 0) return `${m} daqiqa qoldi`;
+  return `${h} soat ${m} daqiqa qoldi`;
+}
+
 export interface LiveRoomMessage {
   id: string;
   room_id: string;
@@ -38,7 +58,14 @@ export async function fetchLiveRooms(): Promise<LiveRoom[]> {
       .order('created_at', { ascending: false })
       .limit(50);
     if (error) return [];
-    return (data as LiveRoom[]) ?? [];
+    const now = Date.now();
+    const rooms = ((data as LiveRoom[]) ?? []).filter((r) => !isRoomExpired(r, now));
+    // 12 soat to'lgan xonalarni fonda yopamiz.
+    const expired = ((data as LiveRoom[]) ?? []).filter((r) => isRoomExpired(r, now));
+    for (const r of expired) {
+      void supabase.from('live_rooms').update({ is_active: false }).eq('id', r.id);
+    }
+    return rooms;
   } catch {
     return [];
   }

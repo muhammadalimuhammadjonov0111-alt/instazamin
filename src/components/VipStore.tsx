@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   BadgeCheck,
@@ -6,8 +6,6 @@ import {
   Check,
   Crown,
   CreditCard,
-  ExternalLink,
-  Send,
   ShieldCheck,
   Sparkles,
   X,
@@ -25,10 +23,11 @@ import {
   type ServiceType,
   type VipProfile,
 } from '../lib/monetization';
+import { sendTelegramMessage } from '../utils/telegram';
+import { SecureCheckoutModal } from './SecureCheckoutModal';
 import '../styles/vip-store.css';
 
 const PLAN_ICONS = { BadgeCheck, Crown, BriefcaseBusiness };
-const PAYMENT_TELEGRAM = 'https://t.me/muhammadalitel';
 
 interface VipStoreProps {
   onClose?: () => void;
@@ -41,10 +40,6 @@ export function VipStore({ onClose }: VipStoreProps) {
   const [profile, setProfile] = useState<VipProfile | null>(null);
   const [requests, setRequests] = useState<PaymentRequest[]>([]);
   const [selected, setSelected] = useState<(typeof VIP_PLANS)[number] | null>(null);
-  const [method, setMethod] = useState<'card' | 'telegram'>('card');
-  const [cardInfo, setCardInfo] = useState('');
-  const [receiptNote, setReceiptNote] = useState('');
-  const [busy, setBusy] = useState(false);
   const username = user?.username || '';
 
   const load = useCallback(async () => {
@@ -76,36 +71,30 @@ export function VipStore({ onClose }: VipStoreProps) {
   const vipActive = Boolean(profile?.vip_until && Date.parse(profile.vip_until) > Date.now());
   const verifiedActive = Boolean(profile?.is_verified);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleConfirm = async (payload: { receiptNote: string }) => {
     if (!selected || !username) return;
-    if (method === 'card' && !cardInfo.trim()) {
-      showToast('Admin karta raqami yoki oxirgi 4 xonasini kiriting');
-      return;
-    }
-    setBusy(true);
     try {
-      const note = [
-        method === 'card' ? `Karta: ${cardInfo.trim()}` : 'Telegram @muhammadalitel orqali chek',
-        receiptNote.trim() ? `Izoh: ${receiptNote.trim()}` : '',
-      ]
-        .filter(Boolean)
-        .join(' | ');
       await createPaymentRequest({
         username,
         service_type: selected.key as ServiceType,
         amount_uzs: selected.price,
-        receipt_note: note,
+        receipt_note: payload.receiptNote,
       });
+      void sendTelegramMessage(
+        [
+          "💳 Yangi to'lov keldi!",
+          `Foydalanuvchi: @${username}`,
+          `Paket: ${selected.name}`,
+          `Summa: ${formatUzs(selected.price)}`,
+          `Izoh: ${payload.receiptNote || '-'}`,
+        ].join('\n')
+      );
       showToast("To'lov so'rovi yuborildi. Admin tasdiqlagach faollashadi", 'success');
       setSelected(null);
-      setCardInfo('');
-      setReceiptNote('');
       load();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Xatolik');
-    } finally {
-      setBusy(false);
+      throw err;
     }
   };
 
@@ -167,11 +156,7 @@ export function VipStore({ onClose }: VipStoreProps) {
               <button
                 type="button"
                 className={`vip-plan-btn${plan.featured ? ' gold' : ''}`}
-                onClick={() => {
-                  setSelected(plan);
-                  setCardInfo('');
-                  setReceiptNote('');
-                }}
+                onClick={() => setSelected(plan)}
               >
                 <CreditCard size={15} /> Tanlash va to‘lash
               </button>
@@ -215,98 +200,21 @@ export function VipStore({ onClose }: VipStoreProps) {
     </div>
   );
 
-  const paymentModal = selected
-    ? createPortal(
-        <div
-          className="vip-pay-overlay"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setSelected(null);
-          }}
-        >
-          <form className="vip-pay-modal" onSubmit={submit} onMouseDown={(e) => e.stopPropagation()}>
-            <div className="vip-pay-head">
-              <div>
-                <span className="muted small">To‘lov oynasi</span>
-                <h3>{selected.name}</h3>
-              </div>
-              <button type="button" className="vip-store-close" onClick={() => setSelected(null)} aria-label="Yopish">
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="vip-pay-sum">
-              <span>Jami to‘lov</span>
-              <b>{formatUzs(selected.price)}</b>
-            </div>
-
-            <div className="vip-pay-tabs">
-              <button
-                type="button"
-                className={method === 'card' ? 'active' : ''}
-                onClick={() => setMethod('card')}
-              >
-                <CreditCard size={15} /> Ota-ona / Admin karta
-              </button>
-              <button
-                type="button"
-                className={method === 'telegram' ? 'active' : ''}
-                onClick={() => setMethod('telegram')}
-              >
-                <Send size={15} /> Telegram chek
-              </button>
-            </div>
-
-            {method === 'card' ? (
-              <div className="vip-pay-method">
-                <p className="muted small">
-                  Admin karta raqamini <b>@muhammadalitel</b> orqali oling va to‘lov chekini yuboring.
-                </p>
-                <label>
-                  <span>Karta raqami / oxirgi 4 xona</span>
-                  <input
-                    value={cardInfo}
-                    onChange={(e) => setCardInfo(e.target.value)}
-                    placeholder="Masalan: 8600 **** **** 1234"
-                    maxLength={80}
-                    required
-                  />
-                </label>
-              </div>
-            ) : (
-              <div className="vip-pay-method">
-                <p className="muted small">
-                  <b>@muhammadalitel</b> ga summani yuborib, to‘lov cheki skrinshotini yoki tranzaksiya kodini yozing.
-                </p>
-                <a className="vip-telegram-link" href={PAYMENT_TELEGRAM} target="_blank" rel="noreferrer">
-                  <Send size={15} /> @muhammadalitel ga o‘tish <ExternalLink size={13} />
-                </a>
-              </div>
-            )}
-
-            <label className="vip-pay-note">
-              <span>Chek / tranzaksiya izohi (ixtiyoriy)</span>
-              <textarea
-                value={receiptNote}
-                onChange={(e) => setReceiptNote(e.target.value)}
-                placeholder="Tranzaksiya kodi, Telegram username yoki izoh..."
-                rows={2}
-                maxLength={400}
-              />
-            </label>
-
-            <div className="vip-pay-foot">
-              <button type="button" className="btn-outline" onClick={() => setSelected(null)}>
-                Bekor qilish
-              </button>
-              <button type="submit" className="btn-primary" disabled={busy}>
-                <ShieldCheck size={15} /> {busy ? 'Yuborilmoqda...' : "So'rovni yuborish"}
-              </button>
-            </div>
-          </form>
-        </div>,
-        document.body
-      )
-    : null;
+  const paymentModal = selected ? (
+    <SecureCheckoutModal
+      order={{
+        title: selected.name,
+        subtitle: selected.features[0],
+        subtotal: selected.price,
+        discountLabel: 'Chegirma / bonus',
+        discountAmount: 0,
+        total: selected.price,
+        note: "To'lovdan so'ng admin tasdiqlaydi va VIP/Verified maqomi avtomatik yoqiladi.",
+      }}
+      onClose={() => setSelected(null)}
+      onConfirm={handleConfirm}
+    />
+  ) : null;
 
   if (onClose) {
     return createPortal(
@@ -330,5 +238,3 @@ export function VipStore({ onClose }: VipStoreProps) {
     </>
   );
 }
-
-export default VipStore;

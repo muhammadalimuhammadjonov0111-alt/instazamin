@@ -537,45 +537,6 @@
   50% { opacity: 0.5; transform: scale(0.8); }
 }
 
-/* ZaminCoin & Streak mini-vidjeti */
-.side-mini {
-  margin: 8px 4px;
-  padding: 10px;
-  border-radius: 14px;
-  background: linear-gradient(150deg, rgba(255, 215, 94, 0.08), rgba(168, 85, 247, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  animation: slide-up 0.4s ease both;
-}
-.mini-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.mini-coins,
-.mini-streak { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
-.mini-coins { color: #ffd75e; }
-.mini-coins svg { width: 12px; height: 12px; }
-.mini-streak { color: #fb923c; }
-.mini-streak svg { width: 12px; height: 12px; fill: rgba(251, 146, 60, 0.25); }
-.mini-wheel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 9px;
-  border: none;
-  background: linear-gradient(135deg, #f5b301, #ec4899 60%, #a855f7);
-  color: #fff;
-  font-size: 10.5px;
-  font-weight: 800;
-  box-shadow: 0 6px 16px -8px rgba(236, 72, 153, 0.7);
-  transition: transform 0.15s var(--spring), box-shadow 0.2s;
-}
-.mini-wheel:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -8px rgba(236, 72, 153, 0.9); }
-.mini-wheel:active { transform: scale(0.95); }
-.mini-wheel svg { width: 12px; height: 12px; }
 
 /* yig'ish/kengaytirish tugmasi */
 .sidebar-collapse {
@@ -605,8 +566,7 @@
 .sidebar-collapse svg { width: 14px; height: 14px; }
 
 /* ixcham rejimda yashiriladigan qismlar */
-.app-compact .side-network,
-.app-compact .side-mini { display: none; }
+.app-compact .side-network { display: none; }
 .app-compact .sidebar { padding: 24px 8px; }
 .app-compact .side-nav { gap: 6px; }
 .app-compact .nav-link { justify-content: center; }
@@ -631,7 +591,7 @@
 .sidebar { overflow-x: hidden; overflow-y: auto; }
 .nav-link:hover { transform: translateX(3px) scale(1.01); }
 
-/* ═══════════ gorizontal skrollni butunlay yo'q qilish ═══════════ */
+/* ═══════════ skroll bar yashirilgan (silliq) ═══════════ */
 .sidebar,
 .sidebar .side-nav,
 .sidebar nav,
@@ -639,12 +599,18 @@
   overflow-x: hidden !important;
   max-width: 100% !important;
 }
-.sidebar::-webkit-scrollbar {
-  width: 4px;
-  height: 0 !important;
+.sidebar,
+.side-nav {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 4px; }
+.sidebar::-webkit-scrollbar,
+.side-nav::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none;
+}
 
 /* hover'da hech qanday siljish yo'q - faqat rang va yorug'lik */
 .nav-link:hover,

@@ -183,6 +183,21 @@
   color: #34d399;
 }
 .lr-viewers svg { width: 12px; height: 12px; }
+.lr-ttl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 999px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+.lr-ttl svg { width: 11px; height: 11px; flex: none; }
+
 .lr-room-cta {
   display: none;
   align-items: center;

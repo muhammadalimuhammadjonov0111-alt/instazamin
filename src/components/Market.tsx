@@ -9,7 +9,6 @@ import {
   Phone,
   Plus,
   Search,
-  Send,
   ShoppingBag,
   Sparkles,
   Tag,
@@ -25,7 +24,6 @@ import {
   MARKET_TOP_PRICE,
   TOP_PROMO_DAYS,
   TOP_PROMO_PRICE,
-  SERVICE_LABELS,
   createPaidMarketListing,
   deleteMarketListing,
   fetchMarketListings,
@@ -37,6 +35,8 @@ import {
   type MarketListing,
   type PaymentRequest,
 } from '../lib/monetization';
+import { sendTelegramMessage } from '../utils/telegram';
+import { SecureCheckoutModal } from './SecureCheckoutModal';
 import '../styles/market.css';
 
 const CATEGORIES = ['Umumiy', 'Elektronika', 'Kiyim', 'Uy va jihoz', 'Avtomobil', 'Xizmatlar'];
@@ -55,8 +55,6 @@ export function Market() {
   const [cat, setCat] = useState('Barchasi');
   const [formOpen, setFormOpen] = useState(false);
   const [tariff, setTariff] = useState<Tariff>('simple');
-  const [payMethod, setPayMethod] = useState<PayMethod>('card');
-  const [receiptNote, setReceiptNote] = useState('');
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
   const [location, setLocation] = useState('Toshkent');
@@ -65,6 +63,7 @@ export function Market() {
   const [image, setImage] = useState<string>('');
   const [busy, setBusy] = useState(false);
   const [promoting, setPromoting] = useState<string | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const load = useCallback(async () => {
     const [all, reqs] = await Promise.all([
@@ -88,21 +87,26 @@ export function Market() {
 
   const openForm = (selected: Tariff = 'simple') => {
     setTariff(selected);
-    setPayMethod('card');
-    setReceiptNote('');
     setFormOpen(true);
   };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!username) return;
+    if (!title.trim() || !price.trim() || !phone.trim()) {
+      showToast('Sarlavha, narx va telefonni kiriting');
+      return;
+    }
+    setCheckoutOpen(true);
+  };
+
+  const handleCheckoutConfirm = async (payload: { receiptNote: string }) => {
+    if (!username) return;
     const profile = await fetchVipProfile(username).catch(() => null);
     if (!profile) {
       showToast('Profil topilmadi, ilovaga qayta kiring');
-      return;
+      throw new Error('Profil topilmadi');
     }
-    const paymentLabel = payMethod === 'telegram' ? 'Telegram @muhammadalitel' : 'Ota-ona / Admin kartasi';
-    const note = `${paymentLabel}${receiptNote.trim() ? ` | ${receiptNote.trim()}` : ''}`;
     setBusy(true);
     try {
       await createPaidMarketListing(
@@ -117,21 +121,33 @@ export function Market() {
           image_url: image || null,
         },
         tariff,
-        note
+        payload.receiptNote
+      );
+      const amount = tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE;
+      void sendTelegramMessage(
+        [
+          "💳 Yangi to'lov keldi!",
+          `Foydalanuvchi: @${username}`,
+          `Paket: ${tariff === 'top' ? "TOP e'lon (7 kun)" : "Oddiy e'lon (7 kun)"}`,
+          `Summa: ${formatUzs(amount)}`,
+          `E'lon: ${title.trim()}`,
+          `Izoh: ${payload.receiptNote || '-'}`,
+        ].join(String.fromCharCode(10))
       );
       setTitle('');
       setPrice('');
       setPhone('');
       setImage('');
-      setReceiptNote('');
       setFormOpen(false);
+      setCheckoutOpen(false);
       showToast(
-        `To‘lov so‘rovi yuborildi (${formatUzs(tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE)}). Admin tasdiqlagach e’lon ${MARKET_LISTING_DAYS} kunga faollashadi`,
+        `To'lov so'rovi yuborildi (${formatUzs(amount)}). Admin tasdiqlagach e'lon ${MARKET_LISTING_DAYS} kunga faollashadi`,
         'success'
       );
       load();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Xatolik');
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -434,44 +450,32 @@ export function Market() {
               />
             </div>
 
-            <div className="market-pay-box">
-              <span className="market-form-label">
-                <CreditCard size={14} /> To&apos;lov usuli va chek
-              </span>
-              <div className="market-pay-methods">
-                <button
-                  type="button"
-                  className={payMethod === 'card' ? 'active' : ''}
-                  onClick={() => setPayMethod('card')}
-                >
-                  <CreditCard size={14} /> Ota-ona / Admin karta
-                </button>
-                <button
-                  type="button"
-                  className={payMethod === 'telegram' ? 'active' : ''}
-                  onClick={() => setPayMethod('telegram')}
-                >
-                  <Send size={14} /> Telegram @muhammadalitel
-                </button>
-              </div>
-              <input
-                value={receiptNote}
-                onChange={(e) => setReceiptNote(e.target.value)}
-                placeholder="To‘lov cheki raqami yoki izoh (ixtiyoriy)"
-                maxLength={240}
-              />
-            </div>
-
             <div className="market-form-foot">
               <span className="muted small">
-                <Check size={13} /> {formatUzs(tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE)} · {SERVICE_LABELS[tariff === 'top' ? 'market_top_listing' : 'market_listing']}
+                <Check size={13} /> {formatUzs(tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE)} · {tariff === 'top' ? "TOP e'lon (7 kun)" : "Oddiy e'lon (7 kun)"}
               </span>
               <button type="submit" className="btn-primary" disabled={busy}>
-                <Plus size={15} /> {busy ? 'Yuborilmoqda...' : 'To‘lov va E’lon yuborish'}
+                <CreditCard size={15} /> {busy ? 'Yuborilmoqda...' : "Davom etish — Secure Checkout"}
               </button>
             </div>
           </form>
         </div>
+      )}
+
+      {checkoutOpen && (
+        <SecureCheckoutModal
+          order={{
+            title: tariff === 'top' ? "TOP e'lon (7 kun)" : "Oddiy e'lon (7 kun)",
+            subtitle: title.trim() ? `E'lon: ${title.trim()}` : "Yangi market e'loni",
+            subtotal: tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE,
+            discountLabel: 'Chegirma / bonus',
+            discountAmount: 0,
+            total: tariff === 'top' ? MARKET_TOP_PRICE : MARKET_LISTING_PRICE,
+            note: "To'lovdan so'ng so'rov admin tasdiqlashiga yuboriladi.",
+          }}
+          onClose={() => setCheckoutOpen(false)}
+          onConfirm={handleCheckoutConfirm}
+        />
       )}
     </div>
   );

@@ -4,8 +4,10 @@ import { LANGS, translations, type Lang } from '../data/translations';
 const KEY = 'instazamin_lang';
 const EVENT = 'iz:lang';
 
+const SUPPORTED: Lang[] = ['uz', 'kz', 'ru', 'en', 'tr', 'ar', 'de', 'es', 'fr', 'it', 'ko', 'ja'];
+
 export function normalizeLang(value: string | null): Lang {
-  if (value === 'kz' || value === 'ru' || value === 'en') return value;
+  if (value && (SUPPORTED as string[]).includes(value)) return value as Lang;
   return 'uz';
 }
 

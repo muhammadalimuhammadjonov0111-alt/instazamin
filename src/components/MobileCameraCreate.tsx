@@ -684,6 +684,15 @@ export function MobileCameraCreate({ onClose }: MobileCameraCreateProps) {
 
           {/* Pastki boshqaruv */}
           <footer className="mcc-bottom">
+            <div className="mcc-native-bar" aria-label="Telefon kamerasi">
+              <button type="button" className="mcc-native-btn" onClick={() => cameraPhotoRef.current?.click()}>
+                <Camera size={16} /> Rasmga olish
+              </button>
+              <button type="button" className="mcc-native-btn alt" onClick={() => cameraVideoRef.current?.click()}>
+                <Video size={16} /> Video olish
+              </button>
+            </div>
+
             <div className="mcc-shutter-wrap">
               <svg className="mcc-progress-ring" viewBox="0 0 100 100" aria-hidden="true">
                 <circle className="mcc-progress-bg" cx="50" cy="50" r="45" />

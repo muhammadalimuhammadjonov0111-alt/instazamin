@@ -1,0 +1,249 @@
+/* ============ Secure Checkout (2 ustunli, xavfsiz) ============ */
+.sco-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(6, 8, 16, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow-y: auto;
+}
+
+.sco-modal {
+  width: min(980px, 100%);
+  margin: auto;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(30, 35, 56, 0.94), rgba(10, 12, 22, 0.97));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 90px -28px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #fff;
+  overflow: hidden;
+}
+
+.sco-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent);
+}
+.sco-top-title { display: flex; align-items: flex-start; gap: 14px; }
+.sco-lock {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+  flex: none;
+}
+.sco-top h2 { margin: 0; font-size: 24px; letter-spacing: -0.4px; }
+.sco-top p { margin: 4px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.68); }
+.sco-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sco-close:hover { background: rgba(255, 255, 255, 0.14); }
+
+.sco-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  gap: 0;
+}
+.sco-left {
+  padding: 22px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+}
+.sco-right { padding: 22px; }
+.sco-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.sco-order-card {
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sco-order-name { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 18px; }
+.sco-order-badge {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(251, 191, 36, 0.14); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); flex: none;
+}
+.sco-order-name b { display: block; font-size: 17px; color: #fff; }
+.sco-order-name p { margin: 4px 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.62); line-height: 1.45; }
+
+.sco-lines { display: flex; flex-direction: column; gap: 10px; }
+.sco-line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: rgba(255,255,255,0.72); }
+.sco-line.total {
+  margin-top: 6px; padding-top: 14px; border-top: 1px dashed rgba(255,255,255,0.16);
+  align-items: baseline;
+}
+.sco-line.total span { font-size: 15px; font-weight: 700; color: #fff; }
+.sco-line.total b { font-size: 24px; color: #fbbf24; letter-spacing: -0.4px; }
+.sco-green { color: #4ade80; font-weight: 700; }
+
+.sco-safe-note {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.22);
+  color: #86efac;
+}
+.sco-safe-note b { display: block; font-size: 13px; color: #dcfce7; margin-bottom: 4px; }
+.sco-safe-note p { margin: 0; font-size: 12px; line-height: 1.55; color: rgba(220, 252, 231, 0.82); }
+.sco-order-note { margin: 14px 2px 0; font-size: 12px; color: rgba(255,255,255,0.58); line-height: 1.5; }
+
+/* Accordion */
+.sco-acc {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.sco-acc.open {
+  border-color: rgba(251, 191, 36, 0.38);
+  box-shadow: 0 10px 28px -16px rgba(251, 191, 36, 0.35);
+}
+.sco-acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+.sco-acc-head:hover { background: rgba(255, 255, 255, 0.04); }
+.sco-acc-icon {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(255,255,255,0.07); color: #fbbf24; flex: none;
+}
+.sco-acc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sco-acc-title b { font-size: 14px; color: #fff; }
+.sco-acc-title span { font-size: 11.5px; color: rgba(255,255,255,0.58); }
+.sco-acc-chev { color: rgba(255,255,255,0.55); transition: transform 0.2s ease; }
+.sco-acc-chev.open { transform: rotate(180deg); }
+
+.sco-acc-body {
+  padding: 0 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sco-receiver {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+}
+.sco-receiver-label { display: block; font-size: 10.5px; color: rgba(255,255,255,0.58); margin-bottom: 4px; }
+.sco-receiver-card { display: block; font-size: 18px; letter-spacing: 1px; color: #fff; font-variant-numeric: tabular-nums; }
+.sco-receiver-name { display: block; margin-top: 4px; font-size: 11.5px; color: rgba(255,255,255,0.62); }
+.sco-copy {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.07); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.sco-copy:hover { background: rgba(255,255,255,0.13); }
+
+.sco-field { display: flex; flex-direction: column; gap: 6px; }
+.sco-field span { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.82); }
+.sco-field input, .sco-field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(0,0,0,0.22);
+  color: #fff;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.sco-field input:focus, .sco-field textarea:focus {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.12);
+}
+.sco-field textarea { resize: vertical; min-height: 56px; }
+
+.sco-pay-btn {
+  margin-top: 4px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffe27a, #f5b301);
+  color: #2a1a00;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 28px -12px rgba(245, 179, 1, 0.9);
+}
+.sco-pay-btn:hover:not(:disabled) { filter: brightness(1.05); }
+.sco-pay-btn:disabled { opacity: 0.7; cursor: default; }
+
+.sco-info-box {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.sco-info-box p { margin: 0; font-size: 12.5px; line-height: 1.6; color: rgba(255,255,255,0.74); }
+.sco-tg-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  align-self: flex-start;
+  padding: 10px 14px; border-radius: 10px;
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #7dd3fc; font-size: 13px; font-weight: 800; text-decoration: none;
+}
+.sco-tg-link:hover { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+
+@media (max-width: 860px) {
+  .sco-body { grid-template-columns: 1fr; }
+  .sco-left { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+}
+@media (max-width: 560px) {
+  .sco-overlay { padding: 10px; }
+  .sco-top, .sco-left, .sco-right { padding: 16px; }
+  .sco-top h2 { font-size: 20px; }
+  .sco-receiver { flex-direction: column; align-items: flex-start; }
+  .sco-copy { width: 100%; justify-content: center; }
+}

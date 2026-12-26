@@ -74,6 +74,24 @@
 .rc-send:disabled, .rc-verify:disabled { opacity: 0.55; cursor: not-allowed; }
 .rc-send svg, .rc-verify svg { width: 16px; height: 16px; }
 
+.rc-bot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  width: fit-content;
+}
+.rc-bot-link:hover { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+
+
 /* Telegram / bildirishnoma ko'rinishidagi kod kartasi */
 .rc-notify {
   display: flex;

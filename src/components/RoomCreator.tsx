@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Radio, Send, X } from 'lucide-react';
+import { Bot, ExternalLink, Radio, Send, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { createLiveRoom, setRoomActive, subscribeLiveRooms, type LiveRoom } from '../lib/liveRooms';
@@ -66,6 +66,7 @@ export function RoomCreator() {
     }
     setCooldownUntil(Date.now() + COOLDOWN_MS);
     setOtpOpen(true);
+    window.open('https://t.me/instazamin_bot', '_blank', 'noopener,noreferrer');
   };
 
   // OTP to'g'ri tasdiqlanganda — xona Supabase'ga qo'shiladi.
@@ -154,6 +155,15 @@ export function RoomCreator() {
           </button>
         )}
       </form>
+
+      <a
+        className="rc-bot-link"
+        href="https://t.me/instazamin_bot"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Bot size={16} /> Telegram Botni ochish <ExternalLink size={14} />
+      </a>
 
       {/* Animatsiyali Two-Step Code oynasi (kod ekranda ko'rsatilmaydi) */}
       {otpOpen && (

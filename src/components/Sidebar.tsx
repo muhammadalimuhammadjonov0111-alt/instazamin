@@ -1,17 +1,14 @@
 import { useState, type ComponentType } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Coins, Crown, Flame, ShoppingBag, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { useLang } from '../lib/useLanguage';
 import { useCloudNotifUnread, useCloudUnread } from '../lib/useCloudUnread';
-import { useCoins } from '../lib/useCoins';
-import { getStreakDay } from '../lib/useDailyBonus';
 import { Avatar } from './Avatar';
 import { MoreMenu } from './MoreMenu';
 import { NavCreate, NavHeart, NavHome, NavMenu, NavMessages, NavReels, NavSearch, type NavIconProps } from './NavIcons';
 import { SideSparkle } from './SideIcons';
-import { LuckyWheelModal } from './LuckyWheelModal';
 import '../styles/layout.css';
 import '../styles/sidebar.css';
 
@@ -47,13 +44,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const { unread, notifUnread } = useRealtime();
   const { user } = useAuth();
   const { t } = useLang();
-  const balance = useCoins();
   const cloudUnread = useCloudUnread();
   const cloudNotifUnread = useCloudNotifUnread();
   const totalUnread = unread + cloudUnread;
-  const streak = getStreakDay();
   const [moreOpen, setMoreOpen] = useState(false);
-  const [wheelOpen, setWheelOpen] = useState(false);
 
   return (
     <aside className="sidebar">
@@ -111,21 +105,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           </NavLink>
         ))}
       </nav>
-
-      <div className="side-mini">
-        <div className="mini-row">
-          <span className="mini-coins">
-            <Coins /> {user?.is_admin ? 'Maxfiy' : balance.toLocaleString()}
-          </span>
-          <span className="mini-streak">
-            <Flame /> {streak} kun
-          </span>
-        </div>
-        <button type="button" className="mini-wheel" onClick={() => setWheelOpen(true)}>
-          <Sparkles /> Omad G&apos;ildiragi
-        </button>
-      </div>
-
+  const cloudUnread = useCloudUnread();
+  const cloudNotifUnread = useCloudNotifUnread();
+  const totalUnread = unread + cloudUnread;
+  const [moreOpen, setMoreOpen] = useState(false);
       <div className="side-more">
         {moreOpen && <MoreMenu onClose={() => setMoreOpen(false)} />}
         <button
@@ -142,7 +125,9 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         </button>
       </div>
 
-      {wheelOpen && <LuckyWheelModal onClose={() => setWheelOpen(false)} />}
-    </aside>
+  const cloudUnread = useCloudUnread();
+  const cloudNotifUnread = useCloudNotifUnread();
+  const totalUnread = unread + cloudUnread;
+  const [moreOpen, setMoreOpen] = useState(false);    </aside>
   );
 }

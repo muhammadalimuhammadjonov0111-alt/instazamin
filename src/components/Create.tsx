@@ -3,23 +3,22 @@ import { useUI } from '../context/UIContext';
 import { CreatePostModal } from './CreatePostModal';
 import { MobileCameraCreate } from './MobileCameraCreate';
 
-const MOBILE_QUERY = '(max-width: 768px)';
+/** Telefon/planshet aniqlash: UA + kenglik + touch. */
+function isMobileDevice() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900 || navigator.maxTouchPoints > 0;
+}
 
-/** Kontent yaratish: kompyuterda modal, telefonda (<= 768px) to'liq ekranli kamera. */
+/** Kontent yaratish: kompyuterda modal, telefonda to'liq ekranli kamera. */
 export function Create() {
   const { createOpen, closeCreate } = useUI();
-  const [mobile, setMobile] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth <= 768
-  );
+  const [mobile, setMobile] = useState(() => isMobileDevice());
 
   useEffect(() => {
-    const mq = window.matchMedia(MOBILE_QUERY);
-    const sync = () => setMobile(window.innerWidth <= 768 || mq.matches);
+    const sync = () => setMobile(isMobileDevice());
     sync();
-    mq.addEventListener('change', sync);
     window.addEventListener('resize', sync);
     return () => {
-      mq.removeEventListener('change', sync);
       window.removeEventListener('resize', sync);
     };
   }, []);
